@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>StreamHub | پنل مدیریت سایت</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-container { max-width: 1400px; margin: 0 auto; }
+    /* بخش آمار */
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 40px; }
+    .admin-stat-card { background: var(--bg-card); backdrop-filter: blur(16px); border-radius: 28px; padding: 24px; text-align: center; border: 1px solid rgba(145,71,255,0.3); transition: 0.3s; }
+    .admin-stat-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+    .admin-stat-number { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+    /* بخش‌های تنظیمات و اقدامات */
+    .admin-section-card { background: var(--bg-card); backdrop-filter: blur(16px); border-radius: 28px; padding: 28px; margin-bottom: 30px; border: 1px solid rgba(145,71,255,0.3); }
+    .admin-section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; color: var(--primary); }
+    .toggle-switch { display: flex; align-items: center; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
+    .maintenance-badge { display: inline-block; background: #ff4d4d; color: white; padding: 6px 14px; border-radius: 40px; font-size: 0.8rem; margin-right: 12px; }
+    .user-list, .stream-list, .blacklist-list, .report-list { max-height: 400px; overflow-y: auto; }
+    .user-item, .stream-manage-item, .blacklist-item, .report-item {
+      background: var(--bg-primary);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+      transition: 0.2s;
+    }
+    .user-item:hover, .stream-manage-item:hover, .blacklist-item:hover, .report-item:hover { transform: translateX(4px); border-color: var(--primary); }
+    .btn-sm { padding: 6px 14px; border-radius: 30px; font-size: 0.8rem; margin-left: 8px; cursor: pointer; border: none; transition: 0.2s; }
+    .btn-warn { background: #ff9800; color: white; }
+    .btn-ban { background: #f44336; color: white; }
+    .btn-unban { background: #4caf50; color: white; }
+    .btn-danger-sm { background: var(--danger); color: white; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; }
+    .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+    .search-box input { flex: 1; padding: 10px; border-radius: 40px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); }
+    .btn-search { background: var(--primary); color: white; padding: 8px 20px; border-radius: 40px; border: none; cursor: pointer; }
+    .warning-count { color: #ff9800; font-weight: bold; margin-right: 10px; }
+    .banned { opacity: 0.6; filter: grayscale(0.2); background: rgba(244,67,54,0.1); }
+    /* تب‌ها */
+    .admin-tabs { display: flex; gap: 12px; margin: 30px 0 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+    .admin-tab { background: transparent; border: none; padding: 10px 24px; border-radius: 40px; cursor: pointer; font-weight: 600; transition: 0.2s; color: var(--text-secondary); }
+    .admin-tab.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(145,71,255,0.3); }
+    .admin-panel { display: none; animation: fadeInUp 0.3s; }
+    .admin-panel.active-panel { display: block; }
+  </style>
+</head>
+<body class="admin-page streamhub-shell" data-admin-gate="pending">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+
+<header class="main-header">
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="content admin-container">
+    <div class="admin-hero"><div><h1 class="page-title">⚙️ <span data-i18n="site_admin_panel">پنل مدیریت سایت</span></h1><p data-i18n="admin_workspace_desc">مدیریت وضعیت استریم‌ها، گزارش‌ها و تنظیمات StreamHub</p></div></div>
+
+    <!-- ========== بخش اصلی (کلی) ========== -->
+    <!-- 1. آمار کلی -->
+    <div class="admin-stats">
+      <div class="admin-stat-card"><div class="admin-stat-number" id="totalUsers">0</div><div data-i18n="registered_users">کاربران ثبت‌نام شده</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-number" id="totalStreams">0</div><div data-i18n="active_streams">استریم‌های فعال</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-number" id="totalViews">0</div><div data-i18n="total_views_stat">بازدید کل</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-number" id="onlineViewers">0</div><div data-i18n="online_viewers">بینندگان آنلاین</div></div>
+    </div>
+
+    <!-- 2. تنظیمات سایت (حالت تعمیر و نگهداری) -->
+    <div class="admin-section-card">
+      <div class="admin-section-title" data-i18n="site_settings">🔧 تنظیمات سایت</div>
+      <div class="toggle-switch">
+        <div><div class="toggle-label" data-i18n="maintenance_mode">🚧 حالت تعمیر و نگهداری</div><div class="toggle-desc" data-i18n="maintenance_desc">با فعال کردن این گزینه، صفحات اصلی فقط پیام تعطیلی نمایش می‌دهند و همه استریم‌ها آفلاین می‌شوند.</div></div>
+        <label class="switch"><input type="checkbox" id="maintenanceToggle"><span class="slider-round"></span></label>
+      </div>
+      <div id="maintenanceStatus" style="margin-top: 12px;"></div>
+    </div>
+
+    <!-- 3. مدیریت کاربران -->
+    <div class="admin-section-card">
+      <div class="admin-section-title" data-i18n="user_management">👥 مدیریت کاربران</div>
+      <div class="user-list" id="userListContainer"></div>
+      <button class="btn-primary" id="addDummyUserBtn" data-i18n="add_demo_user" style="margin-top: 12px;">➕ افزودن کاربر نمونه</button>
+    </div>
+
+    <!-- 4. اقدامات سریع -->
+    <div class="admin-section-card">
+      <div class="admin-section-title" data-i18n="quick_actions">⚡ اقدامات سریع</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="btn-primary" id="refreshStatsBtn" data-i18n="refresh_stats">🔄 به‌روزرسانی آمار</button>
+        <button class="btn-danger" id="clearAllChatsBtn" data-i18n="clear_all_chats">🗑️ پاک کردن تمام چت‌ها</button>
+        <button class="btn-danger" id="resetAllStreamsBtn" data-i18n="reset_streams">🔄 ریست وضعیت استریم‌ها</button>
+      </div>
+    </div>
+
+    <!-- ========== بخش جدید (تب‌ها) ========== -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="reports" data-i18n="reports_tab">📋 گزارش‌ها</button>
+      <button class="admin-tab" data-tab="streams" data-i18n="stream_management">🎮 مدیریت استریم‌ها</button>
+      <button class="admin-tab" data-tab="blacklist" data-i18n="blacklist_warnings">🚫 بلک‌لیست و اخطارها</button>
+    </div>
+
+    <!-- تب گزارش‌ها -->
+    <div id="reports-tab" class="admin-panel active-panel">
+      <div class="admin-section-title" data-i18n="received_reports">📋 گزارش‌های دریافتی</div>
+      <div class="report-list" id="reportsList"></div>
+    </div>
+
+    <!-- تب مدیریت استریم‌ها -->
+    <div id="streams-tab" class="admin-panel">
+      <div class="admin-section-title" data-i18n="stream_management">🎮 مدیریت استریم‌ها</div>
+      <div class="search-box">
+        <input type="text" id="streamSearchInput" data-i18n="streamer_search" placeholder="جستجوی استریمر...">
+        <button class="btn-search" id="searchStreamBtn" data-i18n="search_action">🔍 جستجو</button>
+      </div>
+      <div class="stream-list" id="streamManageList"></div>
+    </div>
+
+    <!-- تب بلک‌لیست و اخطارها -->
+    <div id="blacklist-tab" class="admin-panel">
+      <div class="admin-section-title" data-i18n="blacklist_warnings">🚫 استریمرهای اخطار گرفته و بن شده</div>
+      <div class="blacklist-list" id="blacklistList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+  if (!isSiteAdmin()) {
+    document.body.dataset.adminGate = "denied";
+    window.location.replace("home.html");
+  } else {
+    document.body.dataset.adminGate = "allowed";
+  const adminText = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), translations[currentLang]?.[key] || key);
+  // ========== توابع بخش اصلی ==========
+  function loadStats() {
+    document.getElementById('totalUsers').innerText = safeStorageGet('totalUsers') || '1247';
+    document.getElementById('totalStreams').innerText = streamsData.filter(s => s.live).length;
+    document.getElementById('totalViews').innerText = streamsData.reduce((sum, s) => sum + s.totalViews, 0).toLocaleString();
+    document.getElementById('onlineViewers').innerText = streamsData.reduce((sum, s) => sum + (s.currentViewers || 0), 0);
+  }
+
+  function updateMaintenanceUI() {
+    const isMaintenance = safeStorageGet('siteMaintenance') === 'true';
+    const toggle = document.getElementById('maintenanceToggle');
+    if (toggle) toggle.checked = isMaintenance;
+    const statusDiv = document.getElementById('maintenanceStatus');
+    if (statusDiv) statusDiv.innerHTML = isMaintenance ? `<span class="maintenance-badge">${adminText('active_state')}</span> ${adminText('maintenance_active')}` : `<span style="color:var(--success);">${adminText('inactive_state')}</span> ${adminText('maintenance_inactive')}`;
+  }
+
+  document.getElementById('maintenanceToggle').addEventListener('change', (e) => {
+    setSiteMaintenance(e.target.checked);
+    updateMaintenanceUI();
+  });
+
+  document.getElementById('refreshStatsBtn').addEventListener('click', loadStats);
+  document.getElementById('clearAllChatsBtn').addEventListener('click', () => {
+    if (confirm(adminText('confirm_clear_chats'))) { for (let i = 1; i <= 9; i++) safeStorageRemove(`chat_${i}`); alert(adminText('chats_cleared')); }
+  });
+  document.getElementById('resetAllStreamsBtn').addEventListener('click', () => {
+    if (confirm(adminText('confirm_reset_streams'))) {
+      streamsData.forEach(s => { s.live = true; s.viewers = Math.floor(Math.random() * 500) + 50; });
+      saveAllStreamsStatus();
+      alert(adminText('streams_reset'));
+      loadStats();
+      renderStreamManage();
+      renderBlacklist();
+    }
+  });
+
+  function renderUserList() {
+    const container = document.getElementById('userListContainer');
+    if (!container) return;
+    let users = readStoredJSON('users', []);
+    if (users.length === 0) users = [{ username: 'matinmt' }, { username: 'guest_user' }];
+    container.innerHTML = users.map(u => `<div class="user-item"><span>${escapeHtml(u.username)}</span><button class="btn-danger-sm" onclick="deleteUser('${escapeHtml(u.username)}')">${adminText('delete_action')}</button></div>`).join('');
+  }
+  window.deleteUser = function(username) {
+    if (confirm(adminText('confirm_delete_user', { username }))) {
+      let users = readStoredJSON('users', []);
+      users = users.filter(u => u.username !== username);
+      safeStorageSet('users', JSON.stringify(users));
+      renderUserList();
+    }
+  };
+  document.getElementById('addDummyUserBtn').addEventListener('click', () => {
+    let users = readStoredJSON('users', []);
+    const newUser = { username: 'user_' + Math.floor(Math.random() * 1000) };
+    users.push(newUser);
+    safeStorageSet('users', JSON.stringify(users));
+    renderUserList();
+  });
+
+  // ========== توابع بخش جدید (گزارش، مدیریت استریم، بلک‌لیست) ==========
+  function renderReports() {
+    const container = document.getElementById('reportsList');
+    if (!container) return;
+    const streamerReports = readStoredJSON('streamerReports', []);
+    const siteReports = readStoredJSON('siteReports', []);
+    if (streamerReports.length === 0 && siteReports.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:40px;">${adminText('no_reports')}</div>`;
+      return;
+    }
+    let html = '';
+    if (streamerReports.length) {
+      html += `<div style="margin-bottom:20px;"><h3>📢 ${adminText('streamer_reports')}</h3>`;
+      streamerReports.forEach(rep => {
+        html += `
+          <div class="report-item">
+            <div class="report-header"><span>👤 ${adminText('streamer_label')}: ${escapeHtml(rep.streamerName)}</span><span class="badge" style="background:var(--primary);">${escapeHtml(rep.reason)}</span></div>
+            <div><strong>${adminText('reporter_label')}:</strong> ${escapeHtml(rep.reporter)}</div>
+            <div><strong>${adminText('details_label')}:</strong> ${escapeHtml(rep.details || adminText('no_details'))}</div>
+            <div><strong>${adminText('time_label')}:</strong> ${escapeHtml(rep.time)}</div>
+            <button class="btn-sm btn-warn" onclick="warnStreamer('${escapeHtml(rep.streamerName)}')">⚠️ ${adminText('warn_action')}</button>
+            <button class="btn-sm btn-ban" onclick="banStreamer('${escapeHtml(rep.streamerName)}')">🔨 ${adminText('ban_action')}</button>
+          </div>
+        `;
+      });
+      html += '</div>';
+    }
+    if (siteReports.length) {
+      html += `<div><h3>📢 ${adminText('site_public_reports')}</h3>`;
+      siteReports.forEach(rep => {
+        html += `
+          <div class="report-item">
+            <div class="report-header"><span>⚠️ ${adminText('reporter_label')}: ${escapeHtml(rep.reporter)}</span><span class="badge" style="background:var(--primary);">${escapeHtml(rep.title)}</span></div>
+            <div><strong>${adminText('message_label')}:</strong> ${escapeHtml(rep.message)}</div>
+            <div><strong>${adminText('time_label')}:</strong> ${escapeHtml(rep.time)}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function warnStreamer(streamerName) {
+    let warnings = readStoredJSON('streamerWarnings', {});
+    warnings[streamerName] = (warnings[streamerName] || 0) + 1;
+    if (warnings[streamerName] >= 3) {
+      let banned = readStoredJSON('bannedStreamers', []);
+      if (!banned.includes(streamerName)) banned.push(streamerName);
+      safeStorageSet('bannedStreamers', JSON.stringify(banned));
+      const stream = streamsData.find(s => s.streamer === streamerName);
+      if (stream) setStreamLiveStatus(stream.id, false);
+      alert(adminText('streamer_banned_warning', { username: streamerName }));
+    } else {
+      alert(adminText('streamer_warned', { username: streamerName, count: warnings[streamerName] }));
+    }
+    safeStorageSet('streamerWarnings', JSON.stringify(warnings));
+    renderBlacklist();
+    renderStreamManage();
+  }
+
+  function banStreamer(streamerName) {
+    let banned = readStoredJSON('bannedStreamers', []);
+    if (!banned.includes(streamerName)) banned.push(streamerName);
+    safeStorageSet('bannedStreamers', JSON.stringify(banned));
+    const stream = streamsData.find(s => s.streamer === streamerName);
+    if (stream) setStreamLiveStatus(stream.id, false);
+    alert(adminText('streamer_banned', { username: streamerName }));
+    renderBlacklist();
+    renderStreamManage();
+  }
+
+  function unbanStreamer(streamerName) {
+    let banned = readStoredJSON('bannedStreamers', []);
+    banned = banned.filter(name => name !== streamerName);
+    safeStorageSet('bannedStreamers', JSON.stringify(banned));
+    alert(adminText('streamer_unbanned', { username: streamerName }));
+    renderBlacklist();
+    renderStreamManage();
+  }
+
+  function renderStreamManage() {
+    const container = document.getElementById('streamManageList');
+    if (!container) return;
+    const searchTerm = document.getElementById('streamSearchInput')?.value.toLowerCase() || '';
+    const filtered = streamsData.filter(s => s.streamer.toLowerCase().includes(searchTerm));
+    const banned = readStoredJSON('bannedStreamers', []);
+    const warnings = readStoredJSON('streamerWarnings', {});
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:40px;">${adminText('no_streams_found')}</div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(s => `
+      <div class="stream-manage-item ${banned.includes(s.streamer) ? 'banned' : ''}">
+        <div><strong>${escapeHtml(s.streamer)}</strong> (${escapeHtml(s.title)})</div>
+        <div>${adminText('status_label')}: ${s.live ? `🟢 ${adminText('online_state')}` : `⚫ ${adminText('offline_state')}`} | ${adminText('viewers_label')}: ${s.viewers}</div>
+        <div>⚠️ ${adminText('warning_label')}: ${warnings[s.streamer] || 0}</div>
+        <div style="margin-top:12px;">
+          ${banned.includes(s.streamer) ? `<button class="btn-sm btn-unban" onclick="unbanStreamer('${escapeHtml(s.streamer)}')">🔓 ${adminText('unban_action')}</button>` : `<button class="btn-sm btn-ban" onclick="banStreamer('${escapeHtml(s.streamer)}')">🔨 ${adminText('ban_action')}</button>`}
+          <button class="btn-sm btn-warn" onclick="warnStreamer('${escapeHtml(s.streamer)}')">⚠️ ${adminText('warn_action')}</button>
+          <button class="btn-sm" onclick="goToStream(${s.id})" style="background:var(--primary);color:white;">👁️ ${adminText('view_stream')}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderBlacklist() {
+    const container = document.getElementById('blacklistList');
+    if (!container) return;
+    const warnings = readStoredJSON('streamerWarnings', {});
+    const banned = readStoredJSON('bannedStreamers', []);
+    const allStreamers = [...new Set([...streamsData.map(s => s.streamer), ...Object.keys(warnings), ...banned])];
+    if (allStreamers.length === 0) {
+      container.innerHTML = `<div style="text-align:center;padding:40px;">${adminText('no_blacklist')}</div>`;
+      return;
+    }
+    let html = '';
+    allStreamers.forEach(streamer => {
+      const warnCount = warnings[streamer] || 0;
+      const isBanned = banned.includes(streamer);
+      html += `
+        <div class="blacklist-item ${isBanned ? 'banned' : ''}">
+          <div><strong>${escapeHtml(streamer)}</strong> <span class="warning-count">⚠️ ${adminText('warning_label')}: ${warnCount}</span> ${isBanned ? `<span class="badge" style="background:#f44336;">🚫 ${adminText('banned_state')}</span>` : ''}</div>
+          <div style="margin-top:10px;">
+            ${!isBanned ? `<button class="btn-sm btn-warn" onclick="warnStreamer('${escapeHtml(streamer)}')">⚠️ ${adminText('warn_action')}</button>` : ''}
+            ${isBanned ? `<button class="btn-sm btn-unban" onclick="unbanStreamer('${escapeHtml(streamer)}')">🔓 ${adminText('unban_action')}</button>` : `<button class="btn-sm btn-ban" onclick="banStreamer('${escapeHtml(streamer)}')">🔨 ${adminText('ban_action')}</button>`}
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  // ========== تب‌ها ==========
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tabId = btn.dataset.tab;
+      document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.remove('active-panel'));
+      document.getElementById(`${tabId}-tab`).classList.add('active-panel');
+      if (tabId === 'reports') renderReports();
+      if (tabId === 'streams') renderStreamManage();
+      if (tabId === 'blacklist') renderBlacklist();
+    });
+  });
+
+  // جستجو در مدیریت استریم
+  document.getElementById('searchStreamBtn')?.addEventListener('click', renderStreamManage);
+  document.getElementById('streamSearchInput')?.addEventListener('input', renderStreamManage);
+
+  // بارگذاری اولیه
+  loadStats();
+  updateMaintenanceUI();
+  renderUserList();
+  renderReports();
+  renderStreamManage();
+  renderBlacklist();
+  }
+</script>
+</body>
+</html>

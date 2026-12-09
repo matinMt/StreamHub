@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamHub | داشبورد</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    #pollOptionsList input { margin-bottom: 10px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); }
+    .btn-secondary:hover { transform: scale(1.02); }
+    .dashboard-tabs-new { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .tab-btn-new { background: var(--bg-primary); border: none; padding: 10px 24px; border-radius: 40px; cursor: pointer; font-weight: 500; transition: 0.2s; color: var(--text-secondary); }
+    .tab-btn-new.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(145,71,255,0.3); }
+    .bitrate-table { background: var(--bg-primary); border-radius: 16px; overflow: hidden; }
+    .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body class="streamhub-shell page-dashboard">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+
+<header class="main-header">
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container" style="padding: 30px;">
+  <div class="content" style="max-width: 1000px; margin: 0 auto;">
+    <div class="page-container glass-card">
+      <h1 class="page-title">📊 <span data-i18n="dashboard">داشبورد</span></h1>
+      <div class="dashboard-tabs-new">
+        <button class="tab-btn-new active" data-tab="stream-tab" data-i18n="stream">استریم</button>
+        <button class="tab-btn-new" data-tab="analytics-tab" data-i18n="analytics">آمار</button>
+        <button class="tab-btn-new" data-tab="chatbot-tab" data-i18n="chat_bot">ربات چت</button>
+        <button class="tab-btn-new" data-tab="polls-tab" data-i18n="polls">نظرسنجی‌ها</button>
+        <button class="tab-btn-new" data-tab="social-tab" data-i18n="social_links">لینک‌ها</button>
+      </div>
+      
+      <div id="stream-tab" class="tab-pane active-pane">
+        <p data-i18n="stream_settings_desc">تنظیمات استریم خود را اعمال کنید.</p>
+        <div class="form-group"><label data-i18n="stream_title">عنوان استریم</label><input type="text" id="streamTitle" value="لایو خاص" style="width:100%; padding:12px;"></div>
+        <div class="form-group"><label data-i18n="category_label">دسته‌بندی</label><select id="streamCategory" style="width:100%; padding:12px;"><option data-i18n="gaming">گیمینگ</option><option data-i18n="chatting">جاست چت</option><option data-i18n="music">موسیقی</option><option data-i18n="sports">ورزشی</option><option data-i18n="tech">تکنولوژی</option></select></div>
+        <div class="form-group"><label data-i18n="donate_link">لینک حمایت مالی</label><input type="url" id="donateLinkInput" placeholder="https://yourlink.com" style="width:100%; padding:12px;"></div>
+        <button class="btn-primary" id="saveStreamSettingsBtn" data-i18n="save">ذخیره</button>
+        <hr>
+        <h2 data-i18n="stream_key">کلید استریم</h2>
+        <div class="stream-key-box"><div><strong data-i18n="rtmp_server">سرور RTMP:</strong> rtmp://live.streamhub.tv/live</div><div><strong data-i18n="stream_key">کلید استریم:</strong> <span id="streamKeyDisplay">••••••••••••••••</span></div></div>
+        <button class="btn-secondary" id="regenerateKeyBtn" data-i18n="regenerate_key">ساخت کلید جدید</button>
+        <hr>
+        <h2 data-i18n="bitrate_guide">راهنمای بیت‌ریت و کیفیت</h2>
+        <table class="bitrate-table"><thead><tr><th data-i18n="resolution">رزولوشن</th><th data-i18n="video_bitrate">بیت‌ریت ویدیو</th><th data-i18n="fps">FPS</th><th data-i18n="audio_bitrate">بیت‌ریت صدا</th><th data-i18n="keyframe_interval">فاصله کلیدی</th></tr></thead>
+        <tbody><tr><td>1920×1080 (1080p)</td><td>6000</td><td>30</td><td>320</td><td>2 sec</td></tr>
+        <tr><td>1280×720 (720p)</td><td>2500</td><td>30</td><td>320</td><td>2 sec</td></tr></tbody>
+        </table>
+      </div>
+      
+      <div id="analytics-tab" class="tab-pane">
+        <div class="stats-grid"><div class="stat-card"><div class="stat-number" id="dashFollowers">700,000</div><div data-i18n="followers">دنبال‌کننده</div></div>
+        <div class="stat-card"><div class="stat-number" id="dashTotalViews">7,000,000</div><div data-i18n="total_views">بازدید کل</div></div>
+        <div class="stat-card"><div class="stat-number">3h 16m</div><div data-i18n="total_live_time">زمان کل پخش</div></div>
+        <div class="stat-card"><div class="stat-number">900</div><div data-i18n="peak_viewers">بیشترین بازدید</div></div></div>
+        <h3 data-i18n="best_day">بهترین روز برای استریم</h3>
+        <div style="display:flex;gap:15px;margin:15px 0;flex-wrap:wrap;"><span>شنبه: 1.9k</span><span>یکشنبه: 1.2k</span><span>دوشنبه: 890</span><span>سه‌شنبه: 2.1k</span><span>چهارشنبه: 1.5k</span><span>پنج‌شنبه: 3.2k</span><span>جمعه: 2.8k</span></div>
+        <p><strong data-i18n="best_day">بهترین روز:</strong> پنج‌شنبه | <strong data-i18n="best_hour">بهترین ساعت:</strong> 21:00-23:00</p>
+      </div>
+      
+      <div id="chatbot-tab" class="tab-pane">
+        <h3 data-i18n="bot_messages">پیام‌های خودکار</h3>
+        <div id="botMessagesList"></div>
+        <div class="form-group"><label data-i18n="new_bot_message">متن پیام ربات</label><input type="text" id="newBotMsg"></div>
+        <div class="form-group"><label data-i18n="interval_minutes">فاصله (دقیقه)</label><select id="botInterval"><option>5</option><option>10</option><option>15</option><option>30</option></select></div>
+        <button class="btn-primary" id="addBotMsgBtn" data-i18n="add_bot_message">افزودن</button>
+      </div>
+      
+      <div id="polls-tab" class="tab-pane">
+        <h3 data-i18n="create_poll">ایجاد نظرسنجی</h3>
+        <div class="form-group"><input type="text" id="pollQuestion" data-i18n="poll_question" placeholder="سوال"></div>
+        <div id="pollOptionsList"><input type="text" placeholder="گزینه 1"><input type="text" placeholder="گزینه 2"></div>
+        <button class="btn-secondary" id="addPollOptionBtn" data-i18n="add_option">+ افزودن گزینه</button>
+        <div class="form-group"><label data-i18n="duration_seconds">مدت زمان (ثانیه)</label><input type="number" id="pollDuration" value="60"></div>
+        <button class="btn-primary" id="createPollBtn" data-i18n="create_poll">ایجاد</button>
+      </div>
+      
+      <div id="social-tab" class="tab-pane">
+        <h3 data-i18n="social_links">لینک‌های شبکه‌های اجتماعی</h3>
+        <div class="form-group"><label data-i18n="instagram">اینستاگرام</label><input type="url" id="instagramLinkInput"></div>
+        <div class="form-group"><label data-i18n="youtube">یوتیوب</label><input type="url" id="youtubeLinkInput"></div>
+        <div class="form-group"><label data-i18n="telegram">تلگرام</label><input type="url" id="telegramLinkInput"></div>
+        <div class="form-group"><label data-i18n="twitter">توییتر</label><input type="url" id="twitterLinkInput"></div>
+        <button class="btn-primary" id="saveSocialLinksBtn" data-i18n="save">ذخیره</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="reportModal" class="modal">...</div>
+<script src="js/script.js"></script>
+<script>
+  document.querySelectorAll('.tab-btn-new').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn-new').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active-pane'));
+      document.getElementById(btn.dataset.tab).classList.add('active-pane');
+    };
+  });
+  document.getElementById('saveStreamSettingsBtn')?.addEventListener('click', () => {
+    const title = document.getElementById('streamTitle')?.value;
+    const category = document.getElementById('streamCategory')?.value;
+    const donateLink = document.getElementById('donateLinkInput')?.value;
+    const currentUser = safeStorageGet('currentUser') || 'matinmt';
+    const userStream = streamsData.find(s => s.streamer.toLowerCase() === currentUser.toLowerCase());
+    if (userStream) {
+      saveStreamSettings(userStream.id, title, category, donateLink);
+      alert('تنظیمات استریم ذخیره شد.');
+      if (title) document.getElementById("streamTitle").value = title;
+      if (category) document.getElementById("streamCategory").value = category;
+      document.getElementById("dashFollowers").innerText = userStream.followers.toLocaleString();
+      document.getElementById("dashTotalViews").innerText = userStream.totalViews.toLocaleString();
+    } else { alert('شما یک استریم فعال ندارید.'); }
+  });
+  document.getElementById('regenerateKeyBtn')?.addEventListener('click', () => {
+    document.getElementById('streamKeyDisplay').innerText = Math.random().toString(36).substring(2,20);
+    alert('کلید جدید ساخته شد');
+  });
+  document.getElementById('saveSocialLinksBtn')?.addEventListener('click', () => {
+    const insta = document.getElementById('instagramLinkInput')?.value;
+    const yt = document.getElementById('youtubeLinkInput')?.value;
+    const tel = document.getElementById('telegramLinkInput')?.value;
+    const tw = document.getElementById('twitterLinkInput')?.value;
+    if(insta) safeStorageSet('userInstagram', insta);
+    if(yt) safeStorageSet('userYoutube', yt);
+    if(tel) safeStorageSet('userTelegram', tel);
+    if(tw) safeStorageSet('userTwitter', tw);
+    alert('لینک‌ها ذخیره شد');
+  });
+  let botMessages = readStoredJSON('dashboardBotMessages', []);
+  function renderBotMessages() {
+    const container = document.getElementById('botMessagesList');
+    if(!container) return;
+    if(botMessages.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;">هیچ پیامی اضافه نشده</div>'; return; }
+    container.innerHTML = botMessages.map((msg,i) => `<div class="bot-message-item"><span>${msg.text}</span><span>هر ${msg.interval} دقیقه</span><button onclick="removeBotMsg(${i})">حذف</button></div>`).join('');
+  }
+  window.removeBotMsg = (i) => { botMessages.splice(i,1); safeStorageSet('dashboardBotMessages',JSON.stringify(botMessages)); renderBotMessages(); };
+  document.getElementById('addBotMsgBtn')?.addEventListener('click', () => {
+    let text = document.getElementById('newBotMsg')?.value;
+    let interval = document.getElementById('botInterval')?.value;
+    if(text){ botMessages.push({text,interval}); safeStorageSet('dashboardBotMessages',JSON.stringify(botMessages)); renderBotMessages(); document.getElementById('newBotMsg').value=''; alert('پیام اضافه شد'); }
+  });
+  document.getElementById('addPollOptionBtn')?.addEventListener('click', () => {
+    let container = document.getElementById('pollOptionsList');
+    let inp = document.createElement('input'); inp.type='text'; inp.placeholder=`گزینه ${container.children.length+1}`; container.appendChild(inp);
+  });
+  document.getElementById('createPollBtn')?.addEventListener('click', () => {
+    let q = document.getElementById('pollQuestion')?.value;
+    let opts = [...document.querySelectorAll('#pollOptionsList input')].map(i=>i.value).filter(v=>v.trim());
+    if(q && opts.length>=2) alert(`نظرسنجی "${q}" با ${opts.length} گزینه ایجاد شد`);
+    else alert('لطفا سوال و حداقل 2 گزینه وارد کنید');
+  });
+  renderBotMessages();
+</script>
+</body>
+</html>

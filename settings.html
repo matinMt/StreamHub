@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamHub | تنظیمات</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .setting-section {
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s;
+    }
+    .setting-section:hover {
+      transform: translateY(-3px);
+    }
+    .profile-sidebar-settings {
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+    }
+    .btn-primary, .btn-secondary {
+      margin-top: 8px;
+    }
+    /* استایل آپلود مثل صفحه استریم */
+    .thumbnail-upload {
+      margin-top: 20px;
+      padding: 20px;
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+    .thumbnail-upload:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+      border-color: var(--primary);
+    }
+    .thumbnail-upload h4 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .thumbnail-upload h4::before {
+      content: "📸";
+      font-size: 18px;
+    }
+    .thumbnail-upload input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 2px dashed var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+    .thumbnail-upload input[type="file"]:hover {
+      border-color: var(--primary);
+      background: rgba(145, 71, 255, 0.1);
+    }
+    .thumbnail-upload input[type="file"]::file-selector-button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-left: 12px;
+      transition: 0.2s;
+    }
+    .thumbnail-upload input[type="file"]::file-selector-button:hover {
+      background: var(--primary-dark);
+      transform: scale(1.02);
+    }
+    .thumbnail-preview {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 15px;
+      border: 2px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+    .thumbnail-preview:hover {
+      transform: scale(1.02);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="streamhub-shell page-settings">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+
+<header class="main-header">
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container" style="padding: 30px;">
+  <div class="content" style="max-width: 1000px; margin: 0 auto;">
+    <div class="page-container glass-card" style="background: transparent; padding: 0;">
+      <div class="settings-page-heading"><div><h1 class="page-title">⚙️ <span data-i18n="settings">تنظیمات حساب کاربری</span></h1><p data-i18n="settings_intro">مدیریت حساب، حریم خصوصی و ترجیحات پخش در یک جا.</p></div></div>
+      <div class="profile-settings-layout" style="display: flex; gap: 30px; flex-wrap: wrap;">
+        
+        <!-- سایدبار تنظیمات با آپلود عکس شیک -->
+        <div class="profile-sidebar-settings" style="flex: 1.2;">
+          <div class="thumbnail-upload" style="margin-top: 0;">
+            <h4><span data-i18n="upload_avatar">آپلود عکس پروفایل</span></h4>
+            <input type="file" id="avatarUploadSettings" accept="image/jpeg,image/png">
+            <img class="thumbnail-preview" id="avatarPreviewSettings" style="display: none;">
+          </div>
+          <h3 id="displayNameValue" style="margin-top: 20px;">Matin Mt</h3>
+          <p id="emailValue" style="color: var(--text-secondary);">matin@streamhub.com</p>
+        </div>
+
+        <!-- بخش اصلی تنظیمات -->
+        <div class="profile-main-settings" style="flex: 3;">
+          <div class="setting-section">
+            <h3 data-i18n="edit_profile">ویرایش پروفایل</h3>
+            <div class="form-group"><label data-i18n="display_name">نام نمایشی</label><input type="text" id="displayName" value="Matin Mt"></div>
+            <div class="form-group"><label data-i18n="email">ایمیل</label><input type="email" id="email" value="matin@streamhub.com"></div>
+            <div class="form-group"><label data-i18n="bio">بیوگرافی</label><textarea rows="3" id="bio">من یه استریمر حرفه‌ای هستم</textarea></div>
+            <button class="btn-primary" id="saveProfileBtn" data-i18n="save">ذخیره</button>
+          </div>
+          <div class="setting-section">
+            <h3 data-i18n="change_username">تغییر نام کاربری</h3>
+            <div class="form-group"><label data-i18n="current_username">نام کاربری فعلی</label><input type="text" id="currentUsernameDisplay" value="MatinMt" disabled></div>
+            <div class="form-group"><label data-i18n="new_username">نام کاربری جدید</label><input type="text" id="newUsername" data-i18n="new_username" placeholder="نام کاربری جدید"></div>
+            <button class="btn-primary" id="changeUsernameBtn" data-i18n="change_username">تغییر</button>
+          </div>
+          <div class="setting-section">
+            <h3 data-i18n="phone_number">شماره تماس</h3>
+            <div class="form-group"><label data-i18n="phone_number">شماره تماس</label><input type="tel" id="phoneNumber" placeholder="09123456789"></div>
+            <button class="btn-secondary" id="verifyPhoneBtn" data-i18n="verify_number">تایید</button>
+          </div>
+          <div class="setting-section settings-preferences-card">
+            <h3>🔔 <span data-i18n="notifications">اعلان‌ها</span></h3>
+            <label class="setting-switch-row"><span data-i18n="live_notifications">هنگام آنلاین‌شدن کانال‌های دنبال‌شده خبر بده</span><input type="checkbox" data-setting-storage="notifyFollowedLive" checked></label>
+            <label class="setting-switch-row"><span data-i18n="email_updates">اعلان‌های ایمیلی</span><input type="checkbox" data-setting-storage="emailUpdates"></label>
+          </div>
+          <div class="setting-section settings-preferences-card">
+            <h3>🛡️ <span data-i18n="privacy_safety">حریم خصوصی و امنیت</span></h3>
+            <label class="setting-switch-row"><span data-i18n="public_profile">نمایش عمومی پروفایل</span><input type="checkbox" data-setting-storage="publicProfile" checked></label>
+            <label class="setting-switch-row"><span data-i18n="allow_chat_messages">اجازهٔ پیام در چت‌ها</span><input type="checkbox" data-setting-storage="allowChatMessages" checked></label>
+          </div>
+          <div class="setting-section settings-preferences-card">
+            <h3>🎮 <span data-i18n="stream_preferences">ترجیحات استریم</span></h3>
+            <div class="form-group"><label data-i18n="default_category">دسته‌بندی پیش‌فرض</label><select id="settingsDefaultCategory" data-setting-storage="defaultStreamCategory"><option value="گیمینگ" data-i18n="gaming">گیمینگ</option><option value="جاست چت" data-i18n="chatting">جاست چت</option><option value="موسیقی" data-i18n="music">موسیقی</option><option value="ورزشی" data-i18n="sports">ورزشی</option><option value="تکنولوژی" data-i18n="tech">تکنولوژی</option></select></div>
+            <label class="setting-switch-row"><span data-i18n="mature_streams">استریم محتوای بزرگسال (+۱۸)</span><input type="checkbox" data-setting-storage="matureStreamsEnabled"></label>
+          </div>
+          <div class="setting-section settings-preferences-card">
+            <h3>🎨 <span data-i18n="appearance">ظاهر</span></h3>
+            <label class="setting-switch-row"><span data-i18n="dark_mode">حالت تیره</span><input type="checkbox" id="settingsThemeToggle"></label>
+            <button class="btn-primary" id="savePreferencesBtn" data-i18n="save_preferences">ذخیره ترجیحات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="reportModal" class="modal">
+  <div class="modal-content">
+    <h3 data-i18n="report">گزارش مشکل</h3>
+    <textarea id="reportReason" rows="4"></textarea>
+    <button class="btn-primary" onclick="submitReport()" data-i18n="send">ارسال</button>
+    <button class="btn-secondary" onclick="closeReportModal()" style="margin-right:10px;">انصراف</button>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+  const bioField = document.getElementById('bio');
+  if (bioField) bioField.value = safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
+  document.querySelectorAll('[data-setting-storage]').forEach(field => {
+    const saved = safeStorageGet(field.dataset.settingStorage);
+    if (saved !== null) field.type === 'checkbox' ? field.checked = saved === 'true' : field.value = saved;
+  });
+  const settingsThemeToggle = document.getElementById('settingsThemeToggle');
+  if (settingsThemeToggle) {
+    settingsThemeToggle.checked = (safeStorageGet('theme') || 'dark') === 'dark';
+    settingsThemeToggle.addEventListener('change', () => {
+      const theme = settingsThemeToggle.checked ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme); safeStorageSet('theme', theme);
+      const themeIcon = document.getElementById('themeToggle'); if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
+    });
+  }
+  document.getElementById('savePreferencesBtn')?.addEventListener('click', () => {
+    document.querySelectorAll('[data-setting-storage]').forEach(field => safeStorageSet(field.dataset.settingStorage, field.type === 'checkbox' ? String(field.checked) : field.value));
+    alert(translations[currentLang].preferences_saved);
+  });
+  // آپلود عکس پروفایل با استایل جدید
+  const avatarInput = document.getElementById('avatarUploadSettings');
+  const avatarPreview = document.getElementById('avatarPreviewSettings');
+
+  // نمایش عکس قبلی اگر وجود دارد
+  const savedAvatar = safeStorageGet('userAvatar');
+  if (savedAvatar && avatarPreview) {
+    avatarPreview.src = savedAvatar;
+    avatarPreview.style.display = 'block';
+  }
+
+  avatarInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // استفاده از تابع compressImage موجود در script.js
+      if (typeof compressImage === 'function') {
+        compressImage(file, 200, (imgData) => {
+          safeStorageSet('userAvatar', imgData);
+          avatarPreview.src = imgData;
+          avatarPreview.style.display = 'block';
+          updateHeaderAvatar(); // به‌روزرسانی آواتار در هدر
+          alert('عکس پروفایل با موفقیت ذخیره شد!');
+        });
+      } else {
+        // fallback اگر تابع نبود
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          safeStorageSet('userAvatar', ev.target.result);
+          avatarPreview.src = ev.target.result;
+          avatarPreview.style.display = 'block';
+          updateHeaderAvatar();
+          alert('عکس پروفایل ذخیره شد!');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  });
+
+  // ذخیره اطلاعات پروفایل
+  document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+    const newName = document.getElementById('displayName')?.value;
+    const newEmail = document.getElementById('email')?.value;
+    const newBio = document.getElementById('bio')?.value;
+    if(newName) document.getElementById('displayNameValue').innerText = newName;
+    if(newEmail) document.getElementById('emailValue').innerText = newEmail;
+    safeStorageSet('userName', newName);
+    safeStorageSet('userEmail', newEmail);
+    safeStorageSet('userBio', newBio);
+    alert('پروفایل ذخیره شد');
+  });
+
+  // تغییر نام کاربری
+  document.getElementById('changeUsernameBtn')?.addEventListener('click', () => {
+    const newUser = document.getElementById('newUsername')?.value;
+    const oldUser = document.getElementById('currentUsernameDisplay')?.value;
+    if(newUser && newUser.trim() !== "") {
+      if (changeUsernameGlobal(oldUser, newUser)) {
+        document.getElementById('currentUsernameDisplay').value = newUser;
+        alert(`نام کاربری با موفقیت به ${newUser} تغییر یافت. لطفاً صفحه را مجدداً بارگذاری کنید.`);
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        alert("تغییر نام کاربری با مشکل مواجه شد.");
+      }
+    } else {
+      alert("لطفاً نام کاربری جدید را وارد کنید.");
+    }
+  });
+
+  // تایید شماره
+  document.getElementById('verifyPhoneBtn')?.addEventListener('click', () => alert('کد تایید ارسال شد'));
+</script>
+</body>
+</html>

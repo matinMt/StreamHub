@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>StreamHub | صفحه اصلی</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .section-title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .more-link {
+      background: var(--primary);
+      color: white;
+      padding: 6px 16px;
+      border-radius: 40px;
+      transition: 0.2s;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .more-link:hover {
+      background: var(--primary-dark);
+      transform: scale(1.02);
+    }
+    .slider-container {
+      position: relative;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      direction: ltr;
+    }
+    .slider {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .slider-item {
+      min-width: 100%;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .slider-item img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .slider-item:hover img {
+      transform: scale(1.08);
+    }
+    .slider-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 30px 20px 20px;
+      color: white;
+      transition: background 0.3s ease;
+    }
+    .slider-item:hover .slider-overlay {
+      background: linear-gradient(transparent, rgba(0,0,0,0.95));
+    }
+    .slider-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .slider-streamer {
+      font-size: 14px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .slider-viewers {
+      font-size: 12px;
+      margin-top: 5px;
+      opacity: 0.9;
+    }
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 12px 18px;
+      border-radius: 50%;
+      transition: 0.3s;
+      z-index: 10;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slider-btn:hover {
+      background: var(--primary);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 0 15px rgba(145,71,255,0.6);
+    }
+    .slider-btn.prev { left: 15px; }
+    .slider-btn.next { right: 15px; }
+    @media (max-width: 768px) {
+      .slider-btn { width: 44px; height: 44px; font-size: 24px; padding: 8px 12px; }
+      .slider-title { font-size: 18px; }
+      .slider-overlay { padding: 20px 15px 15px; }
+      .slider-item img { height: 220px; }
+    }
+    .ad-section {
+      background: linear-gradient(135deg, rgba(145,71,255,0.2), rgba(192,132,252,0.2));
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+      backdrop-filter: var(--glass-blur);
+    }
+    .ad-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+    .ad-content {
+      color: var(--text-secondary);
+    }
+    .ad-placeholder {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .category-card {
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--border-color);
+    }
+    .category-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+    .category-card img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+    }
+    .category-info {
+      padding: 10px;
+      text-align: center;
+    }
+    .category-name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .streams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 25px;
+      margin-top: 15px;
+    }
+    .stream-card {
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+    .stream-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--primary);
+    }
+    .card-banner {
+      height: 170px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .live-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #ff0000;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      animation: glowPulse 1.5s infinite;
+    }
+    .view-count {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .card-info { padding: 16px; }
+    .stream-title-main {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .streamer-info-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .streamer-avatar-main {
+      width: 32px;
+      height: 32px;
+      background: var(--gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      overflow: hidden;
+    }
+    .streamer-name-main { font-size: 14px; font-weight: 500; color: var(--primary); }
+    .stream-category-main {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(145,71,255,0.1);
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 0 0 rgba(145,71,255,0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(145,71,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(145,71,255,0); }
+    }
+    .empty-live-box {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px;
+      background: var(--bg-card);
+      border-radius: 24px;
+    }
+    
+  </style>
+</head>
+<body class="streamhub-shell page-home">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+
+<header class="main-header">
+  <button class="mobile-hamburger" id="mobileHamburgerBtn">☰</button>
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link active"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="location.href='about.html'">ℹ️ <span data-i18n="about_us">درباره ما</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="content">
+    <div class="notification-bar-new">
+      <span class="notification-text" data-i18n="notification">StreamHub بهترین سایت استریم ایرانی شد!</span>
+    </div>
+    <!-- اسلایدر -->
+    <div class="slider-container">
+      <div class="slider" id="homeSlider"></div>
+      <button class="slider-btn prev" id="sliderPrev">❮</button>
+      <button class="slider-btn next" id="sliderNext">❯</button>
+    </div>
+
+    <!-- تبلیغات -->
+    <div class="ad-section">
+      <div class="ad-title" data-i18n="advertisement">📢 تبلیغات</div>
+      <div class="ad-content">
+        <div class="ad-placeholder">
+          <span data-i18n="ad_space">فضای تبلیغاتی شما</span><br>
+          <small data-i18n="ad_contact">با ما تماس بگیرید: ads@streamhub.com</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- دسته‌بندی‌های محبوب -->
+    <div class="section-title">
+      <div class="section-title-left"><span>🎮</span> <span data-i18n="popular_categories">دسته‌بندی‌های محبوب</span></div>
+    </div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+
+    <!-- استریم‌های زنده پیشنهادی -->
+    <div class="section-title">
+      <div class="section-title-left"><span>📺</span> <span data-i18n="recommended_streams">استریم‌های زنده پیشنهادی</span></div>
+      <a href="index.html" class="more-link" data-i18n="view_all">مشاهده همه ›</a>
+    </div>
+    <div class="streams-grid" id="streamsGrid"></div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-title" data-i18n="followed"></div>
+    <div id="followedList"></div>
+  </aside>
+</div>
+
+</div>
+<!-- ========== المان‌های مخصوص موبایل ========== -->
+<!-- منوی پایین موبایل -->
+<div class="bottom-nav-mobile">
+  <a href="home.html" class="bottom-nav-item" data-page="home"><span>🏠</span><span>خانه</span></a>
+  <a href="following.html" class="bottom-nav-item" data-page="following"><span>⭐</span><span>دنبال شده</span></a>
+  <a href="index.html" class="bottom-nav-item" data-page="browse"><span>🔍</span><span>مرور</span></a>
+  <a href="profile.html" class="bottom-nav-item" data-page="profile"><span>👤</span><span>پروفایل</span></a>
+</div>
+
+<!-- منوی کناری همبرگری -->
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="mobile-side-menu" id="mobileSideMenu">
+  <a href="profile.html">👤 پروفایل</a>
+  <a href="dashboard.html">📊 داشبورد</a>
+  <a href="settings.html">⚙️ تنظیمات</a>
+  <a href="support.html">🎫 پشتیبانی</a>
+  <a href="terms.html">📜 قوانین</a>
+  <a href="about.html">ℹ️ درباره ما</a>
+  <a href="index.html" class="logout-item">🚪 خروج</a>
+</div>
+
+<div id="reportModal" class="modal">
+  <div class="modal-content">
+    <h3 data-i18n="report">گزارش مشکل</h3>
+    <textarea id="reportReason" rows="4" data-i18n="report_placeholder_text" placeholder="لطفاً مشکل خود را توضیح دهید..."></textarea>
+    <button class="btn-primary" onclick="submitReport()" data-i18n="send">ارسال</button>
+    <button class="btn-secondary" onclick="closeReportModal()" data-i18n="cancel" style="margin-right:10px;">انصراف</button>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+  // ========== اسلایدر ==========
+  let sliderIndex = 0;
+  let sliderItems = [];
+
+  function getPlaceholder(streamer) {
+    return `https://placehold.co/400x200/9147ff/white?text=${encodeURIComponent(streamer)}`;
+  }
+
+  function initSlider() {
+    if (typeof streamsData === 'undefined') {
+      setTimeout(initSlider, 100);
+      return;
+    }
+    const topStreams = streamsData.filter(s => s.live === true).sort((a, b) => b.viewers - a.viewers).slice(0, 5);
+    sliderItems = topStreams;
+    const container = document.getElementById('homeSlider');
+    if (!container) return;
+    if (sliderItems.length === 0) {
+      container.innerHTML = '<div class="slider-item">هیچ استریم زنده‌ای موجود نیست</div>';
+      return;
+    }
+    container.innerHTML = sliderItems.map(s => `
+      <div class="slider-item" onclick="goToStream(${s.id})">
+        <img src="${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}" alt="${s.title}">
+        <div class="slider-overlay">
+          <div class="slider-title">${s.title}</div>
+          <div class="slider-streamer">${s.streamer}</div>
+          <div class="slider-viewers">👁️ ${s.viewers.toLocaleString()} <span data-i18n="viewers_count">بیننده</span></div>
+        </div>
+      </div>
+    `).join('');
+    updateSliderPosition();
+  }
+
+  function updateSliderPosition() {
+    const slider = document.getElementById('homeSlider');
+    if (slider && sliderItems.length) {
+      slider.style.transform = `translateX(-${sliderIndex * 100}%)`;
+    }
+  }
+
+  function nextSlide() {
+    if (!sliderItems.length) return;
+    sliderIndex = (sliderIndex + 1) % sliderItems.length;
+    updateSliderPosition();
+  }
+  function prevSlide() {
+    if (!sliderItems.length) return;
+    sliderIndex = (sliderIndex - 1 + sliderItems.length) % sliderItems.length;
+    updateSliderPosition();
+  }
+
+  // ========== دسته‌بندی‌های محبوب ==========
+  const categories = [
+    { name: "گیمینگ", key: "gaming", icon: "https://www.digikala.com/mag/wp-content/uploads/2021/08/Cheap_Gaming_PC.jpg", bg: "#9147ff" },
+    { name: "جاست چت", key: "chatting", icon: "https://telelivee.ir/uploads/categories/just-chatting-2.png", bg: "#ff6b6b" },
+    { name: "موسیقی", key: "music", icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXRoQIBQxybwA_-vqYMb-sObo74ZodvzUsrQ&s", bg: "#4ecdc4" },
+    { name: "ورزشی", key: "sports", icon: "https://hatmipg.com/wp-content/uploads/2025/04/freepik__the-style-is-candid-image-photography-with-natural__40118-copy.webp", bg: "#45b7d1" },
+    { name: "تکنولوژی", key: "tech", icon: "https://www.digikala.com/mag/wp-content/uploads/2017/08/1-5.jpg", bg: "#96ceb4" }
+  ];
+
+  function initCategories() {
+    const container = document.getElementById('categoriesGrid');
+    if (!container) return;
+    const t = (typeof translations !== 'undefined' && translations[currentLang]) ? translations[currentLang] : {};
+    container.innerHTML = categories.map(cat => `
+      <div class="category-card" onclick="filterByCategory('${cat.name}')">
+        <img src="${cat.icon}" alt="${cat.name}" style="background:${cat.bg}">
+        <div class="category-info">
+          <div class="category-name" data-i18n="${cat.key}">${t[cat.key] || cat.name}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ========== استریم‌های زنده پیشنهادی ==========
+  function renderHomeStreams() {
+    const container = document.getElementById('streamsGrid');
+    if (!container) return;
+    if (typeof streamsData === 'undefined') return;
+    let liveStreams = streamsData.filter(s => s.live === true);
+    if (liveStreams.length === 0) {
+      container.innerHTML = `<div class="empty-live-box"><span style="font-size:48px;">📺</span><br><span data-i18n="no_live_streams">هیچ کس الان لایو نیست</span><br><small style="color:var(--text-secondary);">بعداً دوباره سر بزنید</small></div>`;
+      return;
+    }
+    liveStreams.sort((a, b) => b.viewers - a.viewers);
+    container.innerHTML = liveStreams.slice(0, 6).map(s => `
+      <div class="stream-card" onclick="goToStream(${s.id})">
+        <div class="card-banner" style="background-image: url('${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}'); background-size: cover;">
+          <span class="live-badge">● ${typeof translations !== 'undefined' && translations[currentLang] ? translations[currentLang].live : 'لایو'}</span>
+          <span class="view-count">👁️ ${s.viewers.toLocaleString()}</span>
+        </div>
+        <div class="card-info">
+          <div class="stream-title-main">${s.title}</div>
+          <div class="streamer-info-main">
+            <div class="streamer-avatar-main">${s.avatarImg ? `<img src="${s.avatarImg}" style="width:100%;height:100%;object-fit:cover;">` : s.avatar}</div>
+            <span class="streamer-name-main">${s.streamer}</span>
+          </div>
+          <div class="stream-category-main">${s.category}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ========== راه‌اندازی ==========
+  document.addEventListener('DOMContentLoaded', () => {
+    initSlider();
+    initCategories();
+    renderHomeStreams();
+    document.getElementById('sliderPrev')?.addEventListener('click', prevSlide);
+    document.getElementById('sliderNext')?.addEventListener('click', nextSlide);
+    let autoInterval = setInterval(() => nextSlide(), 5000);
+    const sliderContainer = document.querySelector('.slider-container');
+    if (sliderContainer) {
+      sliderContainer.addEventListener('mouseenter', () => clearInterval(autoInterval));
+      sliderContainer.addEventListener('mouseleave', () => {
+        autoInterval = setInterval(() => nextSlide(), 5000);
+      });
+    }
+  });
+</script>
+</body>
+</html>

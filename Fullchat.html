@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>چت تمام‌صفحه | StreamHub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { margin: 0; padding: 0; background: var(--bg-primary); height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+    .fullchat-container { flex: 1; display: flex; flex-direction: column; background: var(--bg-card); margin: 0; border-radius: 0; }
+    .fullchat-header { padding: 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: var(--bg-secondary); }
+    .fullchat-header h3 { margin: 0; }
+    .close-fullchat { background: transparent; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary); }
+    .fullchat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .fullchat-input-area { display: flex; padding: 12px 16px; gap: 10px; border-top: 1px solid var(--border-color); background: var(--bg-secondary); align-items: center; position: relative; }
+    .fullchat-input-wrap { display: flex; align-items: center; flex: 1; min-width: 0; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 30px; padding-inline: 12px; }
+    .fullchat-input-area input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 12px 4px; color: var(--text-primary); }
+    .fullchat-input-area button { background: var(--primary); border: none; padding: 0 28px; border-radius: 30px; cursor: pointer; color: white; font-weight: bold; }
+    .fullchat-input-area .fullchat-emoji-toggle { background: transparent; color: var(--text-primary); padding: 5px; font-size: 21px; }
+    .fullchat-emoji-picker { position: absolute; bottom: calc(100% + 8px); right: 18px; width: min(340px, calc(100vw - 28px)); padding: 10px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-secondary); box-shadow: 0 14px 36px rgba(0,0,0,.35); z-index: 20; }
+    .fullchat-emoji-categories { display:flex; gap:6px; padding-bottom:8px; border-bottom:1px solid var(--border-color); }
+    .fullchat-emoji-categories button { flex:1; min-height:36px; padding:4px; background:var(--bg-primary); color:var(--text-primary); }
+    .fullchat-emoji-list { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; max-height:190px; overflow:auto; padding-top:8px; }
+    .fullchat-emoji-list button { padding:4px; min-height:34px; background:transparent; color:var(--text-primary); font-size:20px; }
+    .fullchat-stickers { display:flex; gap:6px; padding-top:8px; border-top:1px solid var(--border-color); margin-top:8px; }
+    .fullchat-stickers button { flex:1; padding:5px; background:rgba(145,71,255,.14); color:var(--text-primary); font-size:18px; }
+    .chat-message-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; background: var(--bg-primary); }
+    .chat-avatar { width: 32px; height: 32px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
+    .chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chat-content { flex: 1; }
+    .chat-username { font-weight: bold; color: var(--primary); margin-left: 8px; }
+    .chat-time { font-size: 11px; color: var(--text-secondary); }
+    .chat-text { margin-top: 2px; word-break: break-word; }
+    @media (max-width: 480px) { .fullchat-header { padding: 12px; } .fullchat-messages { padding: 10px; gap: 8px; } .fullchat-input-area { padding: 10px; gap: 7px; } .fullchat-input-area input { min-width: 0; padding: 10px 3px; } .fullchat-input-area > button { padding: 0 16px; min-height: 42px; } .fullchat-input-area .fullchat-emoji-toggle { padding: 4px; } }
+  </style>
+</head>
+<body class="fullchat-page">
+<div class="fullchat-container">
+  <div class="fullchat-header">
+    <h3 id="fullchatTitle">💬 چت زنده</h3>
+    <button class="close-fullchat" id="fullchatClose" onclick="window.close()" aria-label="بستن پنجرهٔ چت">✕</button>
+  </div>
+  <div class="fullchat-messages" id="fullchatMessages"></div>
+  <div class="fullchat-input-area">
+    <div class="fullchat-input-wrap">
+      <input type="text" id="fullchatInput" placeholder="پیام خود را بنویسید..." aria-label="پیام چت">
+      <button type="button" class="fullchat-emoji-toggle" id="fullchatEmojiToggle" aria-label="باز کردن ایموجی‌ها" aria-expanded="false">😊</button>
+    </div>
+    <button id="fullchatSendBtn" aria-label="ارسال پیام">➤</button>
+    <div class="fullchat-emoji-picker" id="fullchatEmojiPicker" hidden>
+      <div class="fullchat-emoji-categories" role="tablist" aria-label="دسته‌های ایموجی">
+        <button type="button" data-emoji-category="smileys">😀</button><button type="button" data-emoji-category="hearts">❤️</button><button type="button" data-emoji-category="gestures">👍</button><button type="button" data-emoji-category="games">🎮</button>
+      </div>
+      <div class="fullchat-emoji-list" id="fullchatEmojiList"></div>
+      <div class="fullchat-stickers" aria-label="استیکرهای سریع"><button type="button" data-sticker="🎉✨">🎉✨</button><button type="button" data-sticker="🔥💜">🔥💜</button><button type="button" data-sticker="GG 😎">GG 😎</button><button type="button" data-sticker="😂😂">😂😂</button></div>
+    </div>
+  </div>
+</div>
+<script>
+  const safeStorageGet = (key) => { try { return localStorage.getItem(key); } catch (error) { return null; } };
+  const safeStorageSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch (error) { return false; } };
+  const readStoredJSON = (key, fallback) => {
+    const raw = safeStorageGet(key);
+    if (raw === null) return fallback;
+    try { const value = JSON.parse(raw); return Array.isArray(fallback) && !Array.isArray(value) ? fallback : value; } catch (error) { return fallback; }
+  };
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const fullchatLang = safeStorageGet('lang') === 'en' ? 'en' : 'fa';
+  document.documentElement.lang = fullchatLang;
+  document.documentElement.dir = fullchatLang === 'en' ? 'ltr' : 'rtl';
+  if (fullchatLang === 'en') {
+    document.title = 'Full Chat | StreamHub';
+    document.getElementById('fullchatTitle').textContent = '💬 Live Chat';
+    document.getElementById('fullchatInput').placeholder = 'Write a message...';
+    document.getElementById('fullchatInput').setAttribute('aria-label', 'Chat message');
+    document.getElementById('fullchatSendBtn').setAttribute('aria-label', 'Send message');
+    document.getElementById('fullchatClose').setAttribute('aria-label', 'Close chat window');
+  }
+  const urlParams = new URLSearchParams(window.location.search);
+  const streamId = Number(urlParams.get('id'));
+  if (!Number.isInteger(streamId) || streamId < 1) {
+    document.body.innerHTML = '<div style="padding:20px;text-align:center;">خطا: شناسه استریم نامعتبر</div>';
+  } else {
+    const currentUser = safeStorageGet('currentUser') || safeStorageGet('userName') || 'کاربر';
+    let userAvatar = safeStorageGet('userAvatar') || null;
+    function loadMessages() {
+      const key = `chat_${streamId}`;
+      const messages = readStoredJSON(key, []);
+      const container = document.getElementById('fullchatMessages');
+      if (!container) return;
+      container.innerHTML = messages.slice(-50).map(m => `
+        <div class="chat-message-item">
+          <div class="chat-avatar">${m.avatar ? `<img src="${escapeHtml(m.avatar)}" alt="">` : (m.user ? escapeHtml(m.user.charAt(0).toUpperCase()) : '👤')}</div>
+          <div class="chat-content">
+            <span class="chat-username">${escapeHtml(m.user)}:</span>
+            <span class="chat-time">${escapeHtml(m.time)}</span>
+            <div class="chat-text">${escapeHtml(m.text)}</div>
+          </div>
+        </div>
+      `).join('');
+      const scrollToLatest = () => { container.scrollTop = container.scrollHeight; };
+      requestAnimationFrame(() => { scrollToLatest(); requestAnimationFrame(scrollToLatest); });
+      setTimeout(scrollToLatest, 60);
+    }
+    function sendMessage() {
+      const input = document.getElementById('fullchatInput');
+      if (!input.value.trim()) return;
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      const timeStr = `${hours}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')} ${ampm}`;
+      const key = `chat_${streamId}`;
+      const messages = readStoredJSON(key, []);
+      messages.push({ user: currentUser, text: input.value, time: timeStr, avatar: userAvatar });
+      safeStorageSet(key, JSON.stringify(messages.slice(-100)));
+      input.value = '';
+      loadMessages();
+      safeStorageSet(`chat_update_${streamId}`, Date.now().toString());
+    }
+    document.getElementById('fullchatSendBtn').onclick = sendMessage;
+    document.getElementById('fullchatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+    const emojiGroups = {
+      smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😴','😭','🤔','😮','😡','🤯','👻','🤖','😺'],
+      hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💕','💞','💓','💗','💖','💘','💝','💟'],
+      gestures: ['👍','👎','👏','🙌','🤝','🙏','💪','👋','🤘','✌️','👌','🤌','🫶','🫡','💯','✅'],
+      games: ['🎮','🕹️','🏆','🎯','⚡','🔥','💥','👾','🎲','🥇','🧙','🛡️','🚀','💎','GG','WP']
+    };
+    const emojiPicker = document.getElementById('fullchatEmojiPicker');
+    const emojiList = document.getElementById('fullchatEmojiList');
+    const emojiToggle = document.getElementById('fullchatEmojiToggle');
+    let activeEmojiGroup = 'smileys';
+    const renderEmojiList = () => { emojiList.innerHTML = emojiGroups[activeEmojiGroup].map(emoji => `<button type="button" class="fullchat-emoji-item">${escapeHtml(emoji)}</button>`).join(''); };
+    renderEmojiList();
+    emojiToggle.onclick = () => { emojiPicker.hidden = !emojiPicker.hidden; emojiToggle.setAttribute('aria-expanded', String(!emojiPicker.hidden)); };
+    emojiPicker.querySelectorAll('[data-emoji-category]').forEach(button => button.onclick = () => { activeEmojiGroup = button.dataset.emojiCategory; renderEmojiList(); });
+    const insertEmoji = value => { const input = document.getElementById('fullchatInput'), start = input.selectionStart, end = input.selectionEnd; input.value = input.value.slice(0,start) + value + input.value.slice(end); input.focus(); input.setSelectionRange(start + value.length,start + value.length); };
+    emojiList.addEventListener('click', event => { const button = event.target.closest('.fullchat-emoji-item'); if (button) insertEmoji(button.textContent); });
+    emojiPicker.querySelectorAll('[data-sticker]').forEach(button => button.onclick = () => { insertEmoji(button.dataset.sticker); emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); });
+    document.addEventListener('click', event => { if (!emojiPicker.hidden && !emojiPicker.contains(event.target) && event.target !== emojiToggle) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !emojiPicker.hidden) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); emojiToggle.focus(); } });
+    loadMessages();
+    setInterval(loadMessages, 3000);
+    window.addEventListener('storage', (e) => { if (e.key === `chat_update_${streamId}`) loadMessages(); });
+  }
+</script>
+</body>
+</html>

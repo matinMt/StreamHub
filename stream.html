@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>StreamHub | تماشای استریم</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ========== استایل‌های پایه و گلس‌مورفیسم ========== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg-primary); }
+    .main-container { max-width: 1600px; margin: 0 auto; padding: 20px 30px; }
+    .stream-page { display: flex; gap: 24px; flex-wrap: wrap; }
+    .video-column { flex: 4; min-width: 280px; }
+    .chat-column { flex: 2; min-width: 320px; background: var(--bg-card); backdrop-filter: blur(20px); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; height: 85vh; border: 1px solid rgba(145, 71, 255, 0.4); box-shadow: 0 8px 20px rgba(0,0,0,0.3); position: relative; }
+    @media (max-width: 900px) { .stream-page { flex-direction: column; } .video-column, .chat-column { width: 100%; } .chat-column { height: 60vh; } }
+    /* پخش‌کننده */
+    .video-wrapper { background: #000; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 25px rgba(0,0,0,0.4); }
+    .video-player { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; position: relative; background: linear-gradient(135deg, #1a1a2e, #0a0a1a); }
+    .live-timer { position: absolute; top: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 40px; font-size: 14px; font-weight: bold; z-index: 10; }
+    body.ltr .live-timer { left: 16px; }
+    body:not(.ltr) .live-timer { right: 16px; }
+    .stream-stats-overlay { position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 40px; font-size: 12px; z-index: 10; }
+    /* کارت استریمر */
+    .streamer-card-new { background: var(--bg-card); backdrop-filter: blur(16px); border-radius: 28px; margin-top: 20px; border: 1px solid rgba(145,71,255,0.3); }
+    .streamer-card-header { padding: 20px 24px 0 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .streamer-avatar-new { width: 70px; height: 70px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; }
+    .streamer-info-new { flex: 1; }
+    .stream-title-large { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+    .streamer-name-large { font-size: 1rem; color: var(--primary); cursor: pointer; font-weight: 600; }
+    .streamer-stats-new { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+    .stat-number-new { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+    .stat-label-new { font-size: 0.7rem; color: var(--text-secondary); }
+    .streamer-actions-new { display: flex; gap: 12px; margin-top: 16px; padding: 16px 24px 24px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .btn-streamer { flex: 1; padding: 10px; border-radius: 60px; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+    .btn-follow-new { background: var(--primary); color: white; }
+    .btn-donate-new { background: var(--success); color: #121212; }
+    .btn-streamer:hover { transform: scale(1.02); filter: brightness(1.05); }
+    /* هدر چت */
+    .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: var(--bg-card); backdrop-filter: blur(12px); }
+    .chat-header-left { display: flex; align-items: center; gap: 12px; }
+    .viewers-icon, .fullchat-btn, .admin-gear-icon { background: rgba(145,71,255,0.15); border: none; font-size: 18px; cursor: pointer; color: var(--text-secondary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .viewers-icon:hover, .fullchat-btn:hover, .admin-gear-icon:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+    /* پیام‌ها */
+    .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: rgba(0,0,0,0.2); }
+    .chat-message-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 20px; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+    .chat-avatar { width: 34px; height: 34px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
+    .chat-content { flex: 1; }
+    .chat-username { font-weight: bold; color: var(--primary); margin-left: 8px; }
+    .chat-time { font-size: 10px; color: var(--text-secondary); }
+    .chat-text { margin-top: 4px; word-break: break-word; font-size: 0.9rem; }
+    /* ========== ورودی چت با ایموجی داخل فیلد (رفع حرکت hover) ========== */
+/* ========== ورودی چت با ایموجی داخل فیلد (رفع حرکت و متن) ========== */
+    .chat-input-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .chat-input-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .chat-input-wrapper input {
+      width: 100%;
+      padding: 12px 16px 12px 60px; /* RTL: فضای خالی سمت چپ برای دکمه */
+      border-radius: 40px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      box-sizing: border-box;
+    }
+    body.ltr .chat-input-wrapper input {
+      padding: 12px 60px 12px 16px; /* LTR: فضای خالی سمت راست برای دکمه */
+    }
+    .emoji-btn {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      margin-top: -16px; /* نصف ارتفاع دکمه (32px/2) */
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      color: var(--text-secondary);
+    }
+    body.ltr .emoji-btn {
+      left: auto;
+      right: 12px;
+    }
+    .emoji-btn:hover {
+      background: var(--primary);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 2px 8px rgba(145,71,255,0.4);
+    }
+    .send-btn {
+      background: var(--primary);
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: 0.2s;
+      color: white;
+    }
+    .send-btn:hover {
+      transform: scale(1.05);
+      background: var(--primary-dark);
+    }
+    /* ========== ایموجی پیکر (کوچک‌تر) ========== */
+    .emoji-picker {
+      position: absolute;
+      bottom: 70px;
+      right: 20px;
+      width: 280px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(145,71,255,0.4);
+      border-radius: 24px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+      z-index: 1100;
+      padding: 6px;
+      animation: fadeInUp 0.2s;
+    }
+    body.ltr .emoji-picker { right: auto; left: 20px; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .emoji-categories { display: flex; gap: 4px; justify-content: center; padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .emoji-cat { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 4px 8px; border-radius: 30px; transition: 0.2s; }
+    .emoji-cat.active { background: var(--primary); transform: scale(1.05); }
+    .emoji-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; max-height: 180px; overflow-y: auto; }
+    .emoji-item { font-size: 22px; cursor: pointer; padding: 4px; border-radius: 12px; transition: 0.1s; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+    .emoji-item:hover { background: rgba(145,71,255,0.4); transform: scale(1.2); }
+    /* ========== آپلود تامنیل و آواتار ========== */
+    .thumbnail-upload { margin-top: 20px; padding: 20px; background: var(--bg-card); backdrop-filter: blur(12px); border-radius: 24px; border: 1px solid rgba(145,71,255,0.3); }
+    .thumbnail-upload h4 { font-size: 1rem; margin-bottom: 12px; color: var(--primary); }
+    .thumbnail-upload input { width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 30px; border: 1px dashed var(--border-color); color: var(--text-primary); cursor: pointer; }
+    .thumbnail-preview { width: 100%; height: 120px; object-fit: cover; border-radius: 16px; margin-top: 12px; }
+    .sidebar { width: 240px; flex-shrink: 0; }
+    @media (max-width: 900px) { .sidebar { width: 100%; margin-top: 20px; } }
+    /* ========== مودال عمومی ========== */
+    .modal { background: rgba(0,0,0,0.8); backdrop-filter: blur(12px); }
+    .modal-content { background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid rgba(145,71,255,0.3); border-radius: 32px; }
+    /* ========== پنل مدیریت (بهینه‌سازی شده) ========== */
+    .admin-modal .modal-content {
+      max-width: 620px;
+      padding: 0;
+      border-radius: 36px;
+      overflow: hidden;
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(145,71,255,0.4);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+      transform: scale(0.96);
+      animation: adminModalPop 0.3s cubic-bezier(0.2,0.9,0.4,1.1) forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes adminModalPop { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .admin-header { background: linear-gradient(135deg, var(--primary), #a855f7); padding: 20px 28px; color: white; }
+    .admin-header h3 { margin: 0; font-size: 1.6rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .admin-body {
+      padding: 24px;
+      max-height: 65vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform;
+    }
+    .admin-section { margin-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 24px; }
+    .admin-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .admin-section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, var(--primary), #e9b5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .admin-setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; }
+    .admin-setting-item:hover { background: rgba(145,71,255,0.08); margin: 0 -8px; padding: 12px 8px; border-radius: 16px; }
+    .admin-setting-label { font-weight: 600; font-size: 0.95rem; }
+    .admin-setting-desc { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+    .switch { position: relative; display: inline-block; width: 52px; height: 26px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-round { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #3a3a4e; transition: 0.2s; border-radius: 34px; }
+    .slider-round:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: 0.2s; border-radius: 50%; }
+    input:checked + .slider-round { background: linear-gradient(135deg, var(--primary), #c084fc); }
+    input:checked + .slider-round:before { transform: translateX(26px); }
+    .admin-select { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 40px; padding: 8px 16px; color: var(--text-primary); font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+    .admin-select:hover, .admin-select:focus { border-color: var(--primary); outline: none; }
+    .admin-actions { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    .admin-action-btn { flex: 1; padding: 10px 16px; border-radius: 40px; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,0.1); color: var(--text-primary); }
+    .admin-action-btn.primary { background: linear-gradient(135deg, var(--primary), #b45aff); color: white; }
+    .admin-action-btn.danger { background: linear-gradient(135deg, #ff4d4d, #c00000); color: white; }
+    .admin-action-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .modal-buttons { padding: 14px 24px; background: rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: flex-end; }
+    #adminCloseModal { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 8px 24px; border-radius: 40px; font-weight: 600; transition: 0.2s; }
+    #adminCloseModal:hover { background: rgba(255,255,255,0.25); transform: scale(1.02); }
+    /* ========== سه نقطه ========== */
+    .three-dots-wrapper { position: relative; display: inline-block; }
+    .three-dots-btn-stream { background: transparent; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary); padding: 8px; border-radius: 50%; width: 44px; height: 44px; transition: 0.2s; }
+    .three-dots-btn-stream:hover { background: rgba(255,255,255,0.1); color: var(--primary); }
+    .three-dots-menu-stream { position: absolute; top: 45px; background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 20px; width: 200px; opacity: 0; visibility: hidden; transition: 0.2s; z-index: 10000; }
+    .three-dots-wrapper:hover .three-dots-menu-stream { opacity: 1; visibility: visible; transform: translateY(5px); }
+    .three-dots-item-stream { padding: 12px 16px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+    .three-dots-item-stream:hover { background: var(--bg-primary); color: var(--primary); }
+    .system-message {
+  background: rgba(145,71,255,0.15);
+  border-right: 3px solid var(--primary);
+}
+.system-avatar {
+  background: var(--primary);
+  color: white;
+}
+  </style>
+</head>
+<body class="streamhub-shell page-stream">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+<header class="main-header">
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجو...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="stream-page">
+    <!-- بخش ویدیو و اطلاعات استریمر -->
+    <div class="video-column">
+      <div class="video-wrapper">
+        <div class="video-player">
+          <div class="live-timer" id="liveTimer">🔴 لایو 00:00:00</div>
+          <div class="stream-stats-overlay"><span id="liveViewCount">👁️ 0</span></div>
+          <span style="font-size:24px;">🎥 پخش زنده</span>
+        </div>
+      </div>
+      <div class="streamer-card-new">
+        <div class="streamer-card-header">
+          <div class="streamer-avatar-new" id="streamerAvatarNew"></div>
+          <div class="streamer-info-new">
+            <div class="stream-title-large" id="streamTitleLarge">Loading...</div>
+            <div class="streamer-name-large" id="streamerNameLarge">Loading...</div>
+            <div class="streamer-stats-new">
+              <div class="stat-item-new"><div class="stat-number-new" id="statFollowers">0</div><div class="stat-label-new" data-i18n="followers">دنبال‌کننده</div></div>
+              <div class="stat-item-new"><div class="stat-number-new" id="statTotalViews">0</div><div class="stat-label-new" data-i18n="total_views">بازدید کل</div></div>
+              <div class="stat-item-new"><div class="stat-number-new" id="statCategory">-</div><div class="stat-label-new" data-i18n="category_label">دسته‌بندی</div></div>
+            </div>
+          </div>
+          <div class="three-dots-wrapper">
+            <button class="three-dots-btn-stream">⋯</button>
+            <div class="three-dots-menu-stream">
+              <div class="three-dots-item-stream" id="shareStreamBtn">🔗 <span data-i18n="share_stream">اشتراک‌گذاری استریم</span></div>
+              <div class="three-dots-item-stream" id="reportStreamerBtn">⚠️ <span data-i18n="report_streamer">گزارش استریمر</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="streamer-actions-new">
+          <button class="btn-streamer btn-follow-new" id="followStreamBtnNew">🤍 فالو</button>
+          <button class="btn-streamer btn-donate-new" id="donateBtnNew">💝 دونیت</button>
+        </div>
+      </div>
+      <div class="thumbnail-upload">
+        <h4 data-i18n="upload_thumbnail">آپلود تامنیل استریم</h4>
+        <input type="file" id="thumbnailUpload" accept="image/*">
+        <img class="thumbnail-preview" id="thumbnailPreview" style="display:none;">
+      </div>
+      <div class="thumbnail-upload">
+        <h4 data-i18n="upload_avatar">آپلود عکس پروفایل</h4>
+        <input type="file" id="avatarUpload" accept="image/*">
+        <img class="thumbnail-preview" id="avatarPreview" style="display:none;">
+      </div>
+    </div>
+
+    <!-- بخش چت -->
+    <div class="chat-column">
+      <div class="chat-header">
+        <span data-i18n="live_chat">چت</span>
+        <div class="chat-header-left">
+          <div class="viewers-icon" id="viewersIconBtn">👥</div>
+          <button class="fullchat-btn" id="fullChatBtn">⤢</button>
+          <div id="adminChatBtnContainer"></div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-area">
+        <div class="chat-input-wrapper">
+          <input type="text" id="chatInput" placeholder="پیام خود را بنویسید...">
+          <button type="button" class="emoji-btn" id="emojiBtn">😊</button>
+        </div>
+        <button class="send-btn" id="sendChatBtn">➤</button>
+      </div>
+      <div class="emoji-picker" id="emojiPicker" style="display: none;">
+        <div class="emoji-categories">
+          <button class="emoji-cat active" data-cat="smileys">😀</button>
+          <button class="emoji-cat" data-cat="hearts">❤️</button>
+          <button class="emoji-cat" data-cat="gestures">👍</button>
+          <button class="emoji-cat" data-cat="objects">📦</button>
+        </div>
+        <div class="emoji-list" id="emojiList"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="sidebar-title" data-i18n="followed"></div>
+    <div id="followedList"></div>
+  </aside>
+</div>
+
+<!-- مودال‌ها -->
+<div id="viewersModal" class="modal viewers-modal">
+  <div class="modal-content">
+    <h3>👥 بینندگان آنلاین</h3>
+    <div id="viewersListContainer" class="viewers-list"></div>
+    <button class="btn-secondary" onclick="closeViewersModal()">بستن</button>
+  </div>
+</div>
+
+<div id="reportModal" class="modal">
+  <div class="modal-content">
+    <h3 data-i18n="report">گزارش مشکل</h3>
+    <textarea id="reportReason" rows="4"></textarea>
+    <button class="btn-primary" onclick="submitReport()" data-i18n="send">ارسال</button>
+    <button class="btn-secondary" onclick="closeReportModal()">انصراف</button>
+  </div>
+</div>
+
+<div id="reportStreamerModal" class="modal report-streamer-modal">
+  <div class="modal-content">
+    <div class="report-header">
+      <span class="report-icon">⚠️</span>
+      <h3 class="report-title">گزارش استریمر: <span id="reportStreamerName"></span></h3>
+    </div>
+    <div class="report-subtitle" data-i18n="select_report_reason">لطفاً دلیل گزارش را انتخاب کنید:</div>
+    <div class="report-options-list" id="reportOptionsList"></div>
+    <div class="report-extra-field">
+      <label data-i18n="report_extra_label">توضیحات اضافی (اختیاری)</label>
+      <textarea id="reportExtraDesc" rows="3"></textarea>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-primary" id="submitReportBtn" onclick="submitStreamerReport()" data-i18n="send_report">ارسال گزارش</button>
+      <button class="btn-secondary" id="closeReportModalBtn" onclick="closeReportStreamerModal()" data-i18n="close">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminModal" class="modal admin-modal">
+  <div class="modal-content">
+    <div class="admin-header">
+      <h3><span>⚙️</span> <span data-i18n="admin_panel">پنل مدیریت</span></h3>
+    </div>
+    <div class="admin-body">
+      <!-- بخش تنظیمات چت -->
+      <div class="admin-section">
+        <div class="admin-section-title">💬 <span data-i18n="chat_settings">تنظیمات چت</span></div>
+        <div class="admin-setting-item">
+          <div><div class="admin-setting-label">🔒 <span data-i18n="lock_chat">قفل چت</span></div><div class="admin-setting-desc" data-i18n="lock_chat_desc">فقط مدیران و صاحب استریم می‌توانند پیام بفرستند</div></div>
+          <label class="switch"><input type="checkbox" id="lockChatToggle"><span class="slider-round"></span></label>
+        </div>
+        <div class="admin-setting-item">
+          <div><div class="admin-setting-label">👥 <span data-i18n="follow_only_mode">حالت فالو (فقط دنبال‌کنندگان)</span></div><div class="admin-setting-desc" data-i18n="follow_only_desc">فقط کاربرانی که استریمر را دنبال می‌کنند می‌توانند چت کنند</div></div>
+          <label class="switch"><input type="checkbox" id="followOnlyToggle"><span class="slider-round"></span></label>
+        </div>
+        <div class="admin-setting-item">
+          <div><div class="admin-setting-label">⭐ <span data-i18n="sub_only_mode">حالت ساب‌اسکرایبر</span></div><div class="admin-setting-desc" data-i18n="sub_only_desc">فقط اعضای ویژه می‌توانند پیام بفرستند (دمو)</div></div>
+          <label class="switch"><input type="checkbox" id="subOnlyToggle"><span class="slider-round"></span></label>
+        </div>
+        <div class="admin-setting-item">
+          <div><div class="admin-setting-label">⏱️ <span data-i18n="min_follow_time">حداقل زمان دنبال کردن (دقیقه)</span></div><div class="admin-setting-desc" data-i18n="min_follow_desc">فعال در حالت فالو</div></div>
+          <select id="minFollowTime" class="admin-select"><option value="0">0 دقیقه (هر دنبال‌کننده‌ای)</option><option value="5">5 دقیقه</option><option value="15">15 دقیقه</option><option value="30">30 دقیقه</option><option value="60">60 دقیقه</option></select>
+        </div>
+        <button class="admin-action-btn primary" id="saveChatSettingsBtn" style="margin-top: 24px; width:100%;">💾 ذخیره تنظیمات چت</button>
+      </div>
+      <!-- بخش اقدامات مدیریتی -->
+      <div class="admin-section">
+        <div class="admin-section-title">🛠️ <span data-i18n="moderation_actions">اقدامات مدیریتی</span></div>
+        <div class="admin-actions">
+          <button class="admin-action-btn primary" id="adminClearChatBtn">🗑️ <span data-i18n="clear_chat">پاک کردن چت</span></button>
+          <button class="admin-action-btn danger" id="endStreamBtn">⏹️ <span data-i18n="end_stream">پایان استریم</span></button>
+        </div>
+      </div>
+      <!-- بخش تغییر عنوان و دسته‌بندی -->
+      <div class="admin-section">
+        <div class="admin-section-title">✏️ <span data-i18n="stream_info">اطلاعات استریم</span></div>
+        <div class="admin-setting-item">
+          <input type="text" id="adminNewTitle" class="admin-select" style="flex:1;" placeholder="تایتل جدید">
+          <button class="admin-action-btn primary" id="adminChangeTitleBtn">تغییر</button>
+        </div>
+        <div class="admin-setting-item">
+          <input type="text" id="adminNewCategory" class="admin-select" style="flex:1;" placeholder="موضوع جدید">
+          <button class="admin-action-btn primary" id="adminChangeCategoryBtn">تغییر</button>
+        </div>
+      </div>
+      <!-- دکمه فعال‌سازی مجدد استریم (فقط برای ادمین کل) -->
+      <div class="admin-section" id="reactivateStreamSection" style="display: none;">
+        <div class="admin-section-title">🔄 <span>فعال‌سازی مجدد استریم</span></div>
+        <button class="admin-action-btn primary" id="reactivateStreamBtn" style="width:100%;">🌟 فعال‌سازی مجدد (روشن کردن استریم)</button>
+      </div>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-secondary" id="adminCloseModal">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+  // ========== ایموجی پیکر (کامل) ==========
+  const emojis = {
+    smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','💀','👻','👽','🤖','💩','😺','😸','😹','😻','😼','😽','🙀','😿','😾'],
+    hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','🔯','🕎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','⛎'],
+    gestures: ['👍','👎','👊','✊','🤛','🤜','🤞','✌️','🤟','🤘','👌','🤌','🤏','👈','👉','👆','👇','☝️','✋','🤚','🖐️','🖖','👋','🤙','💪','🦾','🖕','✍️','🙏','🦶','🦵','🦿','💄','💋','👄','🦷','👅','👂','🦻','👃','👣','👁️','👀','🧠','🫀','🫁','🗣️','👤','👥','🫂','👶','👧','🧒','👦','👩','🧑','👨','👵','🧓','👴','👲','👳','🧕','👮','👷','💂','🕵️','👩‍⚕️','👨‍⚕️','👩‍🎓','👨‍🎓','👩‍🏫','👨‍🏫','👩‍⚖️','👨‍⚖️','👩‍🌾','👨‍🌾','👩‍🍳','👨‍🍳','👩‍🔧','👨‍🔧','👩‍🏭','👨‍🏭','👩‍💼','👨‍💼','👩‍🔬','👨‍🔬','👩‍💻','👨‍💻','👩‍🎤','👨‍🎤','👩‍🎨','👨‍🎨','👩‍✈️','👨‍✈️','👩‍🚀','👨‍🚀','👩‍🚒','👨‍🚒','👮‍♂️','👮‍♀️','🕵️‍♂️','🕵️‍♀️','💂‍♂️','💂‍♀️','👷‍♂️','👷‍♀️','🤴','👸','👳‍♂️','👳‍♀️','👰','🤵','👰‍♂️','👰‍♀️','🤵‍♂️','🤵‍♀️','🦸','🦸‍♂️','🦸‍♀️','🦹','🦹‍♂️','🦹‍♀️','🧙','🧙‍♂️','🧙‍♀️','🧚','🧚‍♂️','🧚‍♀️','🧛','🧛‍♂️','🧛‍♀️','🧜','🧜‍♂️','🧜‍♀️','🧝','🧝‍♂️','🧝‍♀️','🧞','🧞‍♂️','🧞‍♀️','🧟','🧟‍♂️','🧟‍♀️','💆','💆‍♂️','💆‍♀️','💇','💇‍♂️','💇‍♀️','🚶','🚶‍♂️','🚶‍♀️','🧍','🧍‍♂️','🧍‍♀️','🧎','🧎‍♂️','🧎‍♀️','🏃','🏃‍♂️','🏃‍♀️','🦯','🦮','🐕‍🦺','🧑‍🦯','👨‍🦯','👩‍🦯','🧑‍🦼','👨‍🦼','👩‍🦼','🧑‍🦽','👨‍🦽','👩‍🦽','🦽','🦼','🛹','🛼','🚴','🚴‍♂️','🚴‍♀️','🚵','🚵‍♂️','🚵‍♀️','🤸','🤸‍♂️','🤸‍♀️','🤼','🤼‍♂️','🤼‍♀️','🤽','🤽‍♂️','🤽‍♀️','🤾','🤾‍♂️','🤾‍♀️','🤹','🤹‍♂️','🤹‍♀️','🧘','🧘‍♂️','🧘‍♀️','🛀','🛌','🧑‍🤝‍🧑','👭','👫','👬','💑','👩‍❤️‍👩','👨‍❤️‍👨','💏','👩‍❤️‍💋‍👩','👨‍❤️‍💋‍👨','👪','👨‍👩‍👦','👨‍👩‍👧','👨‍👩‍👧‍👦','👨‍👩‍👦‍👦','👨‍👩‍👧‍👧','👨‍👦','👨‍👦‍👦','👨‍👧','👨‍👧‍👦','👨‍👧‍👧','👩‍👦','👩‍👦‍👦','👩‍👧','👩‍👧‍👦','👩‍👧‍👧'],
+    objects: ['📦','🎁','📱','💻','⌨️','🖥️','🖨️','🖱️','💾','💿','📀','🔋','📷','📸','📹','🎥','📽️','🎞️','📺','📻','🎙️','🎚️','🎛️','🧭','⏰','⌚','📡','🔦','🕯️','💡','🏮','🧯','🪣','🧹','🧺','🧻','🚽','🚿','🛁','🧼','🪒','🧽','🧴','🪥','🧷','🧸','🪀','🪁','🔮','🪄','🧿','💈','⚰️','⚱️','🗿','🪆','🪐','🌌','🌠','🎆','🎇','🎈','🎉','🎊','🎋','🎍','🎎','🎏','🎐','🎑','🎀','🎗️','🎟️','🎫','🎖️','🏆','🏅','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🥅','⛳','🪃','🤿','🛷','🎿','⛷️','🏂','🪂','🏋️','🏋️‍♂️','🏋️‍♀️','🤼','🤸','🤺','⛸️','🥊','🥋','🎽','🪢','🧶','🧵','🪡','🧥','🥼','🦺','👚','👕','👖','🧣','🧤','🧥','🧦','👗','👘','🥻','🩱','🩲','🩳','👙','👠','👡','👢','👞','👟','🥾','🥿','🧦','🧤','🧣','🎩','🧢','👒','🎓','⛑️','🪖','👑','💍','👝','👛','👜','💼','🎒','🧳','👓','🕶️','🥽','🌂']
+  };
+  let currentEmojiCategory = 'smileys';
+
+  function renderEmojis() {
+    const container = document.getElementById('emojiList');
+    if (!container) return;
+    const emojiArray = emojis[currentEmojiCategory];
+    container.innerHTML = emojiArray.map(emoji => `<span class="emoji-item">${emoji}</span>`).join('');
+    document.querySelectorAll('.emoji-cat').forEach(btn => {
+      if (btn.dataset.cat === currentEmojiCategory) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+
+  function toggleEmojiPicker() {
+    const picker = document.getElementById('emojiPicker');
+    if (!picker) return;
+    if (picker.style.display === 'none' || picker.style.display === '') {
+      picker.style.display = 'block';
+      renderEmojis();
+    } else {
+      picker.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const emojiBtn = document.getElementById('emojiBtn');
+    if (emojiBtn) emojiBtn.addEventListener('click', toggleEmojiPicker);
+    const emojiList = document.getElementById('emojiList');
+    if (emojiList) {
+      emojiList.addEventListener('click', (e) => {
+        if (e.target.classList.contains('emoji-item')) {
+          const input = document.getElementById('chatInput');
+          input.value += e.target.innerText;
+          input.focus();
+        }
+      });
+    }
+    document.querySelectorAll('.emoji-cat').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        currentEmojiCategory = e.currentTarget.dataset.cat;
+        renderEmojis();
+      });
+    });
+    document.addEventListener('click', (e) => {
+      const picker = document.getElementById('emojiPicker');
+      const btn = document.getElementById('emojiBtn');
+      if (picker && btn && !picker.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        picker.style.display = 'none';
+      }
+    });
+  });
+
+  // ========== توابع مدیریت (ادغام با script.js اصلی) ==========
+  function getChatSettings(streamId) {
+    const key = `chat_settings_${streamId}`;
+    const def = { lockChat: false, followOnly: false, subOnly: false, minFollowTime: 0 };
+    const saved = safeStorageGet(key);
+    if (!saved) return def;
+    try {
+      const parsed = JSON.parse(saved);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { ...def, ...parsed } : def;
+    } catch (error) { return def; }
+  }
+  function saveChatSettings(streamId, settings) {
+    safeStorageSet(`chat_settings_${streamId}`, JSON.stringify(settings));
+    alert('تنظیمات چت ذخیره شد!');
+  }
+  function loadChatSettingsToModal(streamId) {
+    const s = getChatSettings(streamId);
+    document.getElementById('lockChatToggle').checked = s.lockChat;
+    document.getElementById('followOnlyToggle').checked = s.followOnly;
+    document.getElementById('subOnlyToggle').checked = s.subOnly;
+    document.getElementById('minFollowTime').value = s.minFollowTime;
+  }
+  function clearChatWithMessage(streamId) {
+    if (typeof clearChat === 'function') clearChat(streamId);
+    const systemMsg = { user: "سیستم", text: "🧹 چت توسط مدیر پاک شد.", time: new Date().toLocaleTimeString(), avatar: "🤖" };
+    const key = `chat_${streamId}`;
+    let msgs = readStoredJSON(key, []);
+    msgs.push(systemMsg);
+    safeStorageSet(key, JSON.stringify(msgs.slice(-100)));
+    if (typeof displayChatMessages === 'function') displayChatMessages(streamId);
+  }
+
+  window.showAdminModal = function(streamId) {
+    const stream = streamsData.find(s => s.id === streamId);
+    const currentUser = safeStorageGet('currentUser') || '';
+    const isOwner = currentUser.toLowerCase() === stream?.streamer.toLowerCase();
+    const isGlobalAdmin = (typeof globalAdmins !== 'undefined') && globalAdmins.some(admin => admin.toLowerCase() === currentUser.toLowerCase());
+    if (!stream || (!isOwner && !isGlobalAdmin)) {
+      alert("شما اجازه دسترسی به پنل مدیریت این استریم را ندارید");
+      return;
+    }
+    const modal = document.getElementById("adminModal");
+    if (!modal) return;
+    loadChatSettingsToModal(streamId);
+    const reactivateSection = document.getElementById('reactivateStreamSection');
+    if (reactivateSection) reactivateSection.style.display = isGlobalAdmin ? 'block' : 'none';
+    document.getElementById("saveChatSettingsBtn").onclick = () => {
+      saveChatSettings(streamId, {
+        lockChat: document.getElementById('lockChatToggle').checked,
+        followOnly: document.getElementById('followOnlyToggle').checked,
+        subOnly: document.getElementById('subOnlyToggle').checked,
+        minFollowTime: parseInt(document.getElementById('minFollowTime').value)
+      });
+    };
+    document.getElementById("adminChangeTitleBtn").onclick = () => {
+      const newTitle = document.getElementById("adminNewTitle").value;
+      if (newTitle && typeof changeStreamTitle === 'function') changeStreamTitle(streamId, newTitle);
+    };
+    document.getElementById("adminChangeCategoryBtn").onclick = () => {
+      const newCategory = document.getElementById("adminNewCategory").value;
+      if (newCategory && typeof changeStreamCategory === 'function') changeStreamCategory(streamId, newCategory);
+    };
+    document.getElementById("adminClearChatBtn").onclick = () => clearChatWithMessage(streamId);
+    document.getElementById("endStreamBtn").onclick = () => {
+      if (confirm("آیا مطمئن هستید می‌خواهید استریم را پایان دهید؟ این عمل در کل سایت اعمال می‌شود.")) {
+        if (typeof setStreamLiveStatus === 'function') setStreamLiveStatus(streamId, false);
+        alert('استریم با موفقیت پایان یافت و در کل سایت آفلاین شد.');
+        window.location.href = 'index.html';
+      }
+    };
+    document.getElementById("reactivateStreamBtn").onclick = () => {
+      if (confirm("آیا مطمئن هستید می‌خواهید این استریم را دوباره آنلاین کنید؟")) {
+        if (typeof setStreamLiveStatus === 'function') setStreamLiveStatus(streamId, true);
+        alert('استریم دوباره آنلاین شد.');
+        location.reload();
+      }
+    };
+    document.getElementById("adminCloseModal").onclick = () => modal.classList.remove("active");
+    modal.classList.add("active");
+  };
+  window.closeViewersModal = function() { document.getElementById('viewersModal').classList.remove('active'); };
+   // بازنویسی تابع displayChatMessages برای نمایش آواتار سیستم
+  if (typeof displayChatMessages === 'function') {
+    const originalDisplayChatMessages = displayChatMessages;
+    window.displayChatMessages = function(streamId) {
+      const container = document.getElementById("chatMessages");
+      if (!container) return;
+      const key = `chat_${streamId}`;
+      const messages = readStoredJSON(key, []);
+      const newHtml = messages.slice(-50).map(m => {
+        let avatarHtml = '';
+        if (m.user === "سیستم") {
+          avatarHtml = '<div class="chat-avatar system-avatar">🤖</div>';
+        } else {
+          avatarHtml = `<div class="chat-avatar">${m.avatar ? `<img src="${escapeHtml(m.avatar)}">` : (m.user ? escapeHtml(m.user.charAt(0).toUpperCase()) : '👤')}</div>`;
+        }
+        return `
+          <div class="chat-message-item ${m.user === "سیستم" ? 'system-message' : ''}">
+            ${avatarHtml}
+            <div class="chat-content">
+              <span class="chat-username">${escapeHtml(m.user)}:</span>
+              <span class="chat-time">${escapeHtml(m.time)}</span>
+              <div class="chat-text">${escapeHtml(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      container.innerHTML = newHtml;
+      requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+    };
+  }
+</script>
+</body>
+</html>

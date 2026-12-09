@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamHub | پشتیبانی</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .ticket-item { background: var(--bg-card); backdrop-filter: var(--glass-blur); border-radius: 20px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border-color); transition: 0.2s; }
+    .ticket-item:hover { transform: translateX(4px); border-color: var(--primary); }
+    .ticket-item input { flex: 1; padding: 10px; border-radius: 30px; border: 1px solid var(--border-color); background: var(--bg-primary); }
+    .ticket-item button { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 30px; cursor: pointer; }
+  </style>
+</head>
+<body class="streamhub-shell page-support">
+<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
+
+<header class="main-header">
+  <div class="logo-area" onclick="location.href='home.html'">
+    <span class="logo-icon">🎬</span>
+    <span class="logo-text">StreamHub</span>
+  </div>
+  <div class="nav-links">
+    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+  </div>
+  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle">🌙</button>
+    <button class="header-btn" id="langToggle">🌐</button>
+    <div class="notification-dropdown">
+      <button class="notification-trigger">🔔</button>
+      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+      <div class="notification-menu" id="notificationList"></div>
+    </div>
+    <div class="profile-dropdown">
+      <button class="profile-trigger">👤</button>
+      <div class="dropdown-menu">
+        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
+        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
+        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main-container" style="padding: 30px;">
+  <div class="content" style="max-width: 800px; margin: 0 auto;">
+    <div class="page-container glass-card">
+      <h1 class="page-title">🎫 <span data-i18n="support">مرکز پشتیبانی</span></h1>
+      <div id="supportTicketsList" style="margin-bottom: 30px;"></div>
+      <div class="form-group">
+        <textarea id="supportTicketMsg" rows="4" data-i18n="write_problem" placeholder="مشکل یا سوال خود را بنویسید..." style="border-radius: 20px;"></textarea>
+      </div>
+      <button class="btn-primary" id="createSupportTicketBtn" data-i18n="send">ارسال تیکت</button>
+    </div>
+  </div>
+</div>
+
+<div id="reportModal" class="modal">...</div>
+<script src="js/script.js"></script>
+<script>
+  document.getElementById('createSupportTicketBtn')?.addEventListener('click', () => {
+    let msg = document.getElementById('supportTicketMsg')?.value;
+    if(msg && msg.trim()){
+      createTicket(msg);
+      document.getElementById('supportTicketMsg').value = '';
+      alert('تیکت ارسال شد');
+    } else {
+      alert('لطفاً متن مشکل را وارد کنید.');
+    }
+  });
+</script>
+</body>
+</html>
