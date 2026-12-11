@@ -4035,3 +4035,15 @@ body.streamhub-shell .notification-menu .notification-item:hover { transform:tra
   body.streamhub-shell.page-profile .main-container > .content,
   body.streamhub-shell.page-profile .profile-page-container { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
 }
+body.streamhub-shell .profile-trigger.profile-trigger-guest {
+  width: auto !important;
+  min-width: 72px;
+  height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 12px !important;
+  overflow: visible !important;
+  white-space: nowrap;
+  font-size: 12px;
+}
+body.streamhub-shell .dropdown-menu[hidden] { display:none !important; }
+.maintenance-notice { position:relative; z-index:10000; padding:10px 16px; text-align:center; color:#fff; background:linear-gradient(100deg,#6d35bd,#9147ff); font-weight:700; }

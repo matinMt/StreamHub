@@ -209,10 +209,23 @@
   </div>
 </div>
 
-<script src="js/script.js"></script>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
   const bioField = document.getElementById('bio');
   if (bioField) bioField.value = safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
+  window.streamHubBackend?.ready?.then(backend => {
+    if (!backend.user || !backend.profile) return;
+    const nameField=document.getElementById('displayName');
+    if(nameField) nameField.value=backend.profile.display_name || backend.profile.username;
+    const emailField=document.getElementById('email');
+    if(emailField) { emailField.value=backend.user.email || ''; emailField.readOnly=true; }
+    const bioInput=document.getElementById('bio');
+    if(bioInput) bioInput.value=backend.profile.bio || '';
+    const usernameField=document.getElementById('currentUsernameDisplay');
+    if(usernameField) usernameField.value=backend.profile.username;
+    const nameLabel=document.getElementById('displayNameValue');
+    if(nameLabel) nameLabel.textContent=backend.profile.display_name || backend.profile.username;
+  });
   document.querySelectorAll('[data-setting-storage]').forEach(field => {
     const saved = safeStorageGet(field.dataset.settingStorage);
     if (saved !== null) field.type === 'checkbox' ? field.checked = saved === 'true' : field.value = saved;
@@ -269,10 +282,18 @@
   });
 
   // ذخیره اطلاعات پروفایل
-  document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+  document.getElementById('saveProfileBtn')?.addEventListener('click', async () => {
     const newName = document.getElementById('displayName')?.value;
     const newEmail = document.getElementById('email')?.value;
     const newBio = document.getElementById('bio')?.value;
+    if (window.streamHubBackend?.configured) {
+      try {
+        await window.streamHubBackend.updateOwnProfile({display_name:newName,bio:newBio});
+        if(newName) document.getElementById('displayNameValue').innerText = newName;
+        alert('پروفایل ذخیره شد');
+      } catch (_) { alert('ذخیرهٔ پروفایل انجام نشد.'); }
+      return;
+    }
     if(newName) document.getElementById('displayNameValue').innerText = newName;
     if(newEmail) document.getElementById('emailValue').innerText = newEmail;
     safeStorageSet('userName', newName);

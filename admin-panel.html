@@ -155,43 +155,59 @@
   </div>
 </div>
 
-<script src="js/script.js"></script>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
-  if (!isSiteAdmin()) {
+  if (!window.streamHubBackend) {
     document.body.dataset.adminGate = "denied";
     window.location.replace("home.html");
   } else {
-    document.body.dataset.adminGate = "allowed";
-  const adminText = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), translations[currentLang]?.[key] || key);
+    window.streamHubBackend.ready.then(() => {
+      if (!isSiteAdmin()) {
+        document.body.dataset.adminGate = "denied";
+        window.location.replace("home.html");
+        return;
+      }
+      document.body.dataset.adminGate = "allowed";
+    const adminText = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), translations[currentLang]?.[key] || key);
   // ========== توابع بخش اصلی ==========
-  function loadStats() {
-    document.getElementById('totalUsers').innerText = safeStorageGet('totalUsers') || '1247';
+  async function loadStats() {
+    try { document.getElementById('totalUsers').innerText=(await window.streamHubBackend.listUsers()).length.toLocaleString(); }
+    catch (_) { document.getElementById('totalUsers').innerText='—'; }
     document.getElementById('totalStreams').innerText = streamsData.filter(s => s.live).length;
     document.getElementById('totalViews').innerText = streamsData.reduce((sum, s) => sum + s.totalViews, 0).toLocaleString();
     document.getElementById('onlineViewers').innerText = streamsData.reduce((sum, s) => sum + (s.currentViewers || 0), 0);
   }
 
-  function updateMaintenanceUI() {
-    const isMaintenance = safeStorageGet('siteMaintenance') === 'true';
+  async function updateMaintenanceUI() {
+    let isMaintenance = safeStorageGet('siteMaintenance') === 'true';
+    try { const state = await window.streamHubBackend.getMaintenance(); isMaintenance = !!state.enabled; }
+    catch (_) {}
     const toggle = document.getElementById('maintenanceToggle');
     if (toggle) toggle.checked = isMaintenance;
     const statusDiv = document.getElementById('maintenanceStatus');
     if (statusDiv) statusDiv.innerHTML = isMaintenance ? `<span class="maintenance-badge">${adminText('active_state')}</span> ${adminText('maintenance_active')}` : `<span style="color:var(--success);">${adminText('inactive_state')}</span> ${adminText('maintenance_inactive')}`;
   }
 
-  document.getElementById('maintenanceToggle').addEventListener('change', (e) => {
-    setSiteMaintenance(e.target.checked);
-    updateMaintenanceUI();
+  document.getElementById('maintenanceToggle').addEventListener('change', async (e) => {
+    const toggle = e.target; toggle.disabled = true;
+    try {
+      await window.streamHubBackend.adminAction('toggle_maintenance', null, { enabled: toggle.checked, message: 'StreamHub is under maintenance. Please check back soon.' });
+      safeStorageSet('siteMaintenance', toggle.checked ? 'true' : 'false');
+      await updateMaintenanceUI();
+    } catch (error) {
+      toggle.checked = !toggle.checked;
+      alert('ذخیرهٔ حالت تعمیرات ناموفق بود. دسترسی Owner/Admin و اتصال Supabase را بررسی کنید.');
+    } finally { toggle.disabled = false; }
   });
 
   document.getElementById('refreshStatsBtn').addEventListener('click', loadStats);
-  document.getElementById('clearAllChatsBtn').addEventListener('click', () => {
-    if (confirm(adminText('confirm_clear_chats'))) { for (let i = 1; i <= 9; i++) safeStorageRemove(`chat_${i}`); alert(adminText('chats_cleared')); }
+  document.getElementById('clearAllChatsBtn').addEventListener('click', async () => {
+    if (confirm(adminText('confirm_clear_chats'))) { try { for (const stream of streamsData) await window.streamHubBackend.adminAction('clear_chat',stream.id,{}); alert(adminText('chats_cleared')); } catch (_) { alert('پاک‌کردن چت از سرور ناموفق بود.'); } }
   });
-  document.getElementById('resetAllStreamsBtn').addEventListener('click', () => {
+  document.getElementById('resetAllStreamsBtn').addEventListener('click', async () => {
     if (confirm(adminText('confirm_reset_streams'))) {
-      streamsData.forEach(s => { s.live = true; s.viewers = Math.floor(Math.random() * 500) + 50; });
-      saveAllStreamsStatus();
+      try { for (const stream of streamsData) { await window.streamHubBackend.adminAction('set_stream_offline',stream.id,{}); stream.live=false; stream.viewers=0; } }
+      catch (_) { alert('بازنشانی وضعیت استریم‌ها از سرور ناموفق بود.'); return; }
       alert(adminText('streams_reset'));
       loadStats();
       renderStreamManage();
@@ -199,28 +215,21 @@
     }
   });
 
-  function renderUserList() {
+  async function renderUserList() {
     const container = document.getElementById('userListContainer');
     if (!container) return;
-    let users = readStoredJSON('users', []);
-    if (users.length === 0) users = [{ username: 'matinmt' }, { username: 'guest_user' }];
-    container.innerHTML = users.map(u => `<div class="user-item"><span>${escapeHtml(u.username)}</span><button class="btn-danger-sm" onclick="deleteUser('${escapeHtml(u.username)}')">${adminText('delete_action')}</button></div>`).join('');
+    try {
+      const users=await window.streamHubBackend.listUsers();
+      container.innerHTML=users.map(u=>`<div class="user-item"><span><strong>${escapeHtml(u.display_name||u.username)}</strong><small> @${escapeHtml(u.username)} · ${escapeHtml(u.role)}</small></span><button class="btn-danger-sm" onclick="toggleAccountBan('${escapeHtml(u.id)}',${!u.is_banned})">${u.is_banned?'رفع مسدودیت':'مسدودسازی'}</button></div>`).join('') || `<p>${adminText('no_streams_found')}</p>`;
+    } catch (_) { container.innerHTML='<p>دریافت کاربران از سرور ناموفق بود.</p>'; }
   }
-  window.deleteUser = function(username) {
-    if (confirm(adminText('confirm_delete_user', { username }))) {
-      let users = readStoredJSON('users', []);
-      users = users.filter(u => u.username !== username);
-      safeStorageSet('users', JSON.stringify(users));
-      renderUserList();
-    }
+  window.toggleAccountBan = async function(userId, ban) {
+    if (!confirm(ban?'این حساب مسدود شود؟':'مسدودیت این حساب برداشته شود؟')) return;
+    try { await window.streamHubBackend.adminAction(ban?'ban_account':'unban_account',null,{user_id:userId}); await renderUserList(); }
+    catch (_) { alert('تغییر دسترسی حساب انجام نشد.'); }
   };
-  document.getElementById('addDummyUserBtn').addEventListener('click', () => {
-    let users = readStoredJSON('users', []);
-    const newUser = { username: 'user_' + Math.floor(Math.random() * 1000) };
-    users.push(newUser);
-    safeStorageSet('users', JSON.stringify(users));
-    renderUserList();
-  });
+  const addDemoUserButton=document.getElementById('addDummyUserBtn');
+  if(addDemoUserButton){addDemoUserButton.disabled=true;addDemoUserButton.hidden=true;}
 
   // ========== توابع بخش جدید (گزارش، مدیریت استریم، بلک‌لیست) ==========
   function renderReports() {
@@ -265,7 +274,12 @@
     container.innerHTML = html;
   }
 
-  function warnStreamer(streamerName) {
+  async function warnStreamer(streamerName) {
+    const serverStream = streamsData.find(s => s.streamer === streamerName);
+    if (window.streamHubBackend?.configured && serverStream) {
+      try { const result=await window.streamHubBackend.adminAction('warn_streamer',serverStream.id,{}); serverStream.warningCount=result.warning_count; serverStream.banned=result.warning_count>=3; renderBlacklist(); renderStreamManage(); return; }
+      catch (_) { alert('ثبت اخطار در سرور ناموفق بود.'); return; }
+    }
     let warnings = readStoredJSON('streamerWarnings', {});
     warnings[streamerName] = (warnings[streamerName] || 0) + 1;
     if (warnings[streamerName] >= 3) {
@@ -283,7 +297,12 @@
     renderStreamManage();
   }
 
-  function banStreamer(streamerName) {
+  async function banStreamer(streamerName) {
+    const serverStream = streamsData.find(s => s.streamer === streamerName);
+    if (window.streamHubBackend?.configured && serverStream) {
+      try { await window.streamHubBackend.adminAction('ban_streamer',serverStream.id,{}); serverStream.banned=true; serverStream.live=false; renderBlacklist(); renderStreamManage(); return; }
+      catch (_) { alert('مسدودسازی در سرور ناموفق بود.'); return; }
+    }
     let banned = readStoredJSON('bannedStreamers', []);
     if (!banned.includes(streamerName)) banned.push(streamerName);
     safeStorageSet('bannedStreamers', JSON.stringify(banned));
@@ -294,7 +313,12 @@
     renderStreamManage();
   }
 
-  function unbanStreamer(streamerName) {
+  async function unbanStreamer(streamerName) {
+    const serverStream = streamsData.find(s => s.streamer === streamerName);
+    if (window.streamHubBackend?.configured && serverStream) {
+      try { await window.streamHubBackend.adminAction('unban_streamer',serverStream.id,{}); serverStream.banned=false; serverStream.warningCount=0; renderBlacklist(); renderStreamManage(); return; }
+      catch (_) { alert('رفع مسدودیت در سرور ناموفق بود.'); return; }
+    }
     let banned = readStoredJSON('bannedStreamers', []);
     banned = banned.filter(name => name !== streamerName);
     safeStorageSet('bannedStreamers', JSON.stringify(banned));
@@ -315,12 +339,12 @@
       return;
     }
     container.innerHTML = filtered.map(s => `
-      <div class="stream-manage-item ${banned.includes(s.streamer) ? 'banned' : ''}">
+      <div class="stream-manage-item ${(s.banned || banned.includes(s.streamer)) ? 'banned' : ''}">
         <div><strong>${escapeHtml(s.streamer)}</strong> (${escapeHtml(s.title)})</div>
         <div>${adminText('status_label')}: ${s.live ? `🟢 ${adminText('online_state')}` : `⚫ ${adminText('offline_state')}`} | ${adminText('viewers_label')}: ${s.viewers}</div>
-        <div>⚠️ ${adminText('warning_label')}: ${warnings[s.streamer] || 0}</div>
+        <div>⚠️ ${adminText('warning_label')}: ${s.warningCount ?? warnings[s.streamer] ?? 0}</div>
         <div style="margin-top:12px;">
-          ${banned.includes(s.streamer) ? `<button class="btn-sm btn-unban" onclick="unbanStreamer('${escapeHtml(s.streamer)}')">🔓 ${adminText('unban_action')}</button>` : `<button class="btn-sm btn-ban" onclick="banStreamer('${escapeHtml(s.streamer)}')">🔨 ${adminText('ban_action')}</button>`}
+          ${(s.banned || banned.includes(s.streamer)) ? `<button class="btn-sm btn-unban" onclick="unbanStreamer('${escapeHtml(s.streamer)}')">🔓 ${adminText('unban_action')}</button>` : `<button class="btn-sm btn-ban" onclick="banStreamer('${escapeHtml(s.streamer)}')">🔨 ${adminText('ban_action')}</button>`}
           <button class="btn-sm btn-warn" onclick="warnStreamer('${escapeHtml(s.streamer)}')">⚠️ ${adminText('warn_action')}</button>
           <button class="btn-sm" onclick="goToStream(${s.id})" style="background:var(--primary);color:white;">👁️ ${adminText('view_stream')}</button>
         </div>
@@ -340,8 +364,9 @@
     }
     let html = '';
     allStreamers.forEach(streamer => {
-      const warnCount = warnings[streamer] || 0;
-      const isBanned = banned.includes(streamer);
+      const stream = streamsData.find(item => item.streamer === streamer);
+      const warnCount = stream?.warningCount ?? warnings[streamer] ?? 0;
+      const isBanned = !!stream?.banned || banned.includes(streamer);
       html += `
         <div class="blacklist-item ${isBanned ? 'banned' : ''}">
           <div><strong>${escapeHtml(streamer)}</strong> <span class="warning-count">⚠️ ${adminText('warning_label')}: ${warnCount}</span> ${isBanned ? `<span class="badge" style="background:#f44336;">🚫 ${adminText('banned_state')}</span>` : ''}</div>
@@ -380,6 +405,7 @@
   renderReports();
   renderStreamManage();
   renderBlacklist();
+    });
   }
 </script>
 </body>

@@ -333,15 +333,8 @@ Object.assign(translations.en, {
 
 let currentLang = safeStorageGet("lang") || "fa";
 let currentTheme = "dark";
-const globalAdmins = ["matinmt"];
 function isSiteAdmin() {
-  const normalize = value => String(value || '').normalize('NFKC').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-  const admins = new Set(globalAdmins.map(normalize));
-  const identities = [safeStorageGet('currentUser'), safeStorageGet('userName'), safeStorageGet('displayName')]
-    .map(normalize).filter(name => name && !['کاربر', 'guest', 'guestuser'].includes(name));
-  // This prototype has no sign-in backend; use its seeded owner account when no identity is stored.
-  if (!identities.length) identities.push('matinmt');
-  return identities.some(name => admins.has(name));
+  return ['owner','admin'].includes(window.streamHubBackend?.profile?.role);
 }
 
 // Browser storage can be disabled, full, or contain data from an older build.
@@ -385,15 +378,14 @@ function safeExternalUrl(value) {
 }
 
 let streamsData = [
-  { id: 1, title: "استریم هیجان‌انگیز", streamer: "Aria kexoer", category: "گیمینگ", viewers: 200, avatar: "AK", avatarImg: safeStorageGet("avatar_1") || null, bg: safeStorageGet("thumbnail_1") || "https://placehold.co/400x200/9147ff/white?text=Aria+kexoer", live: true, followers: 600000, totalViews: 6000000, donateLink: safeStorageGet("donateLink_1") || "", currentViewers: 200 },
-  { id: 2, title: "گپ و گفت صمیمانه", streamer: "Sam saberi", category: "جاست چت", viewers: 300, avatar: "SS", avatarImg: safeStorageGet("avatar_2") || null, bg: safeStorageGet("thumbnail_2") || "https://placehold.co/400x200/9147ff/white?text=Sam+saberi", live: true, followers: 300000, totalViews: 3000000, donateLink: safeStorageGet("donateLink_2") || "", currentViewers: 300 },
-  { id: 3, title: "چالش و خنده", streamer: "Parsalip", category: "جاست چت", viewers: 100, avatar: "PA", avatarImg: safeStorageGet("avatar_3") || null, bg: safeStorageGet("thumbnail_3") || "https://placehold.co/400x200/9147ff/white?text=Parsalip", live: true, followers: 100000, totalViews: 1000000, donateLink: safeStorageGet("donateLink_3") || "", currentViewers: 100 },
-  { id: 4, title: "لحظات جذاب", streamer: "biGeZMoGe", category: "جاست چت", viewers: 500, avatar: "BG", avatarImg: safeStorageGet("avatar_4") || null, bg: safeStorageGet("thumbnail_4") || "https://placehold.co/400x200/9147ff/white?text=biGeZMoGe", live: true, followers: 200000, totalViews: 2000000, donateLink: safeStorageGet("donateLink_4") || "", currentViewers: 500 },
-  { id: 5, title: "بازی حرفه‌ای", streamer: "Flame Hossein", category: "گیمینگ", viewers: 200, avatar: "FH", avatarImg: safeStorageGet("avatar_5") || null, bg: safeStorageGet("thumbnail_5") || "https://placehold.co/400x200/9147ff/white?text=Flame+Hossein", live: true, followers: 120000, totalViews: 1200000, donateLink: safeStorageGet("donateLink_5") || "", currentViewers: 200 },
-  { id: 6, title: "ملودی‌های شاد", streamer: "Hipoplogist", category: "موسیقی", viewers: 200, avatar: "HP", avatarImg: safeStorageGet("avatar_6") || null, bg: safeStorageGet("thumbnail_6") || "https://placehold.co/400x200/9147ff/white?text=Hipoplogist", live: true, followers: 130000, totalViews: 1300000, donateLink: safeStorageGet("donateLink_6") || "", currentViewers: 200 },
-  { id: 7, title: "مسابقه فوتبال", streamer: "Saeeid RAF", category: "ورزشی", viewers: 100, avatar: "SR", avatarImg: safeStorageGet("avatar_7") || null, bg: safeStorageGet("thumbnail_7") || "https://placehold.co/400x200/9147ff/white?text=Saeeid+RAF", live: true, followers: 100000, totalViews: 1000000, donateLink: safeStorageGet("donateLink_7") || "", currentViewers: 100 },
-  { id: 8, title: "تکنولوژی روز", streamer: "Aref Trex", category: "تکنولوژی", viewers: 600, avatar: "AT", avatarImg: safeStorageGet("avatar_8") || null, bg: safeStorageGet("thumbnail_8") || "https://placehold.co/400x200/9147ff/white?text=Aref+Trex", live: true, followers: 500000, totalViews: 5000000, donateLink: safeStorageGet("donateLink_8") || "", currentViewers: 600 },
-  { id: 9, title: "لایو خاص", streamer: "matinmt", category: "گیمینگ", viewers: 900, avatar: "M3", avatarImg: safeStorageGet("avatar_9") || null, bg: safeStorageGet("thumbnail_9") || "https://placehold.co/400x200/9147ff/white?text=matinmt", live: true, followers: 700000, totalViews: 7000000, donateLink: safeStorageGet("donateLink_9") || "", currentViewers: 900 }
+  { id: 1, title: "استریم هیجان‌انگیز", streamer: "Aria kexoer", category: "گیمینگ", viewers: 0, avatar: "AK", avatarImg: safeStorageGet("avatar_1") || null, bg: safeStorageGet("thumbnail_1") || "https://placehold.co/400x200/9147ff/white?text=Aria+kexoer", live: false, followers: 600000, totalViews: 6000000, donateLink: safeStorageGet("donateLink_1") || "", currentViewers: 0 },
+  { id: 2, title: "گپ و گفت صمیمانه", streamer: "Sam saberi", category: "جاست چت", viewers: 0, avatar: "SS", avatarImg: safeStorageGet("avatar_2") || null, bg: safeStorageGet("thumbnail_2") || "https://placehold.co/400x200/9147ff/white?text=Sam+saberi", live: false, followers: 300000, totalViews: 3000000, donateLink: safeStorageGet("donateLink_2") || "", currentViewers: 0 },
+  { id: 3, title: "چالش و خنده", streamer: "Parsalip", category: "جاست چت", viewers: 0, avatar: "PA", avatarImg: safeStorageGet("avatar_3") || null, bg: safeStorageGet("thumbnail_3") || "https://placehold.co/400x200/9147ff/white?text=Parsalip", live: false, followers: 100000, totalViews: 1000000, donateLink: safeStorageGet("donateLink_3") || "", currentViewers: 0 },
+  { id: 4, title: "لحظات جذاب", streamer: "biGeZMoGe", category: "جاست چت", viewers: 0, avatar: "BG", avatarImg: safeStorageGet("avatar_4") || null, bg: safeStorageGet("thumbnail_4") || "https://placehold.co/400x200/9147ff/white?text=biGeZMoGe", live: false, followers: 200000, totalViews: 2000000, donateLink: safeStorageGet("donateLink_4") || "", currentViewers: 0 },
+  { id: 5, title: "بازی حرفه‌ای", streamer: "Flame Hossein", category: "گیمینگ", viewers: 0, avatar: "FH", avatarImg: safeStorageGet("avatar_5") || null, bg: safeStorageGet("thumbnail_5") || "https://placehold.co/400x200/9147ff/white?text=Flame+Hossein", live: false, followers: 120000, totalViews: 1200000, donateLink: safeStorageGet("donateLink_5") || "", currentViewers: 0 },
+  { id: 6, title: "ملودی‌های شاد", streamer: "Hipoplogist", category: "موسیقی", viewers: 0, avatar: "HP", avatarImg: safeStorageGet("avatar_6") || null, bg: safeStorageGet("thumbnail_6") || "https://placehold.co/400x200/9147ff/white?text=Hipoplogist", live: false, followers: 130000, totalViews: 1300000, donateLink: safeStorageGet("donateLink_6") || "", currentViewers: 0 },
+  { id: 7, title: "مسابقه فوتبال", streamer: "Saeeid RAF", category: "ورزشی", viewers: 0, avatar: "SR", avatarImg: safeStorageGet("avatar_7") || null, bg: safeStorageGet("thumbnail_7") || "https://placehold.co/400x200/9147ff/white?text=Saeeid+RAF", live: false, followers: 100000, totalViews: 1000000, donateLink: safeStorageGet("donateLink_7") || "", currentViewers: 0 },
+  { id: 8, title: "تکنولوژی روز", streamer: "Aref Trex", category: "تکنولوژی", viewers: 0, avatar: "AT", avatarImg: safeStorageGet("avatar_8") || null, bg: safeStorageGet("thumbnail_8") || "https://placehold.co/400x200/9147ff/white?text=Aref+Trex", live: false, followers: 500000, totalViews: 5000000, donateLink: safeStorageGet("donateLink_8") || "", currentViewers: 0 }
 ];
 
 let followedStreamers = [];
@@ -493,15 +485,23 @@ function loadFollowed() {
     followedStreamers = readStoredJSON("followed", []);
     followedStreamers = followedStreamers.map(f => streamsData.find(s => s.id === f.id) || f);
   } else {
-    followedStreamers = [streamsData[0], streamsData[2], streamsData[4]];
+    followedStreamers = [];
     saveFollowed();
   }
 }
 function saveFollowed() { safeStorageSet("followed", JSON.stringify(followedStreamers)); }
 function isFollowed(id) { return followedStreamers.some(s => s.id === id); }
 
-function toggleFollow(stream, sourceButton = null) {
+async function toggleFollow(stream, sourceButton = null) {
   const wasFollowed = isFollowed(stream.id);
+  const backend = window.streamHubBackend;
+  if (backend?.configured) {
+    if (!backend.user) { location.href = `login.html?next=${encodeURIComponent(location.href)}`; return; }
+    try { if (wasFollowed) await backend.unfollowStream(stream.id); else await backend.followStream(stream.id); }
+    catch (_) { alert(currentLang === 'fa' ? 'ذخیرهٔ دنبال‌کردن انجام نشد.' : 'Could not save this follow.'); return; }
+  } else if (backend) {
+    alert(currentLang === 'fa' ? 'برای دنبال‌کردن ابتدا اتصال سرور را تنظیم کنید.' : 'Follow is unavailable until the backend is configured.'); return;
+  }
   if (wasFollowed) {
     followedStreamers = followedStreamers.filter(s => s.id !== stream.id);
     addNotification("فالو", `${translations[currentLang].unfollow} ${stream.streamer}`);
@@ -604,7 +604,11 @@ function initNotificationToggle() {
   document.querySelectorAll('.profile-dropdown').forEach(dropdown => {
     const trigger = dropdown.querySelector('.profile-trigger'); if (!trigger) return;
     trigger.type = 'button'; trigger.setAttribute('aria-haspopup','true'); trigger.setAttribute('aria-expanded','false');
-    trigger.onclick = event => { event.stopPropagation(); toggleAccountPanel(dropdown, trigger); };
+    trigger.onclick = event => {
+      event.stopPropagation();
+      if (window.streamHubBackend && !window.streamHubBackend.user) { location.href = `login.html?next=${encodeURIComponent(location.href)}`; return; }
+      toggleAccountPanel(dropdown, trigger);
+    };
   });
   if (!document.documentElement.dataset.accountPanelCloseBound) {
     document.addEventListener('click', event => {
@@ -645,6 +649,94 @@ function changeUsernameGlobal(oldName, newName) {
 }
 
 function addChatMessage(streamId, username, message) {
+  // Chat is server-owned once the Supabase backend is configured. Never fall
+  // back to localStorage, which would falsely imply a shared conversation.
+  if (window.streamHubBackend?.configured) {
+    return window.streamHubBackend.sendChat(streamId, message);
+  }
+  if (!safeStorageGet('currentUser')) {
+    window.location.href = `login.html?next=${encodeURIComponent(window.location.href)}`;
+    return Promise.reject(new Error('LOGIN_REQUIRED'));
+  }
+  return Promise.reject(new Error('BACKEND_NOT_CONFIGURED'));
+}
+
+function renderRemoteChatMessages(streamId, rows) {
+  const container = document.getElementById('chatMessages');
+  if (!container) return;
+  container.innerHTML = rows.slice(-60).map(row => {
+    const name = row.author?.display_name || row.author?.username || 'User';
+    const avatar = safeImageUrl(row.author?.avatar_url);
+    const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
+    return `<div class="chat-message-item"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><span class="chat-username">${escapeHtml(name)}:</span><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div></div>`;
+  }).join('');
+  requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+}
+
+async function initRemoteStreamChat(streamId) {
+  const backend = window.streamHubBackend;
+  if (!backend) return;
+  await backend.ready;
+  const input = document.getElementById('chatInput');
+  const send = document.getElementById('sendChatBtn');
+  let status = document.getElementById('chatAuthHint');
+  if (!status && input?.parentElement?.parentElement) {
+    status = document.createElement('small'); status.id='chatAuthHint'; status.className='chat-auth-hint';
+    input.parentElement.parentElement.insertAdjacentElement('beforebegin', status);
+  }
+  if (!backend.configured) {
+    if (status) status.textContent = currentLang === 'fa' ? 'چت آنلاین پس از تنظیم اتصال سرور فعال می‌شود.' : 'Live chat will be available after backend setup.';
+    if (input) input.disabled = true;
+    if (send) send.disabled = true;
+    return;
+  }
+  const auth = backend.user && backend.profile && !backend.profile.is_banned;
+  if (input) { input.disabled = !auth; input.placeholder = auth ? (currentLang === 'fa' ? 'پیام خود را بنویسید…' : 'Write a message…') : (currentLang === 'fa' ? 'برای گفتگو وارد شوید' : 'Sign in to chat'); }
+  if (send) send.disabled = !auth;
+  if (status && !auth) status.innerHTML = `<a href="login.html?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
+  try {
+    let rows = await backend.loadChat(streamId);
+    renderRemoteChatMessages(streamId, rows);
+    backend.subscribeChat(streamId, row => { rows = [...rows, row].slice(-60); renderRemoteChatMessages(streamId, rows); });
+    if (auth) {
+      const sendMessage = async () => {
+        const text = input?.value.trim();
+        if (!text) return;
+        send.disabled = true;
+        try {
+          const [command, ...args] = text.split(/\s+/);
+          if (isSiteAdmin() && /^\/(ban|unban|warn|clear|title)$/.test(command)) {
+            const action = ({'/ban':'ban_streamer','/unban':'unban_streamer','/warn':'warn_streamer','/clear':'clear_chat','/title':'update_stream'})[command];
+            const payload = command === '/title' ? {title:args.join(' ')} : {};
+            if (command === '/title' && !payload.title) throw new Error('TITLE_REQUIRED');
+            await backend.adminAction(action, streamId, payload);
+            if (command === '/title') { const stream=streamsData.find(item=>item.id===streamId); if(stream){stream.title=payload.title;const titleEl=document.getElementById('streamTitleLarge');if(titleEl)titleEl.textContent=payload.title;} }
+            if (command === '/clear') { rows=[]; renderRemoteChatMessages(streamId, rows); }
+            input.value=''; return;
+          }
+          await backend.sendChat(streamId, text); input.value = '';
+        }
+        catch (error) { if (status) status.textContent = error.message === 'ACCOUNT_BANNED' ? 'حساب شما اجازهٔ ارسال پیام ندارد.' : 'ارسال پیام ناموفق بود.'; }
+        finally { send.disabled = false; }
+      };
+      send.onclick = sendMessage;
+      input.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } };
+    }
+  } catch (error) { if (status) status.textContent = currentLang === 'fa' ? 'دریافت پیام‌های چت ناموفق بود.' : 'Could not load chat messages.'; }
+  try {
+    await window.__streamHubPresence?.leave?.();
+    window.__streamHubPresence = await backend.joinPresence(streamId, viewers => {
+      window.__streamHubOnlineViewers = viewers;
+      const stream = streamsData.find(item => item.id === streamId);
+      if (stream) stream.currentViewers = stream.viewers = viewers.length;
+      const count = document.getElementById('liveViewCount');
+      if (count) count.textContent = `👁️ ${viewers.length.toLocaleString()}`;
+    });
+  } catch (_) { /* Presence is optional until realtime is enabled in the project. */ }
+}
+
+/* Legacy local chat renderer retained for pages opened before backend setup. */
+function addLegacyChatMessage(streamId, username, message) {
   const now = new Date();
   let hours = now.getHours();
   const minutes = now.getMinutes();
@@ -852,10 +944,8 @@ function loadStreamPage() {
   if (donateBtn) donateBtn.onclick = () => { const link = safeExternalUrl(stream.donateLink); if (link !== "#") window.open(link, "_blank", "noopener,noreferrer"); else alert("لینک حمایت مالی ثبت نشده است"); };
   const shareBtn = document.getElementById("shareStreamBtn"); if (shareBtn) shareBtn.onclick = shareStreamLink;
   const reportBtn = document.getElementById("reportStreamerBtn"); if (reportBtn) reportBtn.onclick = () => showReportStreamerModal(stream.streamer);
-  const currentUser = safeStorageGet('currentUser') || 'کاربر';
-  const isOwner = currentUser.toLowerCase() === stream.streamer.toLowerCase();
-  const isGlobalAdmin = globalAdmins.some(admin => admin.toLowerCase() === currentUser.toLowerCase());
-  const canAccessAdmin = isOwner || isGlobalAdmin;
+  const currentUser = window.streamHubBackend?.profile?.display_name || window.streamHubBackend?.profile?.username || safeStorageGet('currentUser') || 'کاربر';
+  const canAccessAdmin = isSiteAdmin();
   const adminContainer = document.getElementById("adminChatBtnContainer");
   if (adminContainer) adminContainer.innerHTML = canAccessAdmin ? `<button class="admin-gear-icon" onclick="showAdminModal(${stream.id})" title="پنل مدیریت">⚙️</button>` : '';
   document.querySelectorAll('.thumbnail-upload').forEach(s => s.style.display = canAccessAdmin ? '' : 'none');
@@ -881,12 +971,17 @@ function loadStreamPage() {
   const chatInput = document.getElementById("chatInput");
   const sendBtn = document.getElementById("sendChatBtn");
   if (sendBtn && chatInput) {
-    const sendMessage = () => {
+    const sendMessage = async () => {
       const message = chatInput.value.trim();
       if (!message) return;
-      addChatMessage(streamId, currentUser, message);
-      chatInput.value = "";
-      chatInput.focus();
+      try {
+        await addChatMessage(streamId, currentUser, message);
+        chatInput.value = "";
+        chatInput.focus();
+      } catch (error) {
+        if (error.message === 'LOGIN_REQUIRED') return;
+        alert(currentLang === 'fa' ? 'چت سرور هنوز راه‌اندازی نشده است.' : 'Server chat is not configured yet.');
+      }
     };
     sendBtn.onclick = sendMessage;
     chatInput.onkeydown = event => {
@@ -896,8 +991,8 @@ function loadStreamPage() {
       }
     };
   }
-  displayChatMessages(streamId);
-  setInterval(() => { if (document.getElementById("chatMessages")) displayChatMessages(streamId); }, 3000);
+  if (window.streamHubBackend) initRemoteStreamChat(streamId);
+  else displayChatMessages(streamId);
   renderFollowedSidebar();
   const viewersIcon = document.getElementById("viewersIconBtn");
   if (viewersIcon) viewersIcon.onclick = showViewersModal;
@@ -913,11 +1008,11 @@ function loadStreamPage() {
 
 function showViewersModal() {
   const streamId = parseInt(new URLSearchParams(location.search).get('id'));
-  const viewers = readStoredJSON(`viewers_${streamId}`, []);
+  const viewers = window.__streamHubOnlineViewers || readStoredJSON(`viewers_${streamId}`, []);
   const container = document.getElementById('viewersListContainer');
   if (!container) return;
   if (viewers.length === 0) container.innerHTML = '<div style="text-align:center;padding:20px;">هیچ بیننده‌ای آنلاین نیست</div>';
-  else container.innerHTML = viewers.map(v => `<div class="viewer-item"><div class="viewer-avatar">${escapeHtml(v.charAt(0).toUpperCase())}</div><span>${escapeHtml(v)}</span></div>`).join('');
+  else container.innerHTML = viewers.map(v => { const name=typeof v==='string'?v:(v.username||'Guest'); return `<div class="viewer-item"><div class="viewer-avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div><span>${escapeHtml(name)}</span></div>`; }).join('');
   document.getElementById('viewersModal').classList.add('active');
 }
 function closeViewersModal() { document.getElementById('viewersModal').classList.remove('active'); }
@@ -984,9 +1079,10 @@ function loadProfilePageData() {
   const rawProfileId = params.get("id");
   const profileId = rawProfileId && /^\d+$/.test(rawProfileId) ? Number(rawProfileId) : 0;
   const streamer = streamsData.find(s => s.id === profileId);
-  const currentUser = safeStorageGet('currentUser') || 'MatinMt';
-  const isOwn = !profileId || (currentUser === (streamer?.streamer || 'MatinMt'));
-  const savedAvatar = safeStorageGet('userAvatar');
+  const account = window.streamHubBackend?.profile;
+  const currentUser = account?.username || safeStorageGet('currentUser') || 'MatinMt';
+  const isOwn = !profileId || (currentUser.toLowerCase() === (streamer?.streamer || '').toLowerCase());
+  const savedAvatar = account?.avatar_url || safeStorageGet('userAvatar');
   const profileAvatar = document.getElementById('profileAvatarDisplay');
   if (profileAvatar && savedAvatar && isOwn) { profileAvatar.style.backgroundImage = cssImageUrl(savedAvatar); profileAvatar.style.backgroundSize = 'cover'; profileAvatar.innerHTML = ''; }
   if (streamer && !isOwn) {
@@ -1000,8 +1096,8 @@ function loadProfilePageData() {
   } else {
     const subBtn = document.getElementById('subscribeBtn');
     if (subBtn) subBtn.style.display = 'none';
-    document.getElementById('profileNameDisplay').innerText = safeStorageGet('userName') || 'Matin Mt';
-    document.getElementById('profileBio').innerText = safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
+    document.getElementById('profileNameDisplay').innerText = account?.display_name || safeStorageGet('userName') || 'Matin Mt';
+    document.getElementById('profileBio').innerText = account?.bio || safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
     document.getElementById('profileFollowers').innerText = safeStorageGet('userFollowers') || '2';
     document.getElementById('profileViews').innerText = safeStorageGet('userViews') || '191';
   }
@@ -1178,7 +1274,12 @@ function isSiteMaintenance() {
 function applyMaintenanceMode() {
   const maintenance = isSiteMaintenance();
   const pages = ['home.html', 'index.html'];
-  if (!pages.some(p => window.location.pathname.includes(p))) return;
+  const isLandingPage=pages.some(p => window.location.pathname.includes(p));
+  let siteNotice=document.getElementById('siteMaintenanceNotice');
+  if(maintenance && !isLandingPage && !document.body.classList.contains('fullchat-page')) {
+    if(!siteNotice){siteNotice=document.createElement('div');siteNotice.id='siteMaintenanceNotice';siteNotice.className='maintenance-notice';siteNotice.setAttribute('role','status');siteNotice.textContent=currentLang==='fa'?'سایت در حالت تعمیر و نگهداری است.':'The site is in maintenance mode.';document.body.prepend(siteNotice);}
+  } else siteNotice?.remove();
+  if (!isLandingPage) return;
   const contentSelectors = ['.slider-container', '.ad-section', '.categories-grid', '.streamsGrid', '#categoriesGrid', '#browseCategoriesGrid', '#streamsGrid', '#homeSlider', '.section-title'];
   if (maintenance) {
     contentSelectors.forEach(sel => { document.querySelectorAll(sel).forEach(el => el.style.display = 'none'); });
@@ -1202,18 +1303,7 @@ function applyMaintenanceMode() {
 }
 
 function simulateLiveStatus() {
-  setInterval(() => {
-    if (isSiteMaintenance()) return;
-    const offlineStreamers = streamsData.filter(s => !s.live);
-    if (offlineStreamers.length > 0) {
-      const random = offlineStreamers[Math.floor(Math.random() * offlineStreamers.length)];
-      if (!random.live) {
-        random.live = true;
-        setStreamLiveStatus(random.id, true);
-        if (isFollowed(random.id)) addNotification(random.streamer, `${random.streamer} ${translations[currentLang].is_live_now}`);
-      }
-    }
-  }, 30000);
+  // Stream status is authoritative in the backend; do not fabricate live events.
 }
 
 window.renderFollowingPage = function() {
@@ -1364,7 +1454,7 @@ function initSharedNavigation() {
     ].map(([href, icon, label]) => `<a href="${href}">${icon} <span>${escapeHtml(label)}</span></a>`).join('') +
       `<a href="index.html" class="drawer-report-link">⚠️ <span>${escapeHtml(labels.report || 'گزارش مشکل')}</span></a>` +
       `<button type="button" class="drawer-language-toggle">🌐 <span>${currentLang === 'fa' ? 'English' : 'فارسی'}</span></button>` +
-      `<a href="index.html" class="drawer-logout-link">🚪 <span>${escapeHtml(labels.logout || 'خروج')}</span></a>` +
+      `<a href="#" onclick="streamHubLogout(event)" class="drawer-logout-link">🚪 <span>${escapeHtml(labels.logout || 'خروج')}</span></a>` +
       (isSiteAdmin() ? `<a href="admin-panel.html" class="admin-menu-link">🛠️ <span>${escapeHtml(labels.site_admin_panel || 'مدیریت سایت')}</span></a>` : '');
     const closeDrawer = () => {
       drawer.classList.remove('active'); overlay.classList.remove('active');
@@ -1620,6 +1710,42 @@ document.addEventListener("DOMContentLoaded", () => {
   initNotificationToggle();
   updateHeaderAvatar();
   updateActiveNav();
+  if (window.streamHubBackend) {
+    window.streamHubBackend.ready.then(async backend => {
+      updateAuthenticatedHeader();
+      const protectedRoute = /\/(dashboard|settings)\.html$/i.test(location.pathname);
+      if (backend.configured && !backend.user && protectedRoute) {
+        location.replace(`login.html?next=${encodeURIComponent(location.href)}`);
+        return;
+      }
+      if (backend.configured) {
+        try { const maintenance=await backend.getMaintenance(); safeStorageSet('siteMaintenance',maintenance.enabled?'true':'false'); applyMaintenanceMode(); }
+        catch (_) {}
+        try {
+          const remoteStreams = await backend.listStreams();
+          if (remoteStreams?.length) {
+            streamsData = remoteStreams.map(row => {
+              const previous = streamsData.find(item => item.id === row.id) || {};
+              return { ...previous, id: row.id, streamer: previous.streamer || row.slug, title: row.title, category: row.category, viewers: row.viewer_count, currentViewers: row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || previous.avatarImg, bg: row.thumbnail_url || previous.bg, live: row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled };
+            });
+            if (typeof renderStreams === 'function') renderStreams();
+            if (typeof renderHomeStreams === 'function') renderHomeStreams();
+            renderFollowedSidebar();
+            if (location.pathname.includes('stream.html')) loadStreamPage();
+          }
+          if (backend.user) {
+            const followedIds = await backend.listFollows();
+            followedStreamers = followedIds.map(id => streamsData.find(stream => stream.id === id)).filter(Boolean);
+            saveFollowed(); renderFollowedSidebar();
+          } else {
+            followedStreamers=[]; saveFollowed(); renderFollowedSidebar();
+          }
+        } catch (error) { console.warn('StreamHub backend directory unavailable', error); }
+      }
+      if (location.pathname.includes('stream.html')) initRemoteStreamChat(Number(new URLSearchParams(location.search).get('id')));
+    });
+    window.streamHubBackend.onAuthStateChange(() => updateAuthenticatedHeader());
+  }
   if (window.location.pathname.includes("stream.html")) loadStreamPage();
   if (window.location.pathname.includes("profile.html")) loadProfilePageData();
   if (window.location.pathname.includes("terms.html")) updateTermsPage();
@@ -1650,6 +1776,40 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('siteMaintenanceChanged', applyMaintenanceMode);
   simulateLiveStatus();
 });
+
+function updateAuthenticatedHeader() {
+  const backend = window.streamHubBackend;
+  const trigger = document.querySelector('.profile-trigger');
+  if (!trigger || !backend) return;
+  if (backend.user && backend.profile) {
+    trigger.classList.remove('profile-trigger-guest');
+    trigger.href = 'profile.html';
+    trigger.setAttribute('aria-label', backend.profile.display_name || backend.profile.username || 'Profile');
+    const avatar = safeImageUrl(backend.profile.avatar_url);
+    trigger.innerHTML = avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<span>${escapeHtml((backend.profile.display_name || backend.profile.username || 'U').slice(0,2).toUpperCase())}</span>`;
+    const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
+    if (menu) menu.hidden=false;
+  } else {
+    trigger.setAttribute('aria-label', currentLang === 'fa' ? 'ورود یا ثبت‌نام' : 'Sign in or sign up');
+    trigger.innerHTML = `<span aria-hidden="true">${currentLang === 'fa' ? 'ورود' : 'Sign in'}</span>`;
+    trigger.classList.add('profile-trigger-guest');
+    const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
+    if (menu) menu.hidden=true;
+  }
+  const mobileProfile=document.querySelector('.bottom-nav-item[data-page="profile"]');
+  if (mobileProfile) mobileProfile.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+  document.querySelectorAll('.dropdown-menu .dropdown-item[onclick*="index.html"]').forEach(item => {
+    item.onclick = event => streamHubLogout(event);
+    item.hidden = !backend.user;
+  });
+  document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
+}
+
+async function streamHubLogout(event) {
+  event?.preventDefault?.();
+  try { await window.streamHubBackend?.signOut(); }
+  finally { location.replace('home.html'); }
+}
 
 function ensureSiteFooter() {
   if (document.body.classList.contains('fullchat-page')) return;

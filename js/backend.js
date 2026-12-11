@@ -1,0 +1,251 @@
+/* StreamHub Supabase adapter. It stays inert until backend-config.js is filled. */
+(function () {
+  'use strict';
+
+  const config = window.STREAMHUB_CONFIG || {};
+  const url = String(config.supabaseUrl || '').trim().replace(/\/$/, '');
+  const anonKey = String(config.supabaseAnonKey || '').trim();
+  const validUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
+  let client = null;
+  let user = null;
+  let profile = null;
+  let initError = null;
+  let presenceChannel = null;
+  let chatChannel = null;
+
+  const dispatch = () => window.dispatchEvent(new CustomEvent('streamhub:auth-change', {
+    detail: { configured: !!client, user, profile, error: initError }
+  }));
+
+  async function refreshProfile(nextUser) {
+    user = nextUser || null;
+    profile = null;
+    if (client && user) {
+      const { data, error } = await client.from('profiles')
+        .select('id,username,display_name,avatar_url,bio,role,is_banned,is_public')
+        .eq('id', user.id).maybeSingle();
+      if (!error) profile = data || null;
+      else initError = error;
+    }
+    dispatch();
+    return profile;
+  }
+
+  async function getProfileFor(userId) {
+    if (!client || !userId) return null;
+    const { data, error } = await client.from('profiles')
+      .select('id,username,display_name,avatar_url,bio,role,is_banned,is_public')
+      .eq('id', userId).maybeSingle();
+    if (error) throw error;
+    return data || null;
+  }
+
+  const api = {
+    get configured() { return !!client; },
+    get user() { return user; },
+    get profile() { return profile; },
+    get role() { return profile?.role || 'guest'; },
+    get error() { return initError; },
+    ready: null,
+
+    async signIn(email, password) {
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      const { data, error } = await client.auth.signInWithPassword({ email: String(email).trim(), password });
+      if (error) throw error;
+      await refreshProfile(data.user);
+      return data;
+    },
+
+    async signUp({ email, username, password }) {
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      const cleanUsername = String(username || '').trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error('USERNAME_INVALID');
+      if (String(password || '').length < 10) throw new Error('PASSWORD_TOO_SHORT');
+      const redirectTo = new URL('home.html', window.location.href).href;
+      const { data, error } = await client.auth.signUp({
+        email: String(email).trim(), password,
+        options: { emailRedirectTo: redirectTo, data: { username: cleanUsername, display_name: cleanUsername } }
+      });
+      if (error) throw error;
+      if (data.user && data.session) await refreshProfile(data.user);
+      return data;
+    },
+
+    async signInWithGitHub() {
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      const { error } = await client.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: new URL('home.html', window.location.href).href } });
+      if (error) throw error;
+    },
+
+    async resetPassword(email) {
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      const { error } = await client.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: new URL('login.html?mode=recovery', window.location.href).href });
+      if (error) throw error;
+    },
+
+    async updatePassword(password) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      if (String(password || '').length < 10) throw new Error('PASSWORD_TOO_SHORT');
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+    },
+
+    async signOut() {
+      if (!client) { user = null; profile = null; dispatch(); return; }
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      user = null; profile = null; dispatch();
+    },
+
+    async sendChat(streamId, body) {
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      if (!user || !profile) throw new Error('LOGIN_REQUIRED');
+      if (profile.is_banned) throw new Error('ACCOUNT_BANNED');
+      const text = String(body || '').trim();
+      if (!text || text.length > 500) throw new Error('MESSAGE_LENGTH');
+      const { error } = await client.from('chat_messages').insert({ stream_id: Number(streamId), user_id: user.id, body: text });
+      if (error) throw error;
+    },
+
+    async loadChat(streamId, limit = 60) {
+      if (!client) return [];
+      const { data, error } = await client.from('chat_messages').select('id,stream_id,user_id,body,created_at')
+        .eq('stream_id', Number(streamId)).order('created_at', { ascending: false }).limit(limit);
+      if (error) throw error;
+      const ids = [...new Set((data || []).map(row => row.user_id))];
+      let profilesById = {};
+      if (ids.length) {
+        const result = await client.from('profiles').select('id,username,display_name,avatar_url').in('id', ids);
+        if (!result.error) profilesById = Object.fromEntries((result.data || []).map(item => [item.id, item]));
+      }
+      return (data || []).reverse().map(row => ({ ...row, author: profilesById[row.user_id] || null }));
+    },
+
+    subscribeChat(streamId, onMessage) {
+      if (!client) return () => {};
+      if (chatChannel) client.removeChannel(chatChannel);
+      chatChannel = client.channel(`streamhub-chat-${Number(streamId)}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `stream_id=eq.${Number(streamId)}` }, async payload => {
+          const row = payload.new;
+          try { row.author = await getProfileFor(row.user_id); } catch (_) { row.author = null; }
+          onMessage(row);
+        }).subscribe();
+      return () => { if (chatChannel) client.removeChannel(chatChannel); chatChannel = null; };
+    },
+
+    async joinPresence(streamId, onChange) {
+      if (!client) return { leave: async () => {}, getViewers: () => [] };
+      if (presenceChannel) await client.removeChannel(presenceChannel);
+      const randomId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const sessionKey = user?.id || `guest-${randomId}`;
+      presenceChannel = client.channel(`streamhub-presence-${Number(streamId)}`, { config: { presence: { key: sessionKey } } });
+      const viewers = () => Object.values(presenceChannel.presenceState()).flat().map(item => ({
+        id: item.user_id || item.key,
+        username: item.username || 'Guest',
+        avatar_url: item.avatar_url || null
+      }));
+      presenceChannel.on('presence', { event: 'sync' }, () => onChange(viewers()));
+      await new Promise(resolve => presenceChannel.subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          presenceChannel.track({ user_id: user?.id || null, username: profile?.display_name || profile?.username || 'Guest', avatar_url: profile?.avatar_url || null, online_at: new Date().toISOString() });
+          resolve();
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') resolve();
+      }));
+      return {
+        getViewers: viewers,
+        leave: async () => { if (presenceChannel) await client.removeChannel(presenceChannel); presenceChannel = null; }
+      };
+    },
+
+    async listStreams() {
+      if (!client) return null;
+      const { data, error } = await client.from('streams').select('*').order('id');
+      if (error) throw error;
+      return data || [];
+    },
+
+    async listUsers() {
+      if (!client || !user || !['owner','admin'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      const { data, error } = await client.from('profiles')
+        .select('id,username,display_name,role,is_banned,created_at')
+        .order('created_at', { ascending: false }).limit(500);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async getMaintenance() {
+      if (!client) return { enabled: false, message: '' };
+      const { data, error } = await client.from('site_settings').select('value').eq('key', 'maintenance').maybeSingle();
+      if (error) throw error;
+      return data?.value || { enabled: false, message: '' };
+    },
+
+    async adminAction(action, streamId = null, payload = {}) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      if (!['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      const { data, error } = await client.rpc('admin_action', { p_action: action, p_stream_id: streamId, p_payload: payload });
+      if (error) throw error;
+      return data;
+    },
+
+    async followStream(streamId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { error } = await client.from('follows').insert({ user_id: user.id, stream_id: Number(streamId) });
+      if (error && error.code !== '23505') throw error;
+    },
+
+    async unfollowStream(streamId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { error } = await client.from('follows').delete().eq('user_id', user.id).eq('stream_id', Number(streamId));
+      if (error) throw error;
+    },
+
+    async listFollows() {
+      if (!client || !user) return [];
+      const { data, error } = await client.from('follows').select('stream_id').eq('user_id', user.id);
+      if (error) throw error;
+      return (data || []).map(row => row.stream_id);
+    },
+
+    async updateOwnProfile(values) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const allowed = {};
+      for (const key of ['display_name','avatar_url','bio','is_public']) if (Object.hasOwn(values, key)) allowed[key] = values[key];
+      const { data, error } = await client.from('profiles').update(allowed).eq('id', user.id).select('id,username,display_name,avatar_url,bio,role,is_banned,is_public').single();
+      if (error) throw error;
+      profile = data; dispatch(); return data;
+    },
+
+    onAuthStateChange(callback) {
+      window.addEventListener('streamhub:auth-change', event => callback(event.detail));
+    }
+  };
+
+  api.ready = (async () => {
+    if (!validUrl || anonKey.length < 20) {
+      initError = 'BACKEND_NOT_CONFIGURED';
+      dispatch();
+      return api;
+    }
+    try {
+      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+      client = createClient(url, anonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        realtime: { params: { eventsPerSecond: 6 } }
+      });
+      client.auth.onAuthStateChange((_event, session) => {
+        window.setTimeout(() => refreshProfile(session?.user || null), 0);
+      });
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      await refreshProfile(data.session?.user || null);
+    } catch (error) {
+      client = null;
+      initError = error?.message || 'BACKEND_CONNECTION_FAILED';
+      dispatch();
+    }
+    return api;
+  })();
+
+  window.streamHubBackend = api;
+})();

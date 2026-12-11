@@ -56,6 +56,7 @@
     </div>
   </div>
 </div>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script>
 <script>
   const safeStorageGet = (key) => { try { return localStorage.getItem(key); } catch (error) { return null; } };
   const safeStorageSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch (error) { return false; } };
@@ -83,18 +84,22 @@
   } else {
     const currentUser = safeStorageGet('currentUser') || safeStorageGet('userName') || 'کاربر';
     let userAvatar = safeStorageGet('userAvatar') || null;
-    function loadMessages() {
+    async function loadMessages() {
       const key = `chat_${streamId}`;
-      const messages = readStoredJSON(key, []);
       const container = document.getElementById('fullchatMessages');
       if (!container) return;
+      let messages = readStoredJSON(key, []);
+      if (window.streamHubBackend?.configured) {
+        try { messages = await window.streamHubBackend.loadChat(streamId); }
+        catch (_) { messages = []; }
+      }
       container.innerHTML = messages.slice(-50).map(m => `
         <div class="chat-message-item">
-          <div class="chat-avatar">${m.avatar ? `<img src="${escapeHtml(m.avatar)}" alt="">` : (m.user ? escapeHtml(m.user.charAt(0).toUpperCase()) : '👤')}</div>
+          <div class="chat-avatar">${(m.author?.avatar_url || m.avatar) ? `<img src="${escapeHtml(m.author?.avatar_url || m.avatar)}" alt="">` : (m.author?.username || m.user ? escapeHtml((m.author?.display_name || m.author?.username || m.user).charAt(0).toUpperCase()) : '👤')}</div>
           <div class="chat-content">
-            <span class="chat-username">${escapeHtml(m.user)}:</span>
-            <span class="chat-time">${escapeHtml(m.time)}</span>
-            <div class="chat-text">${escapeHtml(m.text)}</div>
+            <span class="chat-username">${escapeHtml(m.author?.display_name || m.author?.username || m.user)}:</span>
+            <span class="chat-time">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleTimeString(fullchatLang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}) : m.time)}</span>
+            <div class="chat-text">${escapeHtml(m.body || m.text)}</div>
           </div>
         </div>
       `).join('');
@@ -102,23 +107,16 @@
       requestAnimationFrame(() => { scrollToLatest(); requestAnimationFrame(scrollToLatest); });
       setTimeout(scrollToLatest, 60);
     }
-    function sendMessage() {
+    async function sendMessage() {
       const input = document.getElementById('fullchatInput');
       if (!input.value.trim()) return;
-      const now = new Date();
-      let hours = now.getHours();
-      const minutes = now.getMinutes();
-      const seconds = now.getSeconds();
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      hours = hours % 12 || 12;
-      const timeStr = `${hours}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')} ${ampm}`;
-      const key = `chat_${streamId}`;
-      const messages = readStoredJSON(key, []);
-      messages.push({ user: currentUser, text: input.value, time: timeStr, avatar: userAvatar });
-      safeStorageSet(key, JSON.stringify(messages.slice(-100)));
-      input.value = '';
-      loadMessages();
-      safeStorageSet(`chat_update_${streamId}`, Date.now().toString());
+      if (window.streamHubBackend?.configured) {
+        try { await window.streamHubBackend.sendChat(streamId, input.value.trim()); input.value=''; await loadMessages(); }
+        catch (error) { alert(error.message === 'LOGIN_REQUIRED' ? 'برای ارسال پیام ابتدا وارد شوید.' : 'ارسال پیام انجام نشد.'); }
+        return;
+      }
+      if (!safeStorageGet('currentUser')) { location.href=`login.html?next=${encodeURIComponent(location.href)}`; return; }
+      alert('اتصال چت سرور هنوز راه‌اندازی نشده است.');
     }
     document.getElementById('fullchatSendBtn').onclick = sendMessage;
     document.getElementById('fullchatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
@@ -141,9 +139,16 @@
     emojiPicker.querySelectorAll('[data-sticker]').forEach(button => button.onclick = () => { insertEmoji(button.dataset.sticker); emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); });
     document.addEventListener('click', event => { if (!emojiPicker.hidden && !emojiPicker.contains(event.target) && event.target !== emojiToggle) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); } });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !emojiPicker.hidden) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); emojiToggle.focus(); } });
-    loadMessages();
-    setInterval(loadMessages, 3000);
-    window.addEventListener('storage', (e) => { if (e.key === `chat_update_${streamId}`) loadMessages(); });
+    document.getElementById('fullchatSendBtn').disabled = true;
+    document.getElementById('fullchatInput').disabled = true;
+    window.streamHubBackend?.ready?.then(async backend => {
+      const allowed = !!backend.user && !!backend.profile && !backend.profile.is_banned;
+      document.getElementById('fullchatSendBtn').disabled = !allowed || !backend.configured;
+      document.getElementById('fullchatInput').disabled = !allowed || !backend.configured;
+      if (!allowed) document.getElementById('fullchatInput').placeholder=fullchatLang==='fa'?'برای گفتگو وارد شوید':'Sign in to chat';
+      await loadMessages();
+      if (backend.configured) backend.subscribeChat(streamId, loadMessages);
+    });
   }
 </script>
 </body>

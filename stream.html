@@ -441,7 +441,7 @@
   </div>
 </div>
 
-<script src="js/script.js"></script>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
   // ========== ایموجی پیکر (کامل) ==========
   const emojis = {
@@ -536,10 +536,8 @@
 
   window.showAdminModal = function(streamId) {
     const stream = streamsData.find(s => s.id === streamId);
-    const currentUser = safeStorageGet('currentUser') || '';
-    const isOwner = currentUser.toLowerCase() === stream?.streamer.toLowerCase();
-    const isGlobalAdmin = (typeof globalAdmins !== 'undefined') && globalAdmins.some(admin => admin.toLowerCase() === currentUser.toLowerCase());
-    if (!stream || (!isOwner && !isGlobalAdmin)) {
+    const isGlobalAdmin = typeof isSiteAdmin === 'function' && isSiteAdmin();
+    if (!stream || !isGlobalAdmin) {
       alert("شما اجازه دسترسی به پنل مدیریت این استریم را ندارید");
       return;
     }
@@ -558,25 +556,23 @@
     };
     document.getElementById("adminChangeTitleBtn").onclick = () => {
       const newTitle = document.getElementById("adminNewTitle").value;
-      if (newTitle && typeof changeStreamTitle === 'function') changeStreamTitle(streamId, newTitle);
+      if (newTitle && window.streamHubBackend?.configured) window.streamHubBackend.adminAction('update_stream', streamId, {title:newTitle}).then(() => { stream.title=newTitle; document.getElementById('streamTitleLarge').textContent=newTitle; }).catch(() => alert('ذخیره عنوان ناموفق بود.'));
     };
     document.getElementById("adminChangeCategoryBtn").onclick = () => {
       const newCategory = document.getElementById("adminNewCategory").value;
-      if (newCategory && typeof changeStreamCategory === 'function') changeStreamCategory(streamId, newCategory);
+      if (newCategory && window.streamHubBackend?.configured) window.streamHubBackend.adminAction('update_stream', streamId, {category:newCategory}).then(() => { stream.category=newCategory; document.getElementById('statCategory').textContent=newCategory; }).catch(() => alert('ذخیره دسته‌بندی ناموفق بود.'));
     };
-    document.getElementById("adminClearChatBtn").onclick = () => clearChatWithMessage(streamId);
-    document.getElementById("endStreamBtn").onclick = () => {
+    document.getElementById("adminClearChatBtn").onclick = async () => { try { await window.streamHubBackend.adminAction('clear_chat',streamId,{}); document.getElementById('chatMessages').replaceChildren(); modal.classList.remove('active'); } catch (_) { alert('پاک‌کردن چت ناموفق بود.'); } };
+    document.getElementById("endStreamBtn").onclick = async () => {
       if (confirm("آیا مطمئن هستید می‌خواهید استریم را پایان دهید؟ این عمل در کل سایت اعمال می‌شود.")) {
-        if (typeof setStreamLiveStatus === 'function') setStreamLiveStatus(streamId, false);
-        alert('استریم با موفقیت پایان یافت و در کل سایت آفلاین شد.');
+        try { await window.streamHubBackend.adminAction('set_stream_offline',streamId,{}); alert('استریم با موفقیت پایان یافت.'); }
+        catch (_) { alert('تغییر وضعیت استریم انجام نشد.'); return; }
         window.location.href = 'index.html';
       }
     };
     document.getElementById("reactivateStreamBtn").onclick = () => {
       if (confirm("آیا مطمئن هستید می‌خواهید این استریم را دوباره آنلاین کنید؟")) {
-        if (typeof setStreamLiveStatus === 'function') setStreamLiveStatus(streamId, true);
-        alert('استریم دوباره آنلاین شد.');
-        location.reload();
+        alert('ورودی ویدئویی هنوز راه‌اندازی نشده؛ فعلاً نمی‌توان استریم را آنلاین کرد.');
       }
     };
     document.getElementById("adminCloseModal").onclick = () => modal.classList.remove("active");

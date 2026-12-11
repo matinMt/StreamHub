@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171020"><title>ورود یا ثبت‌نام | StreamHub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,rgba(145,71,255,.22),transparent 55%),var(--bg-primary)}
+    .auth-card{width:min(100%,460px);padding:clamp(22px,5vw,38px);border:1px solid var(--border-color);border-radius:24px;background:var(--bg-card);box-shadow:0 24px 80px #0005}
+    .auth-brand{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:8px;font-size:28px;font-weight:900;color:var(--primary)}
+    .auth-subtitle{text-align:center;color:var(--text-secondary);margin:0 0 24px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:var(--bg-primary);border:1px solid var(--border-color);border-radius:14px;margin-bottom:20px}
+    .auth-tabs button,.auth-submit,.auth-github{min-height:44px;border:0;border-radius:10px;cursor:pointer;font:inherit;font-weight:700}
+    .auth-tabs button{background:transparent;color:var(--text-secondary)}.auth-tabs button[aria-selected=true],.auth-submit{background:var(--gradient);color:#fff}
+    .auth-field{display:grid;gap:7px;margin:14px 0}.auth-field label{font-weight:700;font-size:14px}.auth-field input{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-primary);color:var(--text-primary);font:inherit}
+    .auth-field input:focus{outline:2px solid var(--primary);outline-offset:1px}.auth-submit,.auth-github{width:100%;margin-top:12px}.auth-github{border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary)}
+    .auth-status{min-height:24px;margin-top:12px;color:var(--text-secondary);font-size:14px;text-align:center}.auth-status[data-kind=error]{color:#ff6688}.auth-status[data-kind=success]{color:#46d89a}
+    .auth-back{display:block;text-align:center;margin-top:18px;color:var(--text-secondary)}[hidden]{display:none!important}
+  </style>
+</head>
+<body><main class="auth-shell"><section class="auth-card" aria-labelledby="authTitle">
+  <a class="auth-brand" href="home.html"><span aria-hidden="true">🎬</span><span>StreamHub</span></a>
+  <h1 id="authTitle" style="text-align:center;margin:0">ورود یا ساخت حساب</h1><p class="auth-subtitle">برای گفتگو و دنبال‌کردن استریمرها وارد شوید.</p>
+  <div class="auth-tabs" id="authTabs" role="tablist"><button id="signInTab" role="tab" aria-selected="true" type="button">ورود</button><button id="signUpTab" role="tab" aria-selected="false" type="button">ثبت‌نام</button></div>
+  <form id="authForm" novalidate>
+    <div class="auth-field" id="usernameField" hidden><label for="username">نام کاربری</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}"></div>
+    <div class="auth-field"><label for="email">ایمیل</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+    <div class="auth-field"><label for="password">گذرواژه</label><input id="password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128"></div>
+    <button class="auth-submit" id="authSubmit" type="submit">ورود</button>
+  </form>
+  <button class="auth-github" id="githubLogin" type="button">ادامه با GitHub</button>
+  <button class="auth-back" id="forgotPassword" type="button">فراموشی گذرواژه</button>
+  <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+  <a class="auth-back" href="home.html">بازگشت به StreamHub</a>
+</section></main>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script>
+<script>
+  (()=>{const form=document.getElementById('authForm'),status=document.getElementById('authStatus'),userWrap=document.getElementById('usernameField'),tabs=[document.getElementById('signInTab'),document.getElementById('signUpTab')];let mode=new URLSearchParams(location.search).get('mode')==='recovery'?'recovery':(new URLSearchParams(location.search).get('mode')==='signup'?'signup':'signin');
+  const safeNext=()=>{try{const base=new URL('./',location.href),target=new URL(new URLSearchParams(location.search).get('next')||'home.html',location.href);return target.origin===base.origin&&target.pathname.startsWith(base.pathname)?target.href:'home.html'}catch(_){return 'home.html'}};
+  const say=(message,kind='')=>{status.textContent=message;status.dataset.kind=kind};
+  function setMode(next){mode=next;userWrap.hidden=mode!=='signup';const email=document.getElementById('email');email.closest('.auth-field').hidden=mode==='recovery';email.required=mode!=='recovery';document.getElementById('authTabs').hidden=mode==='recovery';document.getElementById('githubLogin').hidden=mode==='recovery';document.getElementById('forgotPassword').hidden=mode==='recovery';tabs.forEach((tab,i)=>tab.setAttribute('aria-selected',String((i===1)===(mode==='signup'))));document.getElementById('authSubmit').textContent=mode==='signup'?'ساخت حساب':mode==='recovery'?'ثبت گذرواژه جدید':'ورود';document.getElementById('password').autocomplete=mode==='signin'?'current-password':'new-password';say('')}
+  tabs[0].onclick=()=>setMode('signin');tabs[1].onclick=()=>setMode('signup');
+  form.onsubmit=async event=>{event.preventDefault();const backend=window.streamHubBackend;if(!backend?.configured){say('اتصال Supabase هنوز تنظیم نشده است. راهنمای BACKEND_SETUP را بررسی کنید.','error');return}const button=document.getElementById('authSubmit');button.disabled=true;try{const fd=new FormData(form);if(mode==='signup'){const result=await backend.signUp({email:fd.get('email'),username:fd.get('username'),password:fd.get('password')});say(result.session?'حساب ساخته شد. در حال انتقال…':'حساب ساخته شد؛ ایمیل تأیید را بررسی کنید.','success');if(result.session)setTimeout(()=>location.replace('home.html'),600)}else if(mode==='recovery'){await backend.updatePassword(fd.get('password'));say('گذرواژه با موفقیت به‌روزرسانی شد.','success');setTimeout(()=>location.replace('home.html'),500)}else{await backend.signIn(fd.get('email'),fd.get('password'));say('ورود انجام شد.','success');setTimeout(()=>location.replace(safeNext()),350)}}catch(error){say(error.message==='BACKEND_NOT_CONFIGURED'?'اتصال Supabase تنظیم نشده است.':error.message||'ورود انجام نشد.','error')}finally{button.disabled=false}};
+  document.getElementById('githubLogin').onclick=async()=>{try{await window.streamHubBackend?.signInWithGitHub()}catch(error){say('ورود GitHub انجام نشد؛ تنظیمات Auth را بررسی کنید.','error')}};
+  document.getElementById('forgotPassword').onclick=async()=>{const email=document.getElementById('email').value.trim();if(!email){say('ابتدا ایمیل حساب را وارد کنید.','error');return}try{await window.streamHubBackend.resetPassword(email);say('لینک بازنشانی به ایمیل شما فرستاده شد.','success')}catch(error){say('ارسال لینک انجام نشد. اتصال ایمیل Supabase را بررسی کنید.','error')}};
+  setMode(mode);window.streamHubBackend?.ready?.then(api=>{if(api.user&&mode!=='recovery')location.replace('home.html');else if(!api.configured)say('ورود آمادهٔ اتصال است؛ پیکربندی عمومی Supabase هنوز وارد نشده.','error')});})();
+</script></body></html>
