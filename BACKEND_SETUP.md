@@ -7,9 +7,9 @@ The site is static on GitHub Pages, so the browser must use only the Supabase **
 1. In Supabase, create a project if you have not already created one. Signing in to Supabase with GitHub alone does not create a database project.
 2. Open **Project Settings → API** and copy the project URL and the publishable key (or legacy anon key).
 3. Add those two public values to `js/backend-config.js` in the `supabaseUrl` and `supabaseAnonKey` fields. These values are safe to serve publicly because all table access is protected by the included RLS policies.
-4. In **Authentication → URL Configuration**, set the site URL to `https://matinmt.github.io/StreamHub/` and add these redirect URLs:
-   - `https://matinmt.github.io/StreamHub/home.html`
-   - `https://matinmt.github.io/StreamHub/login.html`
+4. In **Authentication → URL Configuration**, set the site URL to `https://matinmt.github.io/StreamHub/` and add this redirect URL (the code now always uses the public site, never `localhost`):
+   - `https://matinmt.github.io/StreamHub/**`
+   If you prefer exact entries, add `/home.html` and `/login.html` under that same base path. The signup confirmation returns to `login.html?mode=signup-confirm`; Supabase matches redirect allowlist entries by URL/path, so the wildcard is the simplest option.
 5. For GitHub sign-in, configure GitHub as an Auth provider in Supabase and use the callback URL shown by Supabase in the GitHub OAuth app settings. OAuth client secrets belong only in Supabase's provider settings.
 
 ## 2. Install the database schema
