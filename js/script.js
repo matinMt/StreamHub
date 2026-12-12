@@ -820,7 +820,7 @@ function renderStreams(filter = "all") {
     <div class="stream-card" data-stream-id="${s.id}" onclick="goToStream(${s.id})">
       <div class="card-banner">
         <span class="live-badge ${s.demoMode?'demo-live-badge':''}">● ${s.demoMode?(currentLang==='fa'?'دمو':'DEMO'):translations[currentLang].live}</span>
-        <span class="view-count">👁️ ${formatNumber(s.viewers)}</span>
+        <span class="view-count" data-viewer-count="${Number(s.viewers)||0}">👁️ <span class="viewer-value">${formatNumber(s.viewers)}</span></span>
       </div>
       <div class="card-info">
         <div class="stream-title-main">${escapeHtml(s.title)}</div>
@@ -950,7 +950,7 @@ function loadStreamPage() {
   const followersEl = document.getElementById("statFollowers"); if (followersEl) followersEl.innerText = Number(stream.followers || 0).toLocaleString();
   const viewsEl = document.getElementById("statTotalViews"); if (viewsEl) viewsEl.innerText = Number(stream.totalViews || 0).toLocaleString();
   const categoryEl = document.getElementById("statCategory"); if (categoryEl) categoryEl.innerText = stream.category || "";
-  const liveCountEl = document.getElementById("liveViewCount"); if (liveCountEl) liveCountEl.innerHTML = `👁️ ${Number(stream.viewers || 0).toLocaleString()}`;
+  const liveCountEl = document.getElementById("liveViewCount"); if (liveCountEl) { liveCountEl.dataset.viewerCount=String(Number(stream.viewers)||0); liveCountEl.innerHTML = `👁️ <span class="viewer-value">${Number(stream.viewers || 0).toLocaleString()}</span>`; }
   const followBtn = document.getElementById("followStreamBtnNew");
   if (followBtn) { followBtn.innerHTML = isFollowed(stream.id) ? `❤️ ${translations[currentLang].unfollow}` : `🤍 ${translations[currentLang].follow}`; followBtn.onclick = () => toggleFollow(stream, followBtn); }
   const donateBtn = document.getElementById("donateBtnNew");
@@ -1792,6 +1792,24 @@ document.addEventListener("DOMContentLoaded", () => {
   startDemoViewerTicker();
 });
 
+function animateViewerCount(element, value, { compact = false } = {}) {
+  if (!element) return;
+  const next = Math.max(0, Number(value) || 0);
+  const previous = Number(element.dataset.viewerCount);
+  element.dataset.viewerCount = String(next);
+  const number = compact ? formatNumber(next) : next.toLocaleString();
+  const valueNode = element.querySelector('.viewer-value');
+  if (valueNode) valueNode.textContent = number;
+  else element.textContent = `👁️ ${number}`;
+  element.classList.remove('viewer-up', 'viewer-down');
+  if (Number.isFinite(previous) && previous !== next) {
+    void element.offsetWidth;
+    element.classList.add(next > previous ? 'viewer-up' : 'viewer-down');
+    clearTimeout(element._viewerMotionTimer);
+    element._viewerMotionTimer = setTimeout(() => element.classList.remove('viewer-up', 'viewer-down'), 900);
+  }
+}
+
 function startDemoViewerTicker() {
   if (window.__streamHubDemoTicker) clearInterval(window.__streamHubDemoTicker);
   window.__streamHubDemoTicker = setInterval(() => {
@@ -1800,11 +1818,11 @@ function startDemoViewerTicker() {
       const baseline = Number(stream.viewers) || 40;
       stream.viewers = Math.max(1, Math.round(baseline + (Math.random() - .5) * Math.max(12, baseline * .18)));
       stream.currentViewers = stream.viewers;
-      document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => el.textContent = `👁️ ${stream.viewers.toLocaleString()}`);
-      document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => el.innerHTML = `👁️ ${stream.viewers.toLocaleString()} <span data-i18n="viewers_count">${currentLang==='fa'?'بیننده':'viewers'}</span>`);
+      document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => animateViewerCount(el, stream.viewers, { compact: true }));
+      document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => animateViewerCount(el, stream.viewers));
       if (location.pathname.endsWith('/stream.html') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
         const liveCount=document.getElementById('liveViewCount');
-        if(liveCount) liveCount.textContent=`👁️ ${stream.viewers.toLocaleString()}`;
+        if(liveCount) animateViewerCount(liveCount, stream.viewers);
       }
     });
   }, 4500);

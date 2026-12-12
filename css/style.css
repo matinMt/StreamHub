@@ -4078,6 +4078,10 @@ body.streamhub-shell .slider-container.is-empty {
 .demo-live-badge { border: 1px solid rgba(255,190,90,.4); background: rgba(117,67,16,.84) !important; color: #ffe2a7 !important; }
 .stream-demo-notice { position: absolute; z-index: 2; inset-inline: 12px; bottom: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 7px 12px; border: 1px solid rgba(220,190,255,.2); border-radius: 999px; color: #eee2ff; background: rgba(19,15,27,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12px; text-align: center; }
 .stream-demo-notice[hidden] { display: none !important; }
+.view-count.viewer-up, .slider-viewers.viewer-up, #liveViewCount.viewer-up { color:#62f2a3 !important; animation: streamhub-view-up .72s cubic-bezier(.2,.8,.2,1); }
+.view-count.viewer-down, .slider-viewers.viewer-down, #liveViewCount.viewer-down { color:#ff718b !important; animation: streamhub-view-down .72s cubic-bezier(.2,.8,.2,1); }
+.view-count.viewer-up::after, .slider-viewers.viewer-up::after, #liveViewCount.viewer-up::after { content:'↑'; margin-inline-start:5px; color:#62f2a3; font-size:.9em; }
+.view-count.viewer-down::after, .slider-viewers.viewer-down::after, #liveViewCount.viewer-down::after { content:'↓'; margin-inline-start:5px; color:#ff718b; font-size:.9em; }
 body.streamhub-shell .profile-trigger,
 body.streamhub-shell .notification-trigger,
 body.streamhub-shell .header-btn,
@@ -4090,6 +4094,8 @@ body.streamhub-shell .category-card:hover { transform: translateY(-3px); }
 body.streamhub-shell .mobile-side-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 @keyframes streamhub-empty-arrive { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes streamhub-signal { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+@keyframes streamhub-view-up { 0% { filter:brightness(1); transform:translateY(0) scale(1); } 35% { filter:brightness(1.5); transform:translateY(-4px) scale(1.08); } 100% { filter:brightness(1); transform:translateY(0) scale(1); } }
+@keyframes streamhub-view-down { 0% { filter:brightness(1); transform:translateY(0) scale(1); } 35% { filter:brightness(1.45); transform:translateY(3px) scale(.96); } 100% { filter:brightness(1); transform:translateY(0) scale(1); } }
 @media (max-width: 768px) {
   body.streamhub-shell .slider-container.is-empty { min-height: 230px; border-radius: 18px; }
   .home-slider-empty .empty-live-icon { font-size: 36px; }
@@ -4097,6 +4103,6 @@ body.streamhub-shell .mobile-side-menu { overscroll-behavior: contain; -webkit-o
   body.streamhub-shell .profile-trigger.profile-trigger-guest { min-width: 64px; padding-inline: 8px !important; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-slider-empty, .home-slider-empty .empty-live-icon { animation: none !important; }
+  .home-slider-empty, .home-slider-empty .empty-live-icon, .view-count.viewer-up, .view-count.viewer-down, .slider-viewers.viewer-up, .slider-viewers.viewer-down, #liveViewCount.viewer-up, #liveViewCount.viewer-down { animation: none !important; }
   .home-slider-empty a, body.streamhub-shell .stream-card, body.streamhub-shell .category-card { transition-duration: .01ms !important; }
 }

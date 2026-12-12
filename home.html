@@ -422,7 +422,7 @@
           ${s.demoMode ? `<span class="slider-demo-label">${currentLang==='fa'?'پخش نمایشی':'DEMO STREAM'}</span>` : ''}
           <div class="slider-title">${s.title}</div>
           <div class="slider-streamer">${s.streamer}</div>
-          <div class="slider-viewers">👁️ ${s.viewers.toLocaleString()} <span class="slider-viewers-label">${currentLang==='fa'?'بیننده':'viewers'}</span></div>
+          <div class="slider-viewers" data-viewer-count="${Number(s.viewers)||0}">👁️ <span class="viewer-value">${s.viewers.toLocaleString()}</span> <span class="slider-viewers-label">${currentLang==='fa'?'بیننده':'viewers'}</span></div>
         </div>
       </div>
     `).join('');
@@ -486,7 +486,7 @@
       <div class="stream-card" onclick="goToStream(${s.id})">
         <div class="card-banner" data-stream-id="${s.id}" style="background-image: url('${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}'); background-size: cover;">
           <span class="live-badge ${s.demoMode?'demo-live-badge':''}">● ${s.demoMode?(currentLang==='fa'?'دمو':'DEMO'):(typeof translations !== 'undefined' && translations[currentLang] ? translations[currentLang].live : 'لایو')}</span>
-          <span class="view-count">👁️ ${s.viewers.toLocaleString()}</span>
+          <span class="view-count" data-viewer-count="${Number(s.viewers)||0}">👁️ <span class="viewer-value">${s.viewers.toLocaleString()}</span></span>
         </div>
         <div class="card-info">
           <div class="stream-title-main">${s.title}</div>
