@@ -4047,3 +4047,56 @@ body.streamhub-shell .profile-trigger.profile-trigger-guest {
 }
 body.streamhub-shell .dropdown-menu[hidden] { display:none !important; }
 .maintenance-notice { position:relative; z-index:10000; padding:10px 16px; text-align:center; color:#fff; background:linear-gradient(100deg,#6d35bd,#9147ff); font-weight:700; }
+
+/* Polished demo/live states and a restrained liquid-glass interaction layer. */
+body.streamhub-shell .slider-container.is-empty {
+  min-height: clamp(230px, 32vw, 340px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(189, 143, 255, .34);
+  background: radial-gradient(ellipse at 50% 0%, rgba(145,71,255,.22), transparent 60%),
+              linear-gradient(145deg, rgba(31,24,43,.98), rgba(15,13,22,.98));
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 18px 48px rgba(0,0,0,.24);
+}
+.slider-container.is-empty .home-slider-empty {
+  width: min(100% - 32px, 520px);
+  padding: 28px 20px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--text-primary, #f4edff);
+  animation: streamhub-empty-arrive .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.home-slider-empty .empty-live-icon { font-size: 42px; filter: drop-shadow(0 8px 18px rgba(145,71,255,.38)); animation: streamhub-signal 2.8s ease-in-out infinite; }
+.home-slider-empty strong { font-size: clamp(18px, 2vw, 24px); }
+.home-slider-empty p { margin: 0; color: var(--text-secondary, #b8adc9); line-height: 1.8; }
+.home-slider-empty a { margin-top: 5px; padding: 10px 18px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #fff; text-decoration: none; background: linear-gradient(115deg,#8037ed,#b56cff); box-shadow: 0 8px 24px rgba(145,71,255,.26); transition: transform .2s ease, box-shadow .2s ease; }
+.home-slider-empty a:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(145,71,255,.38); }
+.slider-demo-label { display: inline-flex; margin-bottom: 8px; padding: 5px 9px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; color: #fff; background: rgba(25,18,38,.58); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.demo-live-badge { border: 1px solid rgba(255,190,90,.4); background: rgba(117,67,16,.84) !important; color: #ffe2a7 !important; }
+.stream-demo-notice { position: absolute; z-index: 2; inset-inline: 12px; bottom: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 7px 12px; border: 1px solid rgba(220,190,255,.2); border-radius: 999px; color: #eee2ff; background: rgba(19,15,27,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12px; text-align: center; }
+.stream-demo-notice[hidden] { display: none !important; }
+body.streamhub-shell .profile-trigger,
+body.streamhub-shell .notification-trigger,
+body.streamhub-shell .header-btn,
+body.streamhub-shell .streamhub-rail-link,
+body.streamhub-shell .bottom-nav-item,
+body.streamhub-shell .stream-card,
+body.streamhub-shell .category-card { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
+body.streamhub-shell .stream-card:hover,
+body.streamhub-shell .category-card:hover { transform: translateY(-3px); }
+body.streamhub-shell .mobile-side-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@keyframes streamhub-empty-arrive { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes streamhub-signal { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+@media (max-width: 768px) {
+  body.streamhub-shell .slider-container.is-empty { min-height: 230px; border-radius: 18px; }
+  .home-slider-empty .empty-live-icon { font-size: 36px; }
+  .stream-demo-notice { font-size: 10px; }
+  body.streamhub-shell .profile-trigger.profile-trigger-guest { min-width: 64px; padding-inline: 8px !important; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-slider-empty, .home-slider-empty .empty-live-icon { animation: none !important; }
+  .home-slider-empty a, body.streamhub-shell .stream-card, body.streamhub-shell .category-card { transition-duration: .01ms !important; }
+}

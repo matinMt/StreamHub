@@ -403,24 +403,32 @@
     }
     const topStreams = streamsData.filter(s => s.live === true).sort((a, b) => b.viewers - a.viewers).slice(0, 5);
     sliderItems = topStreams;
+    sliderIndex = Math.min(sliderIndex, Math.max(0, sliderItems.length - 1));
     const container = document.getElementById('homeSlider');
     if (!container) return;
+    const sliderShell=container.closest('.slider-container');
     if (sliderItems.length === 0) {
-      container.innerHTML = '<div class="slider-item">هیچ استریم زنده‌ای موجود نیست</div>';
+      sliderShell?.classList.add('is-empty');
+      sliderShell?.querySelectorAll('.slider-btn').forEach(button=>button.hidden=true);
+      container.innerHTML = `<div class="home-slider-empty"><span class="empty-live-icon">📡</span><strong>${currentLang==='fa'?'فعلاً کسی در حال استریم نیست':'No one is live right now'}</strong><p>${currentLang==='fa'?'وقتی استریمری پخش را شروع کند، همین‌جا می‌بینی.':'When a streamer goes live, you’ll find them here.'}</p><a href="index.html">${currentLang==='fa'?'مرور کانال‌ها':'Browse channels'} ↗</a></div>`;
       return;
     }
+    sliderShell?.classList.remove('is-empty');
+    sliderShell?.querySelectorAll('.slider-btn').forEach(button=>button.hidden=false);
     container.innerHTML = sliderItems.map(s => `
-      <div class="slider-item" onclick="goToStream(${s.id})">
+      <div class="slider-item" data-stream-id="${s.id}" onclick="goToStream(${s.id})">
         <img src="${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}" alt="${s.title}">
         <div class="slider-overlay">
+          ${s.demoMode ? `<span class="slider-demo-label">${currentLang==='fa'?'پخش نمایشی':'DEMO STREAM'}</span>` : ''}
           <div class="slider-title">${s.title}</div>
           <div class="slider-streamer">${s.streamer}</div>
-          <div class="slider-viewers">👁️ ${s.viewers.toLocaleString()} <span data-i18n="viewers_count">بیننده</span></div>
+          <div class="slider-viewers">👁️ ${s.viewers.toLocaleString()} <span class="slider-viewers-label">${currentLang==='fa'?'بیننده':'viewers'}</span></div>
         </div>
       </div>
     `).join('');
     updateSliderPosition();
   }
+  window.renderHomeSlider = initSlider;
 
   function updateSliderPosition() {
     const slider = document.getElementById('homeSlider');
@@ -476,8 +484,8 @@
     liveStreams.sort((a, b) => b.viewers - a.viewers);
     container.innerHTML = liveStreams.slice(0, 6).map(s => `
       <div class="stream-card" onclick="goToStream(${s.id})">
-        <div class="card-banner" style="background-image: url('${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}'); background-size: cover;">
-          <span class="live-badge">● ${typeof translations !== 'undefined' && translations[currentLang] ? translations[currentLang].live : 'لایو'}</span>
+        <div class="card-banner" data-stream-id="${s.id}" style="background-image: url('${s.bg && (s.bg.startsWith('http') || s.bg.startsWith('data:')) ? s.bg : getPlaceholder(s.streamer)}'); background-size: cover;">
+          <span class="live-badge ${s.demoMode?'demo-live-badge':''}">● ${s.demoMode?(currentLang==='fa'?'دمو':'DEMO'):(typeof translations !== 'undefined' && translations[currentLang] ? translations[currentLang].live : 'لایو')}</span>
           <span class="view-count">👁️ ${s.viewers.toLocaleString()}</span>
         </div>
         <div class="card-info">

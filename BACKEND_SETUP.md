@@ -19,7 +19,7 @@ The site is static on GitHub Pages, so the browser must use only the Supabase **
 3. Register `matinmt` using the email account that should own the site and verify the email if confirmation is enabled.
 4. In SQL Editor, copy `supabase/owner-bootstrap.sql`, replace `REPLACE_WITH_OWNER_EMAIL` with the exact owner email, and run it once. The script refuses to replace a different existing owner.
 
-The migration creates profiles, the existing eight demo streamer records (offline), chat, follows, maintenance settings and moderation/report audit tables. It removes `matinmt` from the streamer directory; the owner is an account role instead. Video ingest/streaming is intentionally not included yet.
+The migration creates profiles, the existing eight streamer directory records, chat, follows, maintenance settings and moderation/report audit tables. The seeded channels are marked as **demo listings** and shown online with fluctuating sample viewer counts so the interface can be reviewed; they do not transmit live video. A configured Supabase directory is authoritative, so an empty database will correctly show the home-page no-streams state. It removes `matinmt` from the streamer directory; the owner is an account role instead. Video ingest/streaming is intentionally not included yet.
 
 ## 3. Verify and deploy
 
@@ -30,4 +30,4 @@ The migration creates profiles, the existing eight demo streamer records (offlin
 
 ## Current behavior before configuration
 
-Browsing the demo directory remains available. Login, shared chat, presence and admin actions stay disabled until a Supabase URL and public key are configured and the migration is applied. The app does not silently write chat messages to local storage.
+Browsing the demo directory remains available. Login, shared chat, presence and admin actions stay disabled until a Supabase URL and public key are configured and the migration is applied. The app does not silently write chat messages to local storage. The login page and mobile sign-in links are available without Supabase, but authentication itself requires the project configuration above.

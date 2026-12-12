@@ -37,22 +37,27 @@ create table if not exists public.streams (
   follower_count integer not null default 0 check (follower_count >= 0),
   total_views bigint not null default 0 check (total_views >= 0),
   chat_enabled boolean not null default true,
+  demo_mode boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.streams add column if not exists demo_mode boolean not null default false;
 
--- Keep the existing demo directory, but all entries are offline until real
--- stream publishing is added. matinmt is the owner account, not a streamer.
-insert into public.streams(id,slug,title,category,viewer_count,follower_count,total_views,is_live) values
-  (1,'aria_kexoer','استریم هیجان‌انگیز','گیمینگ',0,600000,6000000,false),
-  (2,'sam_saberi','گپ و گفت صمیمانه','جاست چت',0,300000,3000000,false),
-  (3,'parsalip','چالش و خنده','جاست چت',0,100000,1000000,false),
-  (4,'bigezmoge','لحظات جذاب','جاست چت',0,200000,2000000,false),
-  (5,'flame_hossein','بازی حرفه‌ای','گیمینگ',0,120000,1200000,false),
-  (6,'hipoplogist','ملودی‌های شاد','موسیقی',0,130000,1300000,false),
-  (7,'saeeid_raf','مسابقه فوتبال','ورزشی',0,100000,1000000,false),
-  (8,'aref_trex','تکنولوژی روز','تکنولوژی',0,500000,5000000,false)
+-- Keep the existing directory visible as clearly marked demo listings until
+-- real stream publishing is added. matinmt is the owner account, not a streamer.
+insert into public.streams(id,slug,title,category,viewer_count,follower_count,total_views,is_live,demo_mode) values
+  (1,'aria_kexoer','استریم هیجان‌انگیز','گیمینگ',128,600000,6000000,true,true),
+  (2,'sam_saberi','گپ و گفت صمیمانه','جاست چت',73,300000,3000000,true,true),
+  (3,'parsalip','چالش و خنده','جاست چت',94,100000,1000000,true,true),
+  (4,'bigezmoge','لحظات جذاب','جاست چت',182,200000,2000000,true,true),
+  (5,'flame_hossein','بازی حرفه‌ای','گیمینگ',116,120000,1200000,true,true),
+  (6,'hipoplogist','ملودی‌های شاد','موسیقی',58,130000,1300000,true,true),
+  (7,'saeeid_raf','مسابقه فوتبال','ورزشی',42,100000,1000000,true,true),
+  (8,'aref_trex','تکنولوژی روز','تکنولوژی',89,500000,5000000,true,true)
 on conflict (id) do nothing;
+update public.streams set is_live=true, demo_mode=true,
+  viewer_count=case id when 1 then 128 when 2 then 73 when 3 then 94 when 4 then 182 when 5 then 116 when 6 then 58 when 7 then 42 when 8 then 89 else viewer_count end
+where id between 1 and 8 and slug in ('aria_kexoer','sam_saberi','parsalip','bigezmoge','flame_hossein','hipoplogist','saeeid_raf','aref_trex');
 
 create table if not exists public.chat_messages (
   id bigint generated always as identity primary key,

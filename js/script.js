@@ -388,6 +388,14 @@ let streamsData = [
   { id: 8, title: "تکنولوژی روز", streamer: "Aref Trex", category: "تکنولوژی", viewers: 0, avatar: "AT", avatarImg: safeStorageGet("avatar_8") || null, bg: safeStorageGet("thumbnail_8") || "https://placehold.co/400x200/9147ff/white?text=Aref+Trex", live: false, followers: 500000, totalViews: 5000000, donateLink: safeStorageGet("donateLink_8") || "", currentViewers: 0 }
 ];
 
+// Demo channels stay visibly marked as demos until real video ingest exists.
+streamsData.forEach(stream => {
+  stream.demoMode = true;
+  stream.live = true;
+  stream.viewers = Math.floor(35 + Math.random() * 145);
+  stream.currentViewers = stream.viewers;
+});
+
 let followedStreamers = [];
 let notifications = readStoredJSON("notifications", []);
 if (!Array.isArray(notifications)) notifications = [];
@@ -805,13 +813,13 @@ function renderStreams(filter = "all") {
   if (filter !== "all") filtered = filtered.filter(s => s.category === filter);
   filtered.sort((a, b) => b.viewers - a.viewers);
   if (filtered.length === 0 && window.location.pathname.includes("index.html")) {
-    container.innerHTML = `<div class="empty-live-box" style="grid-column:1/-1; text-align:center; padding:60px; background:var(--bg-card); border-radius:24px;"><span style="font-size:48px;">📺</span><br><span data-i18n="no_live_streams">هیچ کس الان لایو نیست</span><br><small style="color:var(--text-secondary);">بعداً دوباره سر بزنید</small></div>`;
+    container.innerHTML = `<div class="empty-live-box" style="grid-column:1/-1; text-align:center; padding:60px; background:var(--bg-card); border-radius:24px;"><span style="font-size:48px;">📺</span><br><span data-i18n="no_live_streams">${currentLang==='fa'?'هیچ استریم زنده‌ای نیست':'No one is live right now'}</span><br><small style="color:var(--text-secondary);">${currentLang==='fa'?'بعداً دوباره سر بزنید':'Check back later'}</small></div>`;
     return;
   }
   container.innerHTML = filtered.map(s => `
-    <div class="stream-card" onclick="goToStream(${s.id})">
+    <div class="stream-card" data-stream-id="${s.id}" onclick="goToStream(${s.id})">
       <div class="card-banner">
-        <span class="live-badge">● ${translations[currentLang].live}</span>
+        <span class="live-badge ${s.demoMode?'demo-live-badge':''}">● ${s.demoMode?(currentLang==='fa'?'دمو':'DEMO'):translations[currentLang].live}</span>
         <span class="view-count">👁️ ${formatNumber(s.viewers)}</span>
       </div>
       <div class="card-info">
@@ -925,6 +933,11 @@ function loadStreamPage() {
   if (!Number.isInteger(streamId) || streamId < 1) return;
   const stream = streamsData.find(s => s.id === streamId);
   if (!stream) return;
+  const demoNotice=document.getElementById('demoStreamNotice');
+  if(demoNotice){
+    demoNotice.hidden=!stream.demoMode;
+    demoNotice.textContent=currentLang==='fa'?'نمایش آزمایشی · این کانال هنوز ویدیوی زنده ارسال نمی‌کند':'Demo listing · this channel is not sending live video yet';
+  }
   const avatarNew = document.getElementById("streamerAvatarNew");
   if (avatarNew) {
     avatarNew.innerHTML = stream.avatarImg ? `<img src="${escapeHtml(stream.avatarImg)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(stream.avatar);
@@ -1723,13 +1736,14 @@ document.addEventListener("DOMContentLoaded", () => {
         catch (_) {}
         try {
           const remoteStreams = await backend.listStreams();
-          if (remoteStreams?.length) {
+          if (Array.isArray(remoteStreams)) {
             streamsData = remoteStreams.map(row => {
               const previous = streamsData.find(item => item.id === row.id) || {};
-              return { ...previous, id: row.id, streamer: previous.streamer || row.slug, title: row.title, category: row.category, viewers: row.viewer_count, currentViewers: row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || previous.avatarImg, bg: row.thumbnail_url || previous.bg, live: row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled };
+              return { ...previous, id: row.id, streamer: previous.streamer || row.slug, title: row.title, category: row.category, viewers: row.viewer_count, currentViewers: row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || previous.avatarImg, bg: row.thumbnail_url || previous.bg, live: row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
             });
             if (typeof renderStreams === 'function') renderStreams();
             if (typeof renderHomeStreams === 'function') renderHomeStreams();
+            if (typeof window.renderHomeSlider === 'function') window.renderHomeSlider();
             renderFollowedSidebar();
             if (location.pathname.includes('stream.html')) loadStreamPage();
           }
@@ -1775,7 +1789,26 @@ document.addEventListener("DOMContentLoaded", () => {
   applyMaintenanceMode();
   window.addEventListener('siteMaintenanceChanged', applyMaintenanceMode);
   simulateLiveStatus();
+  startDemoViewerTicker();
 });
+
+function startDemoViewerTicker() {
+  if (window.__streamHubDemoTicker) clearInterval(window.__streamHubDemoTicker);
+  window.__streamHubDemoTicker = setInterval(() => {
+    streamsData.forEach(stream => {
+      if (!stream.demoMode || !stream.live || stream.banned) return;
+      const baseline = Number(stream.viewers) || 40;
+      stream.viewers = Math.max(1, Math.round(baseline + (Math.random() - .5) * Math.max(12, baseline * .18)));
+      stream.currentViewers = stream.viewers;
+      document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => el.textContent = `👁️ ${stream.viewers.toLocaleString()}`);
+      document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => el.innerHTML = `👁️ ${stream.viewers.toLocaleString()} <span data-i18n="viewers_count">${currentLang==='fa'?'بیننده':'viewers'}</span>`);
+      if (location.pathname.endsWith('/stream.html') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
+        const liveCount=document.getElementById('liveViewCount');
+        if(liveCount) liveCount.textContent=`👁️ ${stream.viewers.toLocaleString()}`;
+      }
+    });
+  }, 4500);
+}
 
 function updateAuthenticatedHeader() {
   const backend = window.streamHubBackend;
@@ -1797,7 +1830,16 @@ function updateAuthenticatedHeader() {
     if (menu) menu.hidden=true;
   }
   const mobileProfile=document.querySelector('.bottom-nav-item[data-page="profile"]');
-  if (mobileProfile) mobileProfile.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+  if (mobileProfile) {
+    mobileProfile.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+    const label=mobileProfile.querySelector('span:last-child');
+    if(label) label.textContent=backend.user?(currentLang==='fa'?'پروفایل':'Profile'):(currentLang==='fa'?'ورود':'Sign in');
+  }
+  document.querySelectorAll('#mobileSideMenu a[href="profile.html"]').forEach(link=>{
+    link.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+    const label=link.querySelector('span');
+    if(label) label.textContent=backend.user?(currentLang==='fa'?'پروفایل':'Profile'):(currentLang==='fa'?'ورود / ثبت‌نام':'Sign in / Sign up');
+  });
   document.querySelectorAll('.dropdown-menu .dropdown-item[onclick*="index.html"]').forEach(item => {
     item.onclick = event => streamHubLogout(event);
     item.hidden = !backend.user;
