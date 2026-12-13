@@ -4047,6 +4047,10 @@ body.streamhub-shell .profile-trigger.profile-trigger-guest {
 }
 body.streamhub-shell .dropdown-menu[hidden] { display:none !important; }
 .maintenance-notice { position:relative; z-index:10000; padding:10px 16px; text-align:center; color:#fff; background:linear-gradient(100deg,#6d35bd,#9147ff); font-weight:700; }
+.profile-trigger-needs-setup { box-shadow:0 0 0 2px rgba(255,190,90,.58),0 0 18px rgba(255,190,90,.14) !important; }
+.profile-setup-notice { position:relative; z-index:20; width:min(100% - 36px,1120px); margin:10px auto; padding:11px 15px; border:1px solid rgba(255,190,90,.35); border-radius:13px; background:linear-gradient(105deg,rgba(72,49,22,.94),rgba(42,32,25,.96)); color:#ffe1a5; font-size:13px; line-height:1.8; text-align:center; }
+[data-theme="light"] .profile-setup-notice { background:#fff8e9; color:#684600; border-color:#e8c677; }
+@media(max-width:768px) { .profile-setup-notice { width:calc(100% - 20px); margin:8px auto; padding:9px 11px; font-size:11px; } }
 
 /* Polished demo/live states and a restrained liquid-glass interaction layer. */
 body.streamhub-shell .slider-container.is-empty {

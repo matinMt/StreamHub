@@ -699,9 +699,11 @@ async function initRemoteStreamChat(streamId) {
     return;
   }
   const auth = backend.user && backend.profile && !backend.profile.is_banned;
-  if (input) { input.disabled = !auth; input.placeholder = auth ? (currentLang === 'fa' ? 'پیام خود را بنویسید…' : 'Write a message…') : (currentLang === 'fa' ? 'برای گفتگو وارد شوید' : 'Sign in to chat'); }
+  if (input) { input.disabled = !auth; input.placeholder = auth ? (currentLang === 'fa' ? 'پیام خود را بنویسید…' : 'Write a message…') : backend.user ? (currentLang === 'fa' ? 'پروفایل حساب آماده نیست' : 'Account profile is not ready') : (currentLang === 'fa' ? 'برای گفتگو وارد شوید' : 'Sign in to chat'); }
   if (send) send.disabled = !auth;
-  if (status && !auth) status.innerHTML = `<a href="login.html?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
+  if (status && !auth) status.innerHTML = backend.user
+    ? (currentLang === 'fa' ? 'ورود انجام شده؛ برای فعال‌شدن چت، ساخت پروفایل و migration دیتابیس Supabase باید کامل باشد.' : 'Signed in. Chat needs the Supabase profile and database migration to be installed.')
+    : `<a href="login.html?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
   try {
     let rows = await backend.loadChat(streamId);
     renderRemoteChatMessages(streamId, rows);
@@ -1832,21 +1834,36 @@ function updateAuthenticatedHeader() {
   const backend = window.streamHubBackend;
   const trigger = document.querySelector('.profile-trigger');
   if (!trigger || !backend) return;
-  if (backend.user && backend.profile) {
+  if (backend.user) {
+    const metadata=backend.user.user_metadata || {};
+    const emailName=String(backend.user.email || '').split('@')[0];
+    const displayName=backend.profile?.display_name || backend.profile?.username || metadata.display_name || metadata.username || emailName || 'User';
     trigger.classList.remove('profile-trigger-guest');
-    trigger.href = 'profile.html';
-    trigger.setAttribute('aria-label', backend.profile.display_name || backend.profile.username || 'Profile');
-    const avatar = safeImageUrl(backend.profile.avatar_url);
-    trigger.innerHTML = avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<span>${escapeHtml((backend.profile.display_name || backend.profile.username || 'U').slice(0,2).toUpperCase())}</span>`;
+    trigger.setAttribute('aria-label', displayName);
+    const avatar = safeImageUrl(backend.profile?.avatar_url || metadata.avatar_url || metadata.picture);
+    trigger.innerHTML = avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<span>${escapeHtml(displayName.slice(0,2).toUpperCase())}</span>`;
     const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
     if (menu) menu.hidden=false;
+    trigger.classList.toggle('profile-trigger-needs-setup', !backend.profile);
   } else {
     trigger.setAttribute('aria-label', currentLang === 'fa' ? 'ورود یا ثبت‌نام' : 'Sign in or sign up');
     trigger.innerHTML = `<span aria-hidden="true">${currentLang === 'fa' ? 'ورود' : 'Sign in'}</span>`;
     trigger.classList.add('profile-trigger-guest');
+    trigger.classList.remove('profile-trigger-needs-setup');
     const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
     if (menu) menu.hidden=true;
   }
+  let setupNotice=document.getElementById('profileSetupNotice');
+  if (backend.user && !backend.profile) {
+    if (!setupNotice) {
+      setupNotice=document.createElement('div'); setupNotice.id='profileSetupNotice'; setupNotice.className='profile-setup-notice';
+      const header=document.querySelector('.main-header');
+      if(header) header.insertAdjacentElement('afterend',setupNotice);
+    }
+    if(setupNotice) setupNotice.textContent=currentLang==='fa'
+      ? 'حساب وارد شده، اما پروفایل دیتابیس پیدا نشد. migration پروژهٔ Supabase اجرا نشده یا پروفایل این حساب ساخته نشده است.'
+      : 'You are signed in, but the database profile is missing. Apply the Supabase migration and create this account profile.';
+  } else setupNotice?.remove();
   const mobileProfile=document.querySelector('.bottom-nav-item[data-page="profile"]');
   if (mobileProfile) {
     mobileProfile.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
