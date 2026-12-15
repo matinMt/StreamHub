@@ -50,19 +50,22 @@
     body.auth-page .auth-main-header .nav-link{padding:8px 11px;font-size:13px}
     body.auth-page .auth-main-header .search-bar{flex:1 1 280px;width:auto;max-width:360px;min-width:100px;margin:0 8px}
     body.auth-page .auth-main-header .header-buttons{flex:0 0 auto;display:flex;align-items:center;gap:8px}
-    body.auth-page .auth-main-header .auth-login-link{display:flex!important;align-items:center;justify-content:center;min-width:max-content;height:40px;padding:0 14px;border:1px solid rgba(213,184,255,.25);border-radius:13px;background:linear-gradient(110deg,#8644e8,#ad68ff);color:white;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 7px 20px #9147ff35}
     body.auth-page .auth-shell{min-height:calc(100svh - 100px);padding:16px clamp(14px,4vw,48px) 30px;display:flex;align-items:flex-start;justify-content:center;background:none}
     body.auth-page .auth-layout{min-height:min(720px,calc(100svh - 150px))}
     @media(max-width:980px){body.auth-page .auth-main-header{left:12px!important;right:12px!important;padding-inline:14px!important;gap:8px!important}body.auth-page .auth-main-header .nav-links{gap:0;padding:3px 4px}body.auth-page .auth-main-header .nav-link{padding:8px;font-size:12px}body.auth-page .auth-main-header .search-bar{max-width:260px}}
-    @media(max-width:700px){body.auth-page{padding-top:78px!important}body.auth-page .auth-main-header{top:8px!important;left:8px!important;right:8px!important;min-height:58px!important;padding:7px 10px!important;border-radius:17px!important;gap:5px!important}body.auth-page .auth-main-header .logo-icon{font-size:22px}body.auth-page .auth-main-header .logo-text{font-size:17px}body.auth-page .auth-main-header .nav-links,body.auth-page .auth-main-header .search-bar{display:none!important}body.auth-page .auth-main-header .header-buttons{gap:4px}body.auth-page .auth-main-header .header-btn,body.auth-page .auth-main-header .notification-trigger{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important}body.auth-page .auth-main-header .auth-login-link{height:34px;padding:0 9px;font-size:11px}body.auth-page .auth-shell{min-height:calc(100svh - 78px);padding:10px 12px 24px}body.auth-page .auth-layout{min-height:0}}
+    @media(max-width:700px){body.auth-page{padding-top:78px!important}body.auth-page .auth-main-header{top:8px!important;left:8px!important;right:8px!important;min-height:58px!important;padding:7px 10px!important;border-radius:17px!important;gap:5px!important}body.auth-page .auth-main-header .logo-icon{font-size:22px}body.auth-page .auth-main-header .logo-text{font-size:17px}body.auth-page .auth-main-header .nav-links,body.auth-page .auth-main-header .search-bar{display:none!important}body.auth-page .auth-main-header .header-buttons{gap:4px}body.auth-page .auth-main-header .header-btn,body.auth-page .auth-main-header .notification-trigger{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important}body.auth-page .auth-shell{min-height:calc(100svh - 78px);padding:10px 12px 24px}body.auth-page .auth-layout{min-height:0}}
   </style>
 </head>
 <body class="auth-page">
 <header class="main-header auth-main-header">
   <div class="logo-area" onclick="location.href='home.html'"><span class="logo-icon">🎬</span><span class="logo-text">StreamHub</span></div>
   <nav class="nav-links" aria-label="ناوبری اصلی"><a href="home.html" class="nav-link"><span>🏠</span><span>خانه</span></a><a href="following.html" class="nav-link"><span>⭐</span><span>دنبال‌شده‌ها</span></a><a href="index.html" class="nav-link"><span>🔍</span><span>مرور</span></a></nav>
-  <input type="search" class="search-bar" aria-label="جستجوی استریمر یا بازی" placeholder="جستجوی استریمر یا بازی..." onkeydown="if(event.key==='Enter'){location.href='index.html?search='+encodeURIComponent(this.value)}">
-  <div class="header-buttons"><button class="header-btn" id="authThemeToggle" type="button" aria-label="تغییر پوسته">🌙</button><button class="header-btn" id="authLangToggle" type="button" aria-label="تغییر زبان">🌐</button><button class="notification-trigger" type="button" aria-label="اعلان‌ها">🔔</button><a class="auth-login-link" href="#authCard">ورود / ثبت‌نام</a></div>
+  <input type="search" class="search-bar" id="searchInput" data-i18n="search" aria-label="جستجوی استریمر یا بازی" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons">
+    <button class="header-btn" id="themeToggle" type="button" aria-label="تغییر پوسته">🌙</button>
+    <button class="header-btn" id="langToggle" type="button" aria-label="تغییر زبان">🌐</button>
+    <div class="notification-dropdown"><button class="notification-trigger" type="button" aria-label="اعلان‌ها">🔔</button><span class="notification-badge" id="notificationBadge" style="display:none">0</span><div class="notification-menu" id="notificationList"></div></div>
+  </div>
 </header>
 <main class="auth-shell"><div class="auth-layout">
 <section class="auth-visual" aria-label="StreamHub">
@@ -87,7 +90,7 @@
   <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
   <div class="auth-security-note"><span>●</span> اتصال امن حساب کاربری</div>
 </section></div></main>
-<script src="js/backend-config.js"></script><script src="js/backend.js"></script>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
   (()=>{const form=document.getElementById('authForm'),status=document.getElementById('authStatus'),userWrap=document.getElementById('usernameField'),tabs=[document.getElementById('signInTab'),document.getElementById('signUpTab')],queryMode=new URLSearchParams(location.search).get('mode');let mode=queryMode==='recovery'?'recovery':(queryMode==='signup'?'signup':'signin');
   const safeNext=()=>{try{const base=new URL('./',location.href),target=new URL(new URLSearchParams(location.search).get('next')||'home.html',location.href);return target.origin===base.origin&&target.pathname.startsWith(base.pathname)?target.href:'home.html'}catch(_){return 'home.html'}};

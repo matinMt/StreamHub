@@ -97,6 +97,21 @@
       transform: scale(1.02);
       border-color: var(--primary);
     }
+    .settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+    .settings-nav{position:sticky;top:88px;display:grid;gap:5px;padding:10px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px}
+    .settings-nav button{display:flex;align-items:center;gap:10px;min-height:43px;padding:10px 12px;border:0;border-radius:10px;text-align:start;background:transparent;color:var(--text-secondary);font:inherit;font-weight:750;cursor:pointer;transition:background .18s,color .18s}
+    .settings-nav button:hover{background:rgba(145,71,255,.1);color:var(--text-primary)}.settings-nav button.active{background:linear-gradient(100deg,#9147ff,#aa68ff);color:white}
+    .settings-content{min-width:0}.settings-panel{display:none;animation:fadeInUp .2s ease}.settings-panel.active{display:block}
+    .settings-panel-heading{margin:0 0 16px}.settings-panel-heading h2{margin:0 0 6px;font-size:22px}.settings-panel-heading p{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.8}
+    .settings-account-card{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;align-items:start}
+    .settings-avatar-box{display:grid;justify-items:center;gap:12px;padding:18px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-primary)}
+    .settings-avatar-box .thumbnail-upload{width:100%;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+    .settings-avatar-box .thumbnail-upload h4{font-size:12px}.settings-avatar-box .thumbnail-preview{width:112px;height:112px;max-height:none;border-radius:50%;margin:0;display:block;object-fit:cover}
+    .settings-avatar-box input[type=file]{font-size:11px}.settings-account-form{min-width:0}
+    .settings-password-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.settings-password-grid .wide{grid-column:1/-1}
+    .settings-info-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-color);font-size:13px}.settings-info-row:last-child{border:0}.settings-info-row span{color:var(--text-secondary)}
+    .settings-inline-notice{padding:13px;border:1px solid var(--border-color);border-radius:12px;color:var(--text-secondary);font-size:12px;line-height:1.8}
+    @media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-nav{position:static;display:flex;overflow:auto}.settings-nav button{white-space:nowrap;flex:0 0 auto}.settings-account-card{grid-template-columns:1fr}.settings-avatar-box{grid-template-columns:auto 1fr;justify-items:start;align-items:center}.settings-avatar-box .thumbnail-preview{grid-row:span 2}.settings-password-grid{grid-template-columns:1fr}.settings-password-grid .wide{grid-column:auto}}
   </style>
 </head>
 <body class="streamhub-shell page-settings">
@@ -141,59 +156,26 @@
   <div class="content" style="max-width: 1000px; margin: 0 auto;">
     <div class="page-container glass-card" style="background: transparent; padding: 0;">
       <div class="settings-page-heading"><div><h1 class="page-title">⚙️ <span data-i18n="settings">تنظیمات حساب کاربری</span></h1><p data-i18n="settings_intro">مدیریت حساب، حریم خصوصی و ترجیحات پخش در یک جا.</p></div></div>
-      <div class="profile-settings-layout" style="display: flex; gap: 30px; flex-wrap: wrap;">
-        
-        <!-- سایدبار تنظیمات با آپلود عکس شیک -->
-        <div class="profile-sidebar-settings" style="flex: 1.2;">
-          <div class="thumbnail-upload" style="margin-top: 0;">
-            <h4><span data-i18n="upload_avatar">آپلود عکس پروفایل</span></h4>
-            <input type="file" id="avatarUploadSettings" accept="image/jpeg,image/png">
-            <img class="thumbnail-preview" id="avatarPreviewSettings" style="display: none;">
-          </div>
-          <h3 id="displayNameValue" style="margin-top: 20px;">Matin Mt</h3>
-          <p id="emailValue" style="color: var(--text-secondary);">matin@streamhub.com</p>
-        </div>
-
-        <!-- بخش اصلی تنظیمات -->
-        <div class="profile-main-settings" style="flex: 3;">
-          <div class="setting-section">
-            <h3 data-i18n="edit_profile">ویرایش پروفایل</h3>
-            <div class="form-group"><label data-i18n="display_name">نام نمایشی</label><input type="text" id="displayName" value="Matin Mt"></div>
-            <div class="form-group"><label data-i18n="email">ایمیل</label><input type="email" id="email" value="matin@streamhub.com"></div>
-            <div class="form-group"><label data-i18n="bio">بیوگرافی</label><textarea rows="3" id="bio">من یه استریمر حرفه‌ای هستم</textarea></div>
-            <button class="btn-primary" id="saveProfileBtn" data-i18n="save">ذخیره</button>
-          </div>
-          <div class="setting-section">
-            <h3 data-i18n="change_username">تغییر نام کاربری</h3>
-            <div class="form-group"><label data-i18n="current_username">نام کاربری فعلی</label><input type="text" id="currentUsernameDisplay" value="MatinMt" disabled></div>
-            <div class="form-group"><label data-i18n="new_username">نام کاربری جدید</label><input type="text" id="newUsername" data-i18n="new_username" placeholder="نام کاربری جدید"></div>
-            <button class="btn-primary" id="changeUsernameBtn" data-i18n="change_username">تغییر</button>
-          </div>
-          <div class="setting-section">
-            <h3 data-i18n="phone_number">شماره تماس</h3>
-            <div class="form-group"><label data-i18n="phone_number">شماره تماس</label><input type="tel" id="phoneNumber" placeholder="09123456789"></div>
-            <button class="btn-secondary" id="verifyPhoneBtn" data-i18n="verify_number">تایید</button>
-          </div>
-          <div class="setting-section settings-preferences-card">
-            <h3>🔔 <span data-i18n="notifications">اعلان‌ها</span></h3>
-            <label class="setting-switch-row"><span data-i18n="live_notifications">هنگام آنلاین‌شدن کانال‌های دنبال‌شده خبر بده</span><input type="checkbox" data-setting-storage="notifyFollowedLive" checked></label>
-            <label class="setting-switch-row"><span data-i18n="email_updates">اعلان‌های ایمیلی</span><input type="checkbox" data-setting-storage="emailUpdates"></label>
-          </div>
-          <div class="setting-section settings-preferences-card">
-            <h3>🛡️ <span data-i18n="privacy_safety">حریم خصوصی و امنیت</span></h3>
-            <label class="setting-switch-row"><span data-i18n="public_profile">نمایش عمومی پروفایل</span><input type="checkbox" data-setting-storage="publicProfile" checked></label>
-            <label class="setting-switch-row"><span data-i18n="allow_chat_messages">اجازهٔ پیام در چت‌ها</span><input type="checkbox" data-setting-storage="allowChatMessages" checked></label>
-          </div>
-          <div class="setting-section settings-preferences-card">
-            <h3>🎮 <span data-i18n="stream_preferences">ترجیحات استریم</span></h3>
-            <div class="form-group"><label data-i18n="default_category">دسته‌بندی پیش‌فرض</label><select id="settingsDefaultCategory" data-setting-storage="defaultStreamCategory"><option value="گیمینگ" data-i18n="gaming">گیمینگ</option><option value="جاست چت" data-i18n="chatting">جاست چت</option><option value="موسیقی" data-i18n="music">موسیقی</option><option value="ورزشی" data-i18n="sports">ورزشی</option><option value="تکنولوژی" data-i18n="tech">تکنولوژی</option></select></div>
-            <label class="setting-switch-row"><span data-i18n="mature_streams">استریم محتوای بزرگسال (+۱۸)</span><input type="checkbox" data-setting-storage="matureStreamsEnabled"></label>
-          </div>
-          <div class="setting-section settings-preferences-card">
-            <h3>🎨 <span data-i18n="appearance">ظاهر</span></h3>
-            <label class="setting-switch-row"><span data-i18n="dark_mode">حالت تیره</span><input type="checkbox" id="settingsThemeToggle"></label>
-            <button class="btn-primary" id="savePreferencesBtn" data-i18n="save_preferences">ذخیره ترجیحات</button>
-          </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" aria-label="Account settings">
+          <button class="active" type="button" data-settings-tab="account">👤 <span data-i18n="settings_account">حساب کاربری</span></button>
+          <button type="button" data-settings-tab="security">🛡️ <span data-i18n="settings_security">امنیت</span></button>
+          <button type="button" data-settings-tab="preferences">⚙️ <span data-i18n="settings_preferences">ترجیحات</span></button>
+          <button type="button" data-settings-tab="notifications">🔔 <span data-i18n="settings_notifications">اعلان‌ها</span></button>
+          <button type="button" data-settings-tab="connections">🔗 <span data-i18n="settings_connections">اتصال‌ها</span></button>
+        </nav>
+        <div class="settings-content">
+          <section class="settings-panel active" data-settings-panel="account">
+            <div class="settings-panel-heading"><h2 data-i18n="settings_account">حساب کاربری</h2><p data-i18n="settings_profile_hint">اطلاعاتی که در پروفایل نمایش داده می‌شود.</p></div>
+            <div class="setting-section settings-account-card">
+              <div class="settings-avatar-box"><div class="thumbnail-upload"><h4 data-i18n="upload_avatar">آپلود عکس پروفایل</h4><input type="file" id="avatarUploadSettings" accept="image/jpeg,image/png,image/webp"><img class="thumbnail-preview" id="avatarPreviewSettings" alt="Profile picture" style="display:none"></div><strong id="displayNameValue">StreamHub user</strong></div>
+              <div class="settings-account-form"><div class="form-group"><label data-i18n="display_name">نام نمایشی</label><input type="text" id="displayName" maxlength="60"></div><div class="form-group"><label data-i18n="email">ایمیل</label><input type="email" id="email" readonly></div><div class="form-group"><label data-i18n="bio">بیوگرافی</label><textarea rows="4" id="bio" maxlength="300"></textarea></div><button class="btn-primary" id="saveProfileBtn" data-i18n="save_changes">ذخیره تغییرات</button><div class="creator-message" id="profileSaveMessage" aria-live="polite"></div></div>
+            </div>
+          </section>
+          <section class="settings-panel" data-settings-panel="security"><div class="settings-panel-heading"><h2 data-i18n="settings_security">امنیت</h2><p data-i18n="settings_security_hint">برای امنیت حساب از گذرواژهٔ طولانی و یکتا استفاده کن.</p></div><div class="setting-section"><div class="settings-password-grid"><div class="form-group"><label data-i18n="current_password">گذرواژهٔ فعلی</label><input type="password" id="currentPassword" autocomplete="current-password"></div><div></div><div class="form-group"><label data-i18n="new_password">گذرواژهٔ جدید</label><input type="password" id="newPassword" minlength="10" autocomplete="new-password"></div><div class="form-group"><label data-i18n="confirm_password">تکرار گذرواژهٔ جدید</label><input type="password" id="confirmPassword" minlength="10" autocomplete="new-password"></div></div><button class="btn-primary" type="button" id="updatePasswordBtn" data-i18n="update_password">به‌روزرسانی گذرواژه</button><div class="creator-message" id="passwordMessage" aria-live="polite"></div></div><div class="setting-section"><h3 data-i18n="privacy_safety">حریم خصوصی و امنیت</h3><label class="setting-switch-row"><span data-i18n="public_profile">نمایش عمومی پروفایل</span><input type="checkbox" id="publicProfileToggle" checked></label><button class="btn-primary" type="button" id="savePrivacyBtn" data-i18n="save_changes">ذخیره تغییرات</button></div></section>
+          <section class="settings-panel" data-settings-panel="preferences"><div class="settings-panel-heading"><h2 data-i18n="settings_preferences">ترجیحات</h2><p data-i18n="settings_intro">مدیریت حساب، حریم خصوصی و ترجیحات پخش در یک جا.</p></div><div class="setting-section"><h3 data-i18n="appearance">ظاهر</h3><label class="setting-switch-row"><span data-i18n="dark_mode">حالت تیره</span><input type="checkbox" id="settingsThemeToggle"></label><div class="form-group"><label data-i18n="default_category">دسته‌بندی پیش‌فرض</label><select id="settingsDefaultCategory" data-setting-storage="defaultStreamCategory"><option value="گیمینگ" data-i18n="gaming">گیمینگ</option><option value="جاست چت" data-i18n="chatting">جاست چت</option><option value="موسیقی" data-i18n="music">موسیقی</option><option value="ورزشی" data-i18n="sports">ورزشی</option><option value="تکنولوژی" data-i18n="tech">تکنولوژی</option></select></div><button class="btn-primary" id="savePreferencesBtn" data-i18n="save_preferences">ذخیره ترجیحات</button></div></section>
+          <section class="settings-panel" data-settings-panel="notifications"><div class="settings-panel-heading"><h2 data-i18n="settings_notifications">اعلان‌ها</h2><p data-i18n="settings_notifications_hint">اعلان‌های داخل سایت و مرورگر را مدیریت کن.</p></div><div class="setting-section"><label class="setting-switch-row"><span data-i18n="live_notifications">هنگام آنلاین‌شدن کانال‌های دنبال‌شده خبر بده</span><input type="checkbox" data-setting-storage="notifyFollowedLive" checked></label><label class="setting-switch-row"><span data-i18n="browser_notifications">اعلان‌های مرورگر</span><input type="checkbox" data-setting-storage="browserNotifications"></label><button class="btn-primary" id="saveNotificationPrefs" data-i18n="save_preferences">ذخیره ترجیحات</button></div></section>
+          <section class="settings-panel" data-settings-panel="connections"><div class="settings-panel-heading"><h2 data-i18n="settings_connections">اتصال‌ها</h2><p data-i18n="settings_connections_hint">سرویس‌های متصل به حساب را مدیریت کن.</p></div><div class="setting-section"><div class="settings-info-row"><strong data-i18n="account_provider">روش ورود</strong><span id="authProviderValue">—</span></div><div class="settings-inline-notice" style="margin-top:14px" data-i18n="connection_unavailable">اتصال حساب‌ها هنوز فعال نیست.</div></div></section>
         </div>
       </div>
     </div>
@@ -211,6 +193,10 @@
 
 <script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
+  document.querySelectorAll('[data-settings-tab]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-settings-tab]').forEach(item => item.classList.toggle('active', item === button));
+    document.querySelectorAll('[data-settings-panel]').forEach(panel => panel.classList.toggle('active', panel.dataset.settingsPanel === button.dataset.settingsTab));
+  }));
   const bioField = document.getElementById('bio');
   if (bioField) bioField.value = safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
   window.streamHubBackend?.ready?.then(backend => {
@@ -225,6 +211,10 @@
     if(usernameField) usernameField.value=backend.profile.username;
     const nameLabel=document.getElementById('displayNameValue');
     if(nameLabel) nameLabel.textContent=backend.profile.display_name || backend.profile.username;
+    const avatarPreviewNow=document.getElementById('avatarPreviewSettings');
+    if(avatarPreviewNow && backend.profile.avatar_url){avatarPreviewNow.src=backend.profile.avatar_url;avatarPreviewNow.style.display='block';}
+    const privacyToggle=document.getElementById('publicProfileToggle');if(privacyToggle)privacyToggle.checked=backend.profile.is_public!==false;
+    const provider=document.getElementById('authProviderValue');if(provider)provider.textContent=(backend.user.app_metadata?.providers||[]).join(', ')||'Email';
   });
   document.querySelectorAll('[data-setting-storage]').forEach(field => {
     const saved = safeStorageGet(field.dataset.settingStorage);
@@ -235,6 +225,7 @@
     settingsThemeToggle.checked = (safeStorageGet('theme') || 'dark') === 'dark';
     settingsThemeToggle.addEventListener('change', () => {
       const theme = settingsThemeToggle.checked ? 'dark' : 'light';
+      currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme); safeStorageSet('theme', theme);
       const themeIcon = document.getElementById('themeToggle'); if (themeIcon) themeIcon.textContent = theme === 'dark' ? '🌙' : '☀️';
     });
@@ -243,42 +234,43 @@
     document.querySelectorAll('[data-setting-storage]').forEach(field => safeStorageSet(field.dataset.settingStorage, field.type === 'checkbox' ? String(field.checked) : field.value));
     alert(translations[currentLang].preferences_saved);
   });
+  document.getElementById('saveNotificationPrefs')?.addEventListener('click',()=>{document.querySelectorAll('[data-setting-storage]').forEach(field=>safeStorageSet(field.dataset.settingStorage,field.type==='checkbox'?String(field.checked):field.value));alert(translations[currentLang].settings_saved);});
+  document.getElementById('updatePasswordBtn')?.addEventListener('click',async()=>{const first=document.getElementById('newPassword').value,second=document.getElementById('confirmPassword').value;const output=document.getElementById('passwordMessage');if(first!==second){output.textContent=translations[currentLang].password_mismatch;return}try{await window.streamHubBackend.updatePassword(first);output.textContent=translations[currentLang].password_updated;document.getElementById('currentPassword').value='';document.getElementById('newPassword').value='';document.getElementById('confirmPassword').value='';}catch(_){output.textContent=currentLang==='fa'?'به‌روزرسانی گذرواژه ناموفق بود؛ حداقل ۱۰ نویسه وارد کن.':'Password update failed. Use at least 10 characters.';}});
+  document.getElementById('savePrivacyBtn')?.addEventListener('click',async()=>{try{await window.streamHubBackend.updateOwnProfile({is_public:document.getElementById('publicProfileToggle').checked});alert(translations[currentLang].settings_saved);}catch(_){alert(currentLang==='fa'?'ذخیره حریم خصوصی ناموفق بود.':'Could not save privacy settings.');}});
   // آپلود عکس پروفایل با استایل جدید
   const avatarInput = document.getElementById('avatarUploadSettings');
   const avatarPreview = document.getElementById('avatarPreviewSettings');
 
   // نمایش عکس قبلی اگر وجود دارد
-  const savedAvatar = safeStorageGet('userAvatar');
+  const savedAvatar = window.streamHubBackend?.profile?.avatar_url || safeStorageGet('userAvatar');
   if (savedAvatar && avatarPreview) {
     avatarPreview.src = savedAvatar;
     avatarPreview.style.display = 'block';
   }
 
-  avatarInput.addEventListener('change', (e) => {
+  avatarInput?.addEventListener('change', async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      // استفاده از تابع compressImage موجود در script.js
-      if (typeof compressImage === 'function') {
-        compressImage(file, 200, (imgData) => {
-          safeStorageSet('userAvatar', imgData);
-          avatarPreview.src = imgData;
-          avatarPreview.style.display = 'block';
-          updateHeaderAvatar(); // به‌روزرسانی آواتار در هدر
-          alert('عکس پروفایل با موفقیت ذخیره شد!');
-        });
-      } else {
-        // fallback اگر تابع نبود
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          safeStorageSet('userAvatar', ev.target.result);
-          avatarPreview.src = ev.target.result;
-          avatarPreview.style.display = 'block';
-          updateHeaderAvatar();
-          alert('عکس پروفایل ذخیره شد!');
-        };
-        reader.readAsDataURL(file);
-      }
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+      alert(currentLang === 'fa' ? 'یک تصویر JPG، PNG یا WebP کوچک‌تر از ۵ مگابایت انتخاب کن.' : 'Choose a JPG, PNG, or WebP image under 5 MB.');
+      e.target.value = '';
+      return;
     }
+    compressImage(file, 160, async (imgData) => {
+      try {
+        safeStorageSet('userAvatar', imgData);
+        if (window.streamHubBackend?.configured && window.streamHubBackend.user) {
+          await window.streamHubBackend.updateOwnProfile({ avatar_url: imgData });
+        }
+        avatarPreview.src = imgData;
+        avatarPreview.style.display = 'block';
+        updateHeaderAvatar();
+        updateAuthenticatedHeader();
+        alert(currentLang === 'fa' ? 'عکس پروفایل ذخیره شد.' : 'Profile picture saved.');
+      } catch (error) {
+        alert(currentLang === 'fa' ? 'ذخیرهٔ عکس روی حساب انجام نشد. دوباره تلاش کن.' : 'Could not save your picture to the account. Please try again.');
+      }
+    });
   });
 
   // ذخیره اطلاعات پروفایل
@@ -290,12 +282,13 @@
       try {
         await window.streamHubBackend.updateOwnProfile({display_name:newName,bio:newBio});
         if(newName) document.getElementById('displayNameValue').innerText = newName;
+        updateAuthenticatedHeader();
         alert('پروفایل ذخیره شد');
       } catch (_) { alert('ذخیرهٔ پروفایل انجام نشد.'); }
       return;
     }
     if(newName) document.getElementById('displayNameValue').innerText = newName;
-    if(newEmail) document.getElementById('emailValue').innerText = newEmail;
+    if(newEmail && document.getElementById('emailValue')) document.getElementById('emailValue').innerText = newEmail;
     safeStorageSet('userName', newName);
     safeStorageSet('userEmail', newEmail);
     safeStorageSet('userBio', newBio);

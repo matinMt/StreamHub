@@ -183,42 +183,42 @@
   <div class="content">
     <div class="about-hero">
       <h1>🎬 StreamHub</h1>
-      <p data-i18n="about_tagline">قدرتمندترین، امن‌ترین و سریع‌ترین زیرساخت استریم برای جامعه گیمرها و تولیدکنندگان محتوای ایرانی</p>
+      <p data-i18n="about_tagline">جایی برای پیدا کردن استریمرها، همراهی با جامعه‌ها و ساختن تجربه‌های زنده.</p>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-card-about"><div class="stat-number-about">99.9%</div><div data-i18n="server_uptime">آپتایم سرور</div></div>
-      <div class="stat-card-about"><div class="stat-number-about">+500K</div><div data-i18n="streaming_hours">ساعت استریم</div></div>
-      <div class="stat-card-about"><div class="stat-number-about">+30K</div><div data-i18n="registered_users_stat">کاربر ثبت‌نام شده</div></div>
-      <div class="stat-card-about"><div class="stat-number-about">+3000</div><div data-i18n="active_streams_stat">استریم فعال</div></div>
+      <div class="stat-card-about"><div class="stat-number-about" id="aboutChannelCount">—</div><div data-i18n="about_channels">کانال‌های فهرست‌شده</div></div>
+      <div class="stat-card-about"><div class="stat-number-about" id="aboutLiveCount">—</div><div data-i18n="about_live_channels">کانال‌های آنلاین</div></div>
+      <div class="stat-card-about"><div class="stat-number-about" id="aboutCommunityCount">—</div><div data-i18n="about_community">جامعهٔ StreamHub</div></div>
+      <div class="stat-card-about"><div class="stat-number-about" id="aboutStatus">—</div><div data-i18n="about_status">وضعیت سرویس</div></div>
     </div>
 
     <div class="info-section">
       <div class="info-card">
         <h3>📖 <span data-i18n="about_story_title">داستان ما</span></h3>
-        <p data-i18n="about_story">StreamHub از اسفند ۱۴۰۴ با نام «SightGaming» شروع به کار کرد. آنچه امروز می‌بینید حاصل تلاش جدی برای ساختن بستری متفاوت، قابل اعتماد و متناسب با نیازهای واقعی جامعه استریم و گیمینگ ایران است.</p>
+        <p data-i18n="about_story">StreamHub پروژه‌ای برای نزدیک‌تر کردن استریمرها و بیننده‌هاست. هدف ما ساخت تجربه‌ای ساده، سریع و قابل‌دسترس برای کشف کانال‌ها و گفت‌وگو در جامعه‌های زنده است.</p>
       </div>
       <div class="info-card">
         <h3>📞 <span data-i18n="about_contact">تماس با ما</span></h3>
         <div class="contact-item"><span>📧</span> support@streamhub.com</div>
-        <div class="contact-item"><span>📞</span> 021-12345678</div>
-        <div class="contact-item"><span>📍</span> <span data-i18n="contact_address">تهران، خیابان ولیعصر، پلاک ۱۲۳</span></div>
-        <div class="contact-item"><span>🕒</span> <span data-i18n="opening_hours">شنبه تا پنجشنبه ۹ الی ۱۸</span></div>
+        <div class="contact-item"><span>✉️</span><a href="mailto:support@streamhub.com">support@streamhub.com</a></div>
+        <div class="contact-item"><span>🛟</span><a href="support.html" data-i18n="support">پشتیبانی</a></div>
+        <div class="contact-item"><span>📜</span><a href="terms.html" data-i18n="terms">قوانین و مقررات</a></div>
       </div>
       <div class="info-card">
         <h3>🎯 <span data-i18n="about_team">هدف تیم</span></h3>
-        <p data-i18n="about_team_text">ارائه زیرساختی پایدار برای تولیدکنندگان محتوا و بینندگان ایرانی.</p>
-        <p data-i18n="about_team_text_2" style="margin-top:16px;">ما در StreamHub ابزارهای حرفه‌ای برای رشد و تعامل بهتر استریمرها فراهم می‌کنیم.</p>
+        <p data-i18n="about_team_text">شفافیت دربارهٔ قابلیت‌های فعال و فراهم‌کردن ابزارهای امن برای جامعه، بخشی از مسیر ماست.</p>
+        <p data-i18n="about_team_text_2" style="margin-top:16px;">پخش ویدیوی زنده هنوز فعال نشده است. در حال حاضر کانال‌های نمونه و گفت‌وگوی متصل به حساب کاربری در دسترس‌اند.</p>
       </div>
     </div>
 
     <div class="server-status">
-      <h3>🖥️ <span data-i18n="server_status">وضعیت لحظه‌ای سرورها</span></h3>
+      <h3>🖥️ <span data-i18n="server_status">وضعیت قابلیت‌های پلتفرم</span></h3>
       <div class="server-grid">
-        <div class="server-item">CPU<div class="server-value" id="serverCpu">23%</div></div>
-        <div class="server-item">RAM<div class="server-value">64GB</div></div>
-        <div class="server-item"><span data-i18n="temperature">دما</span><div class="server-value" id="serverTemp">42°C</div></div>
-        <div class="server-item"><span data-i18n="bandwidth">پهنای باند</span><div class="server-value">10Gbps</div></div>
+        <div class="server-item" data-service="frontend">Frontend<div class="server-value" data-i18n="service_active">فعال</div></div>
+        <div class="server-item" data-service="database">Database<div class="server-value" data-i18n="service_checking">در حال بررسی</div></div>
+        <div class="server-item" data-service="chat">Realtime chat<div class="server-value" data-i18n="service_checking">در حال بررسی</div></div>
+        <div class="server-item" data-service="video">Live video<div class="server-value" data-i18n="service_coming">هنوز فعال نیست</div></div>
       </div>
     </div>
   </div>
@@ -249,12 +249,24 @@
 </div>
 <script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
-  setInterval(() => {
-    const cpuElem = document.getElementById('serverCpu');
-    const tempElem = document.getElementById('serverTemp');
-    if (cpuElem) cpuElem.innerText = Math.floor(Math.random() * 30) + 10 + '%';
-    if (tempElem) tempElem.innerText = Math.floor(Math.random() * 15) + 35 + '°C';
-  }, 5000);
+  window.streamHubBackend?.ready?.then(async backend => {
+    const channelCount = document.getElementById('aboutChannelCount');
+    const liveCount = document.getElementById('aboutLiveCount');
+    const status = document.getElementById('aboutStatus');
+    if (!backend.configured) { if(status) status.textContent=currentLang==='fa'?'آفلاین':'Offline'; return; }
+    try {
+      const channels = await backend.listStreams();
+      if(channelCount) channelCount.textContent=(channels||[]).length.toLocaleString();
+      if(liveCount) liveCount.textContent=(channels||[]).filter(row=>row.is_live&&!row.is_banned).length.toLocaleString();
+      if(status) status.textContent=currentLang==='fa'?'متصل':'Connected';
+      document.querySelector('[data-service="database"] .server-value').textContent=currentLang==='fa'?'متصل':'Connected';
+      document.querySelector('[data-service="chat"] .server-value').textContent=currentLang==='fa'?'آماده':'Ready';
+    } catch (_) {
+      if(status) status.textContent=currentLang==='fa'?'نیازمند بررسی':'Check needed';
+      document.querySelector('[data-service="database"] .server-value').textContent=currentLang==='fa'?'در دسترس نیست':'Unavailable';
+      document.querySelector('[data-service="chat"] .server-value').textContent=currentLang==='fa'?'در دسترس نیست':'Unavailable';
+    }
+  });
 </script>
 </body>
 </html>

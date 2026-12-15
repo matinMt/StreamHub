@@ -176,6 +176,59 @@
       return data || [];
     },
 
+    async getOwnedStream() {
+      if (!client || !user) return null;
+      const { data, error } = await client.from('streams').select('*').eq('owner_id', user.id).maybeSingle();
+      if (error) throw error;
+      return data || null;
+    },
+
+    async updateStream(streamId, values) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const allowed = {};
+      for (const key of ['title','category','description','thumbnail_url','avatar_url','chat_enabled']) {
+        if (Object.hasOwn(values, key)) allowed[key] = values[key];
+      }
+      const { data, error } = await client.rpc('streamhub_admin_update_stream', { p_stream_id: Number(streamId), p_payload: allowed });
+      if (error) throw error;
+      return data;
+    },
+
+    async getChatSettings(streamId) {
+      if (!client) return { slow_mode_seconds: 0, followers_only: false, banned_words: [] };
+      const { data, error } = await client.from('stream_chat_settings').select('stream_id,slow_mode_seconds,followers_only,banned_words').eq('stream_id', Number(streamId)).maybeSingle();
+      if (error) throw error;
+      return data || { stream_id: Number(streamId), slow_mode_seconds: 0, followers_only: false, banned_words: [] };
+    },
+
+    async updateChatSettings(streamId, settings) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_admin_update_chat_settings', { p_stream_id: Number(streamId), p_payload: settings });
+      if (error) throw error;
+      return data;
+    },
+
+    async moderateChatMessage(messageId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_moderate_chat_message', { p_message_id: Number(messageId) });
+      if (error) throw error;
+      return data;
+    },
+
+    async listReports() {
+      if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      const { data, error } = await client.from('reports').select('id,reporter_id,stream_id,category,reason,status,assigned_to,created_at,updated_at').order('created_at', { ascending: false }).limit(300);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async listModerationActions() {
+      if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      const { data, error } = await client.from('moderation_actions').select('id,actor_id,stream_id,action,details,created_at').order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      return data || [];
+    },
+
     async listUsers() {
       if (!client || !user || !['owner','admin'].includes(profile?.role)) throw new Error('STAFF_ONLY');
       const { data, error } = await client.from('profiles')

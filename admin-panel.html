@@ -43,6 +43,27 @@
     .admin-tab.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(145,71,255,0.3); }
     .admin-panel { display: none; animation: fadeInUp 0.3s; }
     .admin-panel.active-panel { display: block; }
+    body.admin-page .admin-container{max-width:1500px;margin-inline:auto;display:grid;gap:16px}
+    body.admin-page .admin-hero,body.admin-page .admin-section-card,body.admin-page .admin-tabs,body.admin-page .admin-panel{border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.09)}
+    body.admin-page .admin-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;background:radial-gradient(ellipse at 0 0,rgba(145,71,255,.19),transparent 60%),var(--bg-card)}
+    body.admin-page .admin-hero h1{margin:0;font-size:clamp(23px,3vw,32px)}body.admin-page .admin-hero p{margin:7px 0 0;color:var(--text-secondary)}
+    body.admin-page .admin-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+    body.admin-page .admin-stat-card{border-radius:14px;padding:18px;text-align:start;background:var(--bg-card);backdrop-filter:none;box-shadow:none}
+    body.admin-page .admin-stat-number{font-size:28px;line-height:1.2}
+    body.admin-page .admin-section-card{margin:0;padding:20px;background:var(--bg-card);backdrop-filter:none}
+    body.admin-page .admin-section-title{font-size:17px;margin-bottom:15px}
+    body.admin-page .admin-tabs{display:flex;position:sticky;top:76px;z-index:20;gap:6px;margin:0;padding:8px;overflow:auto;background:var(--bg-secondary)}
+    body.admin-page .admin-tab{flex:0 0 auto;border-radius:10px;padding:10px 14px;white-space:nowrap}
+    body.admin-page .admin-panel{padding:20px;background:var(--bg-card)}
+    body.admin-page .admin-stat-card:hover,body.admin-page .admin-section-card:hover{transform:none}
+    body.admin-page .toggle-switch{padding:15px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-primary)}
+    body.admin-page .user-item,body.admin-page .stream-manage-item,body.admin-page .blacklist-item,body.admin-page .report-item{border-radius:12px;padding:16px;background:var(--bg-primary)}
+    body.admin-page .search-box input{border-radius:10px}
+    .admin-audit-list{display:grid;gap:9px}.admin-audit-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px;border:1px solid var(--border-color);border-radius:11px;background:var(--bg-primary)}.admin-audit-row small{color:var(--text-secondary)}
+    .report-status-select{padding:7px 9px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-card);color:var(--text-primary)}
+    [data-theme="light"] body.admin-page .admin-hero,[data-theme="light"] body.admin-page .admin-section-card,[data-theme="light"] body.admin-page .admin-tabs,[data-theme="light"] body.admin-page .admin-panel,[data-theme="light"] body.admin-page .admin-stat-card{background:#fff;color:#251b30;border-color:rgba(82,55,112,.19)}
+    [data-theme="light"] body.admin-page .admin-tabs{background:#f5f1fa}
+    @media(max-width:760px){body.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.admin-page .admin-tabs{top:58px}body.admin-page .admin-section-card,body.admin-page .admin-panel{padding:14px}}
   </style>
 </head>
 <body class="admin-page streamhub-shell" data-admin-gate="pending">
@@ -128,6 +149,7 @@
       <button class="admin-tab active" data-tab="reports" data-i18n="reports_tab">📋 گزارش‌ها</button>
       <button class="admin-tab" data-tab="streams" data-i18n="stream_management">🎮 مدیریت استریم‌ها</button>
       <button class="admin-tab" data-tab="blacklist" data-i18n="blacklist_warnings">🚫 بلک‌لیست و اخطارها</button>
+      <button class="admin-tab" data-tab="activity" data-i18n="admin_audit">🧾 فعالیت‌های مدیریتی</button>
     </div>
 
     <!-- تب گزارش‌ها -->
@@ -152,6 +174,11 @@
       <div class="blacklist-list" id="blacklistList"></div>
     </div>
 
+    <div id="activity-tab" class="admin-panel">
+      <div class="admin-section-title" data-i18n="admin_audit">🧾 فعالیت‌های مدیریتی</div>
+      <div class="admin-audit-list" id="adminAuditList"></div>
+    </div>
+
   </div>
 </div>
 
@@ -171,6 +198,10 @@
     const adminText = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), translations[currentLang]?.[key] || key);
   // ========== توابع بخش اصلی ==========
   async function loadStats() {
+    try {
+      const remote = await window.streamHubBackend.listStreams();
+      streamsData = (remote || []).map(row => ({...(streamsData.find(item => item.id === row.id) || {}),id:row.id,streamer:row.slug,title:row.title,category:row.category,viewers:row.viewer_count||0,currentViewers:row.viewer_count||0,totalViews:row.total_views||0,live:!!row.is_live&&!row.is_banned,banned:!!row.is_banned,warningCount:row.warning_count||0}));
+    } catch (_) {}
     try { document.getElementById('totalUsers').innerText=(await window.streamHubBackend.listUsers()).length.toLocaleString(); }
     catch (_) { document.getElementById('totalUsers').innerText='—'; }
     document.getElementById('totalStreams').innerText = streamsData.filter(s => s.live).length;
@@ -232,9 +263,13 @@
   if(addDemoUserButton){addDemoUserButton.disabled=true;addDemoUserButton.hidden=true;}
 
   // ========== توابع بخش جدید (گزارش، مدیریت استریم، بلک‌لیست) ==========
-  function renderReports() {
+  async function renderReports() {
     const container = document.getElementById('reportsList');
     if (!container) return;
+    try {
+      const reports=await window.streamHubBackend.listReports();
+      if(reports.length){container.innerHTML=reports.map(rep=>`<article class="report-item"><div class="report-header"><strong>${escapeHtml(rep.category||'Report')} · ${escapeHtml(rep.reason||'')}</strong><span class="badge">${escapeHtml(rep.status||'open')}</span></div><small>Report #${rep.id} · Stream ${rep.stream_id??'site'} · ${escapeHtml(new Date(rep.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</small><div class="report-actions"><button class="btn-sm" onclick="setReportStatus(${Number(rep.id)},'reviewing')">${adminText('report_status_reviewing')}</button><button class="btn-sm" onclick="setReportStatus(${Number(rep.id)},'resolved')">${adminText('report_status_resolved')}</button><button class="btn-sm" onclick="setReportStatus(${Number(rep.id)},'dismissed')">${currentLang==='fa'?'رد گزارش':'Dismiss'}</button></div></article>`).join('');return;}
+    } catch (_) { container.innerHTML=`<p>${currentLang==='fa'?'گزارش‌های سرور دریافت نشدند. migration و دسترسی دیتابیس را بررسی کنید.':'Could not load server reports. Check the migration and database access.'}</p>`;return; }
     const streamerReports = readStoredJSON('streamerReports', []);
     const siteReports = readStoredJSON('siteReports', []);
     if (streamerReports.length === 0 && siteReports.length === 0) {
@@ -273,6 +308,10 @@
     }
     container.innerHTML = html;
   }
+
+  window.setReportStatus = async (reportId,status) => { try { await window.streamHubBackend.adminAction('set_report_status',null,{report_id:reportId,status}); await renderReports(); } catch (_) { alert(currentLang==='fa'?'به‌روزرسانی گزارش ناموفق بود.':'Could not update report.'); } };
+
+  async function renderAdminAudit(){const box=document.getElementById('adminAuditList');if(!box)return;try{const rows=await window.streamHubBackend.listModerationActions();box.innerHTML=rows.map(row=>`<article class="report-item"><strong>${escapeHtml(row.action)}</strong><small>${escapeHtml(row.created_at?new Date(row.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'):'')} · ${currentLang==='fa'?'کانال':'Channel'} ${escapeHtml(row.stream_id??'—')} · ${currentLang==='fa'?'مدیر':'Actor'} ${escapeHtml(String(row.actor_id||'').slice(0,8))}</small><code>${escapeHtml(JSON.stringify(row.details||{}))}</code></article>`).join('')||`<p>${currentLang==='fa'?'هنوز فعالیت مدیریتی ثبت نشده است.':'No admin activity recorded yet.'}`;}catch(_){box.innerHTML=`<p>${currentLang==='fa'?'دریافت گزارش فعالیت ناموفق بود.':'Could not load the audit log.'}</p>`;}}
 
   async function warnStreamer(streamerName) {
     const serverStream = streamsData.find(s => s.streamer === streamerName);
@@ -391,6 +430,7 @@
       if (tabId === 'reports') renderReports();
       if (tabId === 'streams') renderStreamManage();
       if (tabId === 'blacklist') renderBlacklist();
+      if (tabId === 'activity') renderAdminAudit();
     });
   });
 
@@ -403,6 +443,7 @@
   updateMaintenanceUI();
   renderUserList();
   renderReports();
+  renderAdminAudit();
   renderStreamManage();
   renderBlacklist();
     });

@@ -1,193 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StreamHub | داشبورد</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StreamHub | داشبورد سازنده</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    #pollOptionsList input { margin-bottom: 10px; width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); }
-    .btn-secondary:hover { transform: scale(1.02); }
-    .dashboard-tabs-new { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
-    .tab-btn-new { background: var(--bg-primary); border: none; padding: 10px 24px; border-radius: 40px; cursor: pointer; font-weight: 500; transition: 0.2s; color: var(--text-secondary); }
-    .tab-btn-new.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(145,71,255,0.3); }
-    .bitrate-table { background: var(--bg-primary); border-radius: 16px; overflow: hidden; }
-    .stat-card { transition: transform 0.2s, box-shadow 0.2s; }
-    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.2); }
+    .creator-dashboard{max-width:1600px;margin:0 auto;padding:22px;display:grid;grid-template-columns:238px minmax(0,1fr);gap:18px;align-items:start}
+    .creator-rail,.creator-panel,.creator-card{border:1px solid var(--border-color);border-radius:18px;background:var(--bg-card);color:var(--text-primary)}
+    .creator-rail{position:sticky;top:86px;padding:12px;display:grid;gap:5px}
+    .creator-rail-title{padding:12px 11px 14px;border-bottom:1px solid var(--border-color);font-weight:850;letter-spacing:-.02em}
+    .creator-nav-link{border:0;background:transparent;color:var(--text-secondary);display:flex;align-items:center;gap:11px;text-align:start;padding:12px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+    .creator-nav-link:hover{background:rgba(145,71,255,.1);color:var(--text-primary);transform:translateX(-2px)}
+    .creator-nav-link.active{background:linear-gradient(100deg,#9147ff,#aa68ff);color:#fff;box-shadow:0 7px 18px #7136c333}
+    .creator-nav-icon{width:22px;text-align:center;font-size:17px}
+    .creator-workspace{min-width:0;display:grid;gap:16px}
+    .creator-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px}
+    .creator-topline h1{margin:0;font-size:clamp(22px,3vw,30px)}.creator-topline p{margin:6px 0 0;color:var(--text-secondary);font-size:13px}
+    .creator-account-chip{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--border-color);border-radius:12px;color:var(--text-secondary);font-size:12px;white-space:nowrap}
+    .creator-status-dot{width:8px;height:8px;border-radius:50%;background:#f1a34a;box-shadow:0 0 12px #f1a34a88}
+    .creator-page{display:none;animation:creatorPageIn .24s ease both}.creator-page.active{display:grid;gap:16px}
+    @keyframes creatorPageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    .creator-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .creator-stat{padding:17px}.creator-stat span{display:block;color:var(--text-secondary);font-size:12px}.creator-stat strong{display:block;margin-top:10px;font-size:25px;letter-spacing:-.03em}.creator-stat small{display:block;margin-top:4px;color:var(--text-secondary);font-size:11px}
+    .creator-two-col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:14px}
+    .creator-card{padding:18px}.creator-card h2,.creator-card h3{margin:0 0 14px;font-size:17px}.creator-card p{color:var(--text-secondary);line-height:1.85;margin:5px 0}
+    .creator-preview{min-height:295px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at 50% 30%,#4c2b77 0,#1c1727 45%,#111018 100%);border:1px solid rgba(177,132,222,.24);text-align:center;padding:24px}
+    .creator-preview::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 35%,rgba(255,255,255,.06),transparent 65%);pointer-events:none}
+    .creator-preview-mark{width:68px;height:68px;margin:0 auto 12px;display:grid;place-items:center;border:1px solid #c9a6ff55;border-radius:22px;background:#9147ff22;color:#d9baff;font-size:28px}
+    .creator-preview-copy{position:relative;max-width:440px}.creator-preview-copy strong{font-size:21px}.creator-preview-copy p{font-size:12px}
+    .creator-label{display:block;font-size:12px;font-weight:750;margin-bottom:7px;color:var(--text-secondary)}
+    .creator-field{display:grid;gap:6px;margin:13px 0}.creator-field input,.creator-field textarea,.creator-field select,.creator-select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-primary);color:var(--text-primary);font:inherit}.creator-field textarea{min-height:100px;resize:vertical}
+    .creator-field input:focus,.creator-field textarea:focus,.creator-field select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(145,71,255,.14)}
+    .creator-btn{min-height:40px;padding:9px 15px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-primary);color:var(--text-primary);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+    .creator-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--primary)}.creator-btn.primary{background:linear-gradient(105deg,#9147ff,#aa68ff);border-color:transparent;color:#fff}.creator-btn:disabled{opacity:.55;cursor:not-allowed}
+    .creator-notice{display:flex;gap:12px;align-items:flex-start;padding:15px;border:1px solid rgba(240,174,83,.28);border-radius:12px;background:rgba(240,174,83,.08);color:var(--text-primary)}.creator-notice i{font-style:normal;font-size:19px}.creator-notice p{margin:4px 0 0;font-size:12px;color:var(--text-secondary);line-height:1.8}
+    .creator-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.creator-form-grid .wide{grid-column:1/-1}
+    .creator-upload-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.creator-upload{padding:14px;border:1px dashed var(--border-color);border-radius:12px}.creator-upload input{width:100%;font-size:12px}.creator-image-preview{width:100%;height:120px;margin-top:10px;object-fit:cover;border-radius:9px;display:none;background:var(--bg-primary)}
+    .creator-key-card{max-width:760px;margin:0 auto;width:100%}.creator-key-placeholder{padding:22px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-primary);display:grid;gap:12px}.creator-key-line{display:flex;justify-content:space-between;gap:14px;align-items:center;border-bottom:1px solid var(--border-color);padding-bottom:11px}.creator-key-line:last-child{border:0;padding:0}.creator-key-line span{color:var(--text-secondary);font-size:12px}.creator-key-line strong{font-size:12px;direction:ltr}
+    .creator-empty{min-height:220px;display:grid;place-items:center;text-align:center;color:var(--text-secondary);padding:24px}.creator-empty-icon{font-size:32px;margin-bottom:10px}.creator-bars{height:120px;display:flex;align-items:end;gap:8px;border-bottom:1px solid var(--border-color);padding:10px 0}.creator-bars i{flex:1;min-width:4px;height:5%;border-radius:5px 5px 0 0;background:linear-gradient(#b781ff,#7540c0);opacity:.35}
+    .creator-checklist{display:grid;gap:10px}.creator-check-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border-color);border-radius:10px;color:var(--text-secondary);font-size:13px}.creator-check-row b{margin-inline-start:auto;font-size:11px}
+    .creator-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-color);font-size:13px}.creator-switch-row:last-child{border-bottom:0}.creator-switch-row input[type=checkbox]{accent-color:#9147ff;width:18px;height:18px}
+    .creator-message{min-height:22px;color:var(--text-secondary);font-size:12px;margin-top:8px}
+    @media(max-width:900px){.creator-dashboard{grid-template-columns:1fr;padding:14px}.creator-rail{position:static;display:flex;overflow:auto;gap:5px}.creator-rail-title{display:none}.creator-nav-link{white-space:nowrap;flex:0 0 auto;padding:10px}.creator-nav-icon{width:auto}.creator-two-col{grid-template-columns:1fr}}
+    @media(max-width:600px){.creator-dashboard{padding:9px;gap:10px}.creator-topline{padding:15px;align-items:flex-start}.creator-account-chip{font-size:10px}.creator-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.creator-stat{padding:13px}.creator-stat strong{font-size:21px}.creator-card{padding:14px}.creator-form-grid,.creator-upload-row{grid-template-columns:1fr}.creator-form-grid .wide{grid-column:auto}.creator-preview{min-height:220px}.creator-nav-link{font-size:11px}.creator-nav-link .creator-nav-icon{font-size:15px}}
+    [data-theme="light"] .creator-dashboard .creator-rail,[data-theme="light"] .creator-dashboard .creator-panel,[data-theme="light"] .creator-dashboard .creator-card{background:rgba(255,255,255,.96);border-color:rgba(82,55,112,.18);color:#241c30}
   </style>
 </head>
 <body class="streamhub-shell page-dashboard">
-<script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
-
+<script>try{if(localStorage.getItem('lang')==='en')document.body.classList.add('ltr')}catch(e){}</script>
 <header class="main-header">
-  <div class="logo-area" onclick="location.href='home.html'">
-    <span class="logo-icon">🎬</span>
-    <span class="logo-text">StreamHub</span>
-  </div>
-  <div class="nav-links">
-    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
-    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
-    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
-  </div>
-  <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
-  <div class="header-buttons">
-    <button class="header-btn" id="themeToggle">🌙</button>
-    <button class="header-btn" id="langToggle">🌐</button>
-    <div class="notification-dropdown">
-      <button class="notification-trigger">🔔</button>
-      <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
-      <div class="notification-menu" id="notificationList"></div>
-    </div>
-    <div class="profile-dropdown">
-      <button class="profile-trigger">👤</button>
-      <div class="dropdown-menu">
-        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
-        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
-        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
-        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
-        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
-        <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
-        <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
-        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
-      </div>
-    </div>
-  </div>
+  <div class="logo-area" onclick="location.href='home.html'"><span class="logo-icon">🎬</span><span class="logo-text">StreamHub</span></div>
+  <div class="nav-links"><a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a><a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال‌شده‌ها</span></a><a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a></div>
+  <input type="search" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
+  <div class="header-buttons"><button class="header-btn" id="themeToggle" type="button">🌙</button><button class="header-btn" id="langToggle" type="button">🌐</button><div class="notification-dropdown"><button class="notification-trigger" type="button">🔔</button><span class="notification-badge" id="notificationBadge" style="display:none">0</span><div class="notification-menu" id="notificationList"></div></div><div class="profile-dropdown"><button class="profile-trigger" type="button">👤</button><div class="dropdown-menu"></div></div></div>
 </header>
-
-<div class="main-container" style="padding: 30px;">
-  <div class="content" style="max-width: 1000px; margin: 0 auto;">
-    <div class="page-container glass-card">
-      <h1 class="page-title">📊 <span data-i18n="dashboard">داشبورد</span></h1>
-      <div class="dashboard-tabs-new">
-        <button class="tab-btn-new active" data-tab="stream-tab" data-i18n="stream">استریم</button>
-        <button class="tab-btn-new" data-tab="analytics-tab" data-i18n="analytics">آمار</button>
-        <button class="tab-btn-new" data-tab="chatbot-tab" data-i18n="chat_bot">ربات چت</button>
-        <button class="tab-btn-new" data-tab="polls-tab" data-i18n="polls">نظرسنجی‌ها</button>
-        <button class="tab-btn-new" data-tab="social-tab" data-i18n="social_links">لینک‌ها</button>
+<main class="creator-dashboard">
+  <nav class="creator-rail creator-panel" aria-label="Creator dashboard navigation">
+    <div class="creator-rail-title" data-i18n="creator_dashboard">داشبورد سازنده</div>
+    <button class="creator-nav-link active" type="button" data-dashboard-tab="overview"><span class="creator-nav-icon">◫</span><span data-i18n="creator_overview">نمای کلی</span></button>
+    <button class="creator-nav-link" type="button" data-dashboard-tab="stream"><span class="creator-nav-icon">▶</span><span data-i18n="stream">استریم</span></button>
+    <button class="creator-nav-link" type="button" data-dashboard-tab="key"><span class="creator-nav-icon">⌁</span><span data-i18n="stream_url_key">آدرس و کلید استریم</span></button>
+    <button class="creator-nav-link" type="button" data-dashboard-tab="analytics"><span class="creator-nav-icon">▥</span><span data-i18n="analytics">آمار</span></button>
+    <button class="creator-nav-link" type="button" data-dashboard-tab="achievements"><span class="creator-nav-icon">♜</span><span data-i18n="achievements">دستاوردها</span></button>
+    <button class="creator-nav-link" type="button" data-dashboard-tab="moderation"><span class="creator-nav-icon">☷</span><span data-i18n="moderation">مدیریت چت</span></button>
+  </nav>
+  <div class="creator-workspace">
+    <div class="creator-topline creator-panel"><div><h1 data-i18n="creator_dashboard">داشبورد سازنده</h1><p data-i18n="dashboard_subtitle">مدیریت کانال و ابزارهای جامعه در یک فضای کاری.</p></div><div class="creator-account-chip"><span class="creator-status-dot" id="creatorStatusDot"></span><span id="creatorStatusLabel" data-i18n="stream_offline">آفلاین</span></div></div>
+    <div id="dashboardAccessNotice" class="creator-notice" hidden><i>ℹ️</i><div><strong data-i18n="channel_not_linked">هنوز کانالی به این حساب وصل نشده است.</strong><p data-i18n="channel_not_linked_desc">برای فعال‌شدن تنظیمات استریم، ابتدا باید یک کانال در پنل مدیریت به حساب سازنده متصل شود.</p></div></div>
+    <section class="creator-page active" data-dashboard-page="overview">
+      <div class="creator-stats">
+        <article class="creator-card creator-stat"><span data-i18n="dashboard_channel_status">وضعیت کانال</span><strong id="dashChannelState">—</strong><small id="dashChannelName">—</small></article>
+        <article class="creator-card creator-stat"><span data-i18n="dashboard_live_viewers">بینندگان آنلاین</span><strong id="dashViewerCount">—</strong><small data-i18n="live_chat">چت زنده</small></article>
+        <article class="creator-card creator-stat"><span data-i18n="dashboard_followers">دنبال‌کنندگان</span><strong id="dashFollowers">—</strong><small data-i18n="total_views">آمار کانال</small></article>
+        <article class="creator-card creator-stat"><span data-i18n="dashboard_total_views">بازدید کل</span><strong id="dashTotalViews">—</strong><small data-i18n="analytics">آمار</small></article>
       </div>
-      
-      <div id="stream-tab" class="tab-pane active-pane">
-        <p data-i18n="stream_settings_desc">تنظیمات استریم خود را اعمال کنید.</p>
-        <div class="form-group"><label data-i18n="stream_title">عنوان استریم</label><input type="text" id="streamTitle" value="لایو خاص" style="width:100%; padding:12px;"></div>
-        <div class="form-group"><label data-i18n="category_label">دسته‌بندی</label><select id="streamCategory" style="width:100%; padding:12px;"><option data-i18n="gaming">گیمینگ</option><option data-i18n="chatting">جاست چت</option><option data-i18n="music">موسیقی</option><option data-i18n="sports">ورزشی</option><option data-i18n="tech">تکنولوژی</option></select></div>
-        <div class="form-group"><label data-i18n="donate_link">لینک حمایت مالی</label><input type="url" id="donateLinkInput" placeholder="https://yourlink.com" style="width:100%; padding:12px;"></div>
-        <button class="btn-primary" id="saveStreamSettingsBtn" data-i18n="save">ذخیره</button>
-        <hr>
-        <h2 data-i18n="stream_key">کلید استریم</h2>
-        <div class="stream-key-box"><div><strong data-i18n="rtmp_server">سرور RTMP:</strong> rtmp://live.streamhub.tv/live</div><div><strong data-i18n="stream_key">کلید استریم:</strong> <span id="streamKeyDisplay">••••••••••••••••</span></div></div>
-        <button class="btn-secondary" id="regenerateKeyBtn" data-i18n="regenerate_key">ساخت کلید جدید</button>
-        <hr>
-        <h2 data-i18n="bitrate_guide">راهنمای بیت‌ریت و کیفیت</h2>
-        <table class="bitrate-table"><thead><tr><th data-i18n="resolution">رزولوشن</th><th data-i18n="video_bitrate">بیت‌ریت ویدیو</th><th data-i18n="fps">FPS</th><th data-i18n="audio_bitrate">بیت‌ریت صدا</th><th data-i18n="keyframe_interval">فاصله کلیدی</th></tr></thead>
-        <tbody><tr><td>1920×1080 (1080p)</td><td>6000</td><td>30</td><td>320</td><td>2 sec</td></tr>
-        <tr><td>1280×720 (720p)</td><td>2500</td><td>30</td><td>320</td><td>2 sec</td></tr></tbody>
-        </table>
+      <div class="creator-two-col">
+        <article class="creator-card"><h2 data-i18n="stream_preview">پیش‌نمایش استریم</h2><div class="creator-preview"><div class="creator-preview-copy"><div class="creator-preview-mark">▶</div><strong id="previewTitle">StreamHub</strong><p data-i18n="ingest_not_configured_desc">تا زمان راه‌اندازی امن سرور پخش، آدرس RTMP یا کلید ساختگی نشان داده نمی‌شود.</p><button class="creator-btn" type="button" disabled data-i18n="stream_offline">آفلاین</button></div></div></article>
+        <article class="creator-card"><h2 data-i18n="quick_actions">اقدامات سریع</h2><div class="creator-checklist"><button class="creator-btn primary" type="button" data-open-dashboard-tab="stream">✎ <span data-i18n="stream">مدیریت استریم</span></button><button class="creator-btn" type="button" data-open-dashboard-tab="moderation">☷ <span data-i18n="moderation">مدیریت چت</span></button><button class="creator-btn" type="button" data-open-dashboard-tab="analytics">▥ <span data-i18n="analytics">آمار</span></button></div><div class="creator-message" id="dashboardMessage" aria-live="polite"></div></article>
       </div>
-      
-      <div id="analytics-tab" class="tab-pane">
-        <div class="stats-grid"><div class="stat-card"><div class="stat-number" id="dashFollowers">700,000</div><div data-i18n="followers">دنبال‌کننده</div></div>
-        <div class="stat-card"><div class="stat-number" id="dashTotalViews">7,000,000</div><div data-i18n="total_views">بازدید کل</div></div>
-        <div class="stat-card"><div class="stat-number">3h 16m</div><div data-i18n="total_live_time">زمان کل پخش</div></div>
-        <div class="stat-card"><div class="stat-number">900</div><div data-i18n="peak_viewers">بیشترین بازدید</div></div></div>
-        <h3 data-i18n="best_day">بهترین روز برای استریم</h3>
-        <div style="display:flex;gap:15px;margin:15px 0;flex-wrap:wrap;"><span>شنبه: 1.9k</span><span>یکشنبه: 1.2k</span><span>دوشنبه: 890</span><span>سه‌شنبه: 2.1k</span><span>چهارشنبه: 1.5k</span><span>پنج‌شنبه: 3.2k</span><span>جمعه: 2.8k</span></div>
-        <p><strong data-i18n="best_day">بهترین روز:</strong> پنج‌شنبه | <strong data-i18n="best_hour">بهترین ساعت:</strong> 21:00-23:00</p>
-      </div>
-      
-      <div id="chatbot-tab" class="tab-pane">
-        <h3 data-i18n="bot_messages">پیام‌های خودکار</h3>
-        <div id="botMessagesList"></div>
-        <div class="form-group"><label data-i18n="new_bot_message">متن پیام ربات</label><input type="text" id="newBotMsg"></div>
-        <div class="form-group"><label data-i18n="interval_minutes">فاصله (دقیقه)</label><select id="botInterval"><option>5</option><option>10</option><option>15</option><option>30</option></select></div>
-        <button class="btn-primary" id="addBotMsgBtn" data-i18n="add_bot_message">افزودن</button>
-      </div>
-      
-      <div id="polls-tab" class="tab-pane">
-        <h3 data-i18n="create_poll">ایجاد نظرسنجی</h3>
-        <div class="form-group"><input type="text" id="pollQuestion" data-i18n="poll_question" placeholder="سوال"></div>
-        <div id="pollOptionsList"><input type="text" placeholder="گزینه 1"><input type="text" placeholder="گزینه 2"></div>
-        <button class="btn-secondary" id="addPollOptionBtn" data-i18n="add_option">+ افزودن گزینه</button>
-        <div class="form-group"><label data-i18n="duration_seconds">مدت زمان (ثانیه)</label><input type="number" id="pollDuration" value="60"></div>
-        <button class="btn-primary" id="createPollBtn" data-i18n="create_poll">ایجاد</button>
-      </div>
-      
-      <div id="social-tab" class="tab-pane">
-        <h3 data-i18n="social_links">لینک‌های شبکه‌های اجتماعی</h3>
-        <div class="form-group"><label data-i18n="instagram">اینستاگرام</label><input type="url" id="instagramLinkInput"></div>
-        <div class="form-group"><label data-i18n="youtube">یوتیوب</label><input type="url" id="youtubeLinkInput"></div>
-        <div class="form-group"><label data-i18n="telegram">تلگرام</label><input type="url" id="telegramLinkInput"></div>
-        <div class="form-group"><label data-i18n="twitter">توییتر</label><input type="url" id="twitterLinkInput"></div>
-        <button class="btn-primary" id="saveSocialLinksBtn" data-i18n="save">ذخیره</button>
-      </div>
-    </div>
+      <div class="creator-notice"><i>🛠️</i><div><strong data-i18n="ingest_not_configured">ورودی ویدیویی هنوز راه‌اندازی نشده است.</strong><p data-i18n="ingest_not_configured_desc">تا زمان راه‌اندازی امن سرور پخش، آدرس RTMP یا کلید ساختگی نشان داده نمی‌شود.</p></div></div>
+    </section>
+    <section class="creator-page" data-dashboard-page="stream">
+      <article class="creator-card"><h2 data-i18n="stream">استریم</h2><div class="creator-form-grid">
+        <label class="creator-field"><span class="creator-label" data-i18n="stream_title">عنوان استریم</span><input id="dashboardStreamTitle" maxlength="120"></label>
+        <label class="creator-field"><span class="creator-label" data-i18n="category_label">دسته‌بندی</span><select id="dashboardStreamCategory"><option value="گیمینگ" data-i18n="gaming">گیمینگ</option><option value="جاست چت" data-i18n="chatting">جاست چت</option><option value="موسیقی" data-i18n="music">موسیقی</option><option value="ورزشی" data-i18n="sports">ورزشی</option><option value="تکنولوژی" data-i18n="tech">تکنولوژی</option></select></label>
+        <label class="creator-field wide"><span class="creator-label" data-i18n="stream_description">توضیحات کانال</span><textarea id="dashboardStreamDescription" maxlength="3000"></textarea></label>
+      </div><div class="creator-upload-row"><label class="creator-upload"><span class="creator-label" data-i18n="upload_thumbnail">بارگذاری تصویر بندانگشتی</span><input type="file" id="dashboardThumbnail" accept="image/jpeg,image/png,image/webp"><img class="creator-image-preview" id="dashboardThumbnailPreview" alt=""></label><label class="creator-upload"><span class="creator-label" data-i18n="upload_avatar">بارگذاری تصویر کانال</span><input type="file" id="dashboardChannelAvatar" accept="image/jpeg,image/png,image/webp"><img class="creator-image-preview" id="dashboardAvatarPreview" alt=""></label></div><button class="creator-btn primary" id="saveDashboardStream" type="button" data-i18n="save_changes">ذخیره تغییرات</button><div class="creator-message" id="streamSaveMessage" aria-live="polite"></div></article>
+    </section>
+    <section class="creator-page" data-dashboard-page="key"><article class="creator-card creator-key-card"><h2 data-i18n="stream_url_key">آدرس و کلید استریم</h2><div class="creator-key-placeholder"><div class="creator-key-line"><span data-i18n="stream_url">آدرس استریم</span><strong>—</strong></div><div class="creator-key-line"><span data-i18n="stream_key">کلید استریم</span><strong>••••••••••••</strong></div></div><div class="creator-notice" style="margin-top:14px"><i>🔒</i><div><strong data-i18n="ingest_not_configured">ورودی ویدیویی هنوز راه‌اندازی نشده است.</strong><p data-i18n="ingest_not_configured_desc">تا زمان راه‌اندازی امن سرور پخش، آدرس RTMP یا کلید ساختگی نشان داده نمی‌شود.</p></div></div></article></section>
+    <section class="creator-page" data-dashboard-page="analytics"><div class="creator-stats"><article class="creator-card creator-stat"><span data-i18n="dashboard_live_viewers">بینندگان آنلاین</span><strong id="analyticsViewers">—</strong></article><article class="creator-card creator-stat"><span data-i18n="dashboard_followers">دنبال‌کنندگان</span><strong id="analyticsFollowers">—</strong></article><article class="creator-card creator-stat"><span data-i18n="dashboard_total_views">بازدید کل</span><strong id="analyticsTotalViews">—</strong></article><article class="creator-card creator-stat"><span data-i18n="active_streams">استریم‌های فعال</span><strong id="analyticsStreams">—</strong></article></div><article class="creator-card"><h2 data-i18n="analytics">آمار</h2><div class="creator-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="creator-empty"><div><div class="creator-empty-icon">◌</div><strong data-i18n="no_analytics_yet">هنوز دادهٔ تحلیلی برای این کانال ثبت نشده است.</strong></div></div></article></section>
+    <section class="creator-page" data-dashboard-page="achievements"><article class="creator-card"><h2 data-i18n="achievements">دستاوردها</h2><p data-i18n="no_achievements_yet">دستاوردها بعد از راه‌اندازی پخش زنده فعال می‌شوند.</p><div class="creator-checklist"><div class="creator-check-row">◯ <span data-i18n="creator_dashboard">راه‌اندازی کانال</span><b>—</b></div><div class="creator-check-row">◯ <span data-i18n="stream">اولین پخش</span><b>—</b></div><div class="creator-check-row">◯ <span data-i18n="community">ساخت جامعه</span><b>—</b></div></div></article></section>
+    <section class="creator-page" data-dashboard-page="moderation"><article class="creator-card"><h2 data-i18n="moderation">مدیریت چت</h2><p data-i18n="lock_chat_desc">فقط مدیران و صاحب استریم می‌توانند پیام بفرستند</p><label class="creator-switch-row"><span data-i18n="chat_enabled">فعال‌بودن چت</span><input id="dashboardChatEnabled" type="checkbox" checked></label><label class="creator-switch-row"><span data-i18n="followers_only">فقط دنبال‌کنندگان</span><input id="dashboardFollowersOnly" type="checkbox"></label><label class="creator-field"><span class="creator-label"><span data-i18n="slow_mode">حالت آهسته</span> · <span data-i18n="slow_seconds">فاصلهٔ پیام‌ها (ثانیه)</span></span><input id="dashboardSlowMode" type="number" min="0" max="120" value="0"></label><label class="creator-field"><span class="creator-label" data-i18n="banned_words">واژه‌های مسدود</span><textarea id="dashboardBannedWords" placeholder="spam, word…"></textarea></label><button class="creator-btn primary" id="saveChatRulesBtn" type="button" data-i18n="save_chat_rules">ذخیره قوانین چت</button><div class="creator-message" id="chatRulesMessage" aria-live="polite"></div></article></section>
   </div>
-</div>
-
-<div id="reportModal" class="modal">...</div>
+</main>
+<div id="reportModal" class="modal"><div class="modal-content"><h3 data-i18n="report">گزارش مشکل</h3><textarea id="reportReason" rows="4"></textarea><button class="btn-primary" onclick="submitReport()" data-i18n="send">ارسال</button><button class="btn-secondary" onclick="closeReportModal()" data-i18n="cancel">انصراف</button></div></div>
 <script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
-  document.querySelectorAll('.tab-btn-new').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.tab-btn-new').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active-pane'));
-      document.getElementById(btn.dataset.tab).classList.add('active-pane');
-    };
-  });
-  document.getElementById('saveStreamSettingsBtn')?.addEventListener('click', () => {
-    const title = document.getElementById('streamTitle')?.value;
-    const category = document.getElementById('streamCategory')?.value;
-    const donateLink = document.getElementById('donateLinkInput')?.value;
-    const currentUser = safeStorageGet('currentUser') || 'matinmt';
-    const userStream = streamsData.find(s => s.streamer.toLowerCase() === currentUser.toLowerCase());
-    if (userStream) {
-      saveStreamSettings(userStream.id, title, category, donateLink);
-      alert('تنظیمات استریم ذخیره شد.');
-      if (title) document.getElementById("streamTitle").value = title;
-      if (category) document.getElementById("streamCategory").value = category;
-      document.getElementById("dashFollowers").innerText = userStream.followers.toLocaleString();
-      document.getElementById("dashTotalViews").innerText = userStream.totalViews.toLocaleString();
-    } else { alert('شما یک استریم فعال ندارید.'); }
-  });
-  document.getElementById('regenerateKeyBtn')?.addEventListener('click', () => {
-    document.getElementById('streamKeyDisplay').innerText = Math.random().toString(36).substring(2,20);
-    alert('کلید جدید ساخته شد');
-  });
-  document.getElementById('saveSocialLinksBtn')?.addEventListener('click', () => {
-    const insta = document.getElementById('instagramLinkInput')?.value;
-    const yt = document.getElementById('youtubeLinkInput')?.value;
-    const tel = document.getElementById('telegramLinkInput')?.value;
-    const tw = document.getElementById('twitterLinkInput')?.value;
-    if(insta) safeStorageSet('userInstagram', insta);
-    if(yt) safeStorageSet('userYoutube', yt);
-    if(tel) safeStorageSet('userTelegram', tel);
-    if(tw) safeStorageSet('userTwitter', tw);
-    alert('لینک‌ها ذخیره شد');
-  });
-  let botMessages = readStoredJSON('dashboardBotMessages', []);
-  function renderBotMessages() {
-    const container = document.getElementById('botMessagesList');
-    if(!container) return;
-    if(botMessages.length === 0) { container.innerHTML = '<div style="padding:20px;text-align:center;">هیچ پیامی اضافه نشده</div>'; return; }
-    container.innerHTML = botMessages.map((msg,i) => `<div class="bot-message-item"><span>${msg.text}</span><span>هر ${msg.interval} دقیقه</span><button onclick="removeBotMsg(${i})">حذف</button></div>`).join('');
-  }
-  window.removeBotMsg = (i) => { botMessages.splice(i,1); safeStorageSet('dashboardBotMessages',JSON.stringify(botMessages)); renderBotMessages(); };
-  document.getElementById('addBotMsgBtn')?.addEventListener('click', () => {
-    let text = document.getElementById('newBotMsg')?.value;
-    let interval = document.getElementById('botInterval')?.value;
-    if(text){ botMessages.push({text,interval}); safeStorageSet('dashboardBotMessages',JSON.stringify(botMessages)); renderBotMessages(); document.getElementById('newBotMsg').value=''; alert('پیام اضافه شد'); }
-  });
-  document.getElementById('addPollOptionBtn')?.addEventListener('click', () => {
-    let container = document.getElementById('pollOptionsList');
-    let inp = document.createElement('input'); inp.type='text'; inp.placeholder=`گزینه ${container.children.length+1}`; container.appendChild(inp);
-  });
-  document.getElementById('createPollBtn')?.addEventListener('click', () => {
-    let q = document.getElementById('pollQuestion')?.value;
-    let opts = [...document.querySelectorAll('#pollOptionsList input')].map(i=>i.value).filter(v=>v.trim());
-    if(q && opts.length>=2) alert(`نظرسنجی "${q}" با ${opts.length} گزینه ایجاد شد`);
-    else alert('لطفا سوال و حداقل 2 گزینه وارد کنید');
-  });
-  renderBotMessages();
+(() => {
+  const pages=[...document.querySelectorAll('[data-dashboard-page]')], links=[...document.querySelectorAll('[data-dashboard-tab]')];
+  function selectTab(name){pages.forEach(page=>page.classList.toggle('active',page.dataset.dashboardPage===name));links.forEach(link=>link.classList.toggle('active',link.dataset.dashboardTab===name));}
+  links.forEach(link=>link.addEventListener('click',()=>selectTab(link.dataset.dashboardTab)));
+  document.querySelectorAll('[data-open-dashboard-tab]').forEach(button=>button.addEventListener('click',()=>selectTab(button.dataset.openDashboardTab)));
+  let activeStream=null, canManage=false;
+  const t=key=>translations[currentLang]?.[key]||key;
+  const message=(id,text,ok=false)=>{const el=document.getElementById(id);if(el){el.textContent=text;el.style.color=ok?'var(--success)':'var(--text-secondary)';}};
+  const setFormEnabled=enabled=>{['dashboardStreamTitle','dashboardStreamCategory','dashboardStreamDescription','dashboardThumbnail','dashboardChannelAvatar','saveDashboardStream','dashboardChatEnabled','dashboardFollowersOnly','dashboardSlowMode','dashboardBannedWords','saveChatRulesBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!enabled;});};
+  function fillStream(stream){activeStream=stream;if(!stream)return;const put=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value??'';};put('dashboardStreamTitle',stream.title);put('dashboardStreamCategory',stream.category);put('dashboardStreamDescription',stream.description);document.getElementById('dashChannelState').textContent=stream.live?(currentLang==='fa'?'آنلاین':'Live'):t('stream_offline');document.getElementById('dashChannelName').textContent=stream.streamer||stream.slug;document.getElementById('dashViewerCount').textContent=Number(stream.currentViewers??stream.viewers??0).toLocaleString();document.getElementById('dashFollowers').textContent=Number(stream.followers||0).toLocaleString();document.getElementById('dashTotalViews').textContent=Number(stream.totalViews||0).toLocaleString();document.getElementById('previewTitle').textContent=stream.title||stream.streamer||'StreamHub';document.getElementById('creatorStatusLabel').textContent=stream.live?(currentLang==='fa'?'آنلاین':'Live'):t('stream_offline');const dot=document.getElementById('creatorStatusDot');if(dot)dot.style.background=stream.live?'#2bd68a':'#f1a34a';['analyticsViewers','analyticsFollowers','analyticsTotalViews'].forEach((id,index)=>{const value=[stream.currentViewers??stream.viewers,stream.followers,stream.totalViews][index];document.getElementById(id).textContent=Number(value||0).toLocaleString();});document.getElementById('analyticsStreams').textContent=stream.live?'1':'0';}
+  async function loadSettings(){if(!activeStream||!canManage)return;try{const settings=await window.streamHubBackend.getChatSettings(activeStream.id);document.getElementById('dashboardChatEnabled').checked=activeStream.chatEnabled!==false;document.getElementById('dashboardFollowersOnly').checked=!!settings.followers_only;document.getElementById('dashboardSlowMode').value=settings.slow_mode_seconds||0;document.getElementById('dashboardBannedWords').value=(settings.banned_words||[]).join(', ');}catch(_){message('chatRulesMessage',currentLang==='fa'?'تنظیمات چت از سرور دریافت نشد.':'Could not load chat settings.');}}
+  async function boot(){const backend=window.streamHubBackend;if(!backend)return;await backend.ready;if(!backend.user)return;const isStaff=['owner','admin'].includes(backend.role);try{const list=await backend.listStreams();let stream=isStaff?(list?.[0]||null):(list?.find(row=>row.owner_id===backend.user.id)||null);canManage=!!stream&&(isStaff||stream.owner_id===backend.user.id);if(stream){const previous=streamsData.find(item=>item.id===stream.id)||{};stream={...previous,id:stream.id,slug:stream.slug,streamer:previous.streamer||stream.slug,title:stream.title,category:stream.category,description:stream.description,viewers:stream.viewer_count,currentViewers:stream.viewer_count,followers:stream.follower_count,totalViews:stream.total_views,avatarImg:stream.avatar_url,bg:stream.thumbnail_url,live:stream.is_live&&!stream.is_banned,chatEnabled:stream.chat_enabled};fillStream(stream);setFormEnabled(canManage);document.getElementById('dashboardAccessNotice').hidden=true;await loadSettings();}else{setFormEnabled(false);document.getElementById('dashboardAccessNotice').hidden=false;document.getElementById('dashChannelState').textContent='—';document.getElementById('dashChannelName').textContent='—';document.getElementById('dashboardMessage').textContent=t('channel_not_linked_desc');}}catch(_){setFormEnabled(false);document.getElementById('dashboardAccessNotice').hidden=false;message('dashboardMessage',currentLang==='fa'?'اتصال به اطلاعات کانال ناموفق بود.':'Could not load channel data.');}}
+  document.getElementById('saveDashboardStream').addEventListener('click',async()=>{if(!activeStream)return;try{const values={title:document.getElementById('dashboardStreamTitle').value,category:document.getElementById('dashboardStreamCategory').value,description:document.getElementById('dashboardStreamDescription').value};await window.streamHubBackend.updateStream(activeStream.id,values);Object.assign(activeStream,values);fillStream(activeStream);message('streamSaveMessage',t('settings_saved'),true);}catch(_){message('streamSaveMessage',currentLang==='fa'?'ذخیره در سرور ناموفق بود.':'Could not save changes to the server.');}});
+  async function uploadField(inputId,field,previewId){const input=document.getElementById(inputId);input?.addEventListener('change',event=>{const file=event.target.files?.[0];if(!file||!activeStream)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){message('streamSaveMessage',currentLang==='fa'?'تصویر JPG، PNG یا WebP تا ۵ مگابایت انتخاب کن.':'Choose a JPG, PNG, or WebP image under 5 MB.');input.value='';return;}compressImage(file,150,async data=>{try{await window.streamHubBackend.updateStream(activeStream.id,{[field]:data});activeStream[field==='avatar_url'?'avatarImg':'bg']=data;const img=document.getElementById(previewId);img.src=data;img.style.display='block';message('streamSaveMessage',t('settings_saved'),true);}catch(_){message('streamSaveMessage',currentLang==='fa'?'بارگذاری تصویر روی سرور ناموفق بود.':'Could not save image to the server.');}});});}
+  uploadField('dashboardThumbnail','thumbnail_url','dashboardThumbnailPreview');uploadField('dashboardChannelAvatar','avatar_url','dashboardAvatarPreview');
+  document.getElementById('saveChatRulesBtn').addEventListener('click',async()=>{if(!activeStream)return;try{await window.streamHubBackend.updateStream(activeStream.id,{chat_enabled:document.getElementById('dashboardChatEnabled').checked});const words=document.getElementById('dashboardBannedWords').value.split(',').map(word=>word.trim()).filter(Boolean).slice(0,100);await window.streamHubBackend.updateChatSettings(activeStream.id,{followers_only:document.getElementById('dashboardFollowersOnly').checked,slow_mode_seconds:Number(document.getElementById('dashboardSlowMode').value)||0,banned_words:words});message('chatRulesMessage',t('chat_rules_saved'),true);}catch(_){message('chatRulesMessage',currentLang==='fa'?'ذخیره قوانین چت ناموفق بود.':'Could not save chat rules.');}});
+  document.addEventListener('DOMContentLoaded',boot);if(document.readyState!=='loading')boot();
+})();
 </script>
-</body>
-</html>
+</body></html>

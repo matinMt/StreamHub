@@ -331,6 +331,29 @@ Object.assign(translations.en, {
   settings_intro: "Manage your account, privacy, and streaming preferences in one place.", notifications: "Notifications", live_notifications: "Notify me when followed channels go live", email_updates: "Email updates", privacy_safety: "Privacy & safety", public_profile: "Show my profile publicly", allow_chat_messages: "Allow messages in chats", stream_preferences: "Streaming preferences", default_category: "Default category", mature_streams: "Mature content streams (+18)", appearance: "Appearance", dark_mode: "Dark theme", save_preferences: "Save preferences", preferences_saved: "Preferences saved.", settings_profile: "Account", settings_security: "Account security", terms_intro: "These rules help keep the StreamHub community safe, fair, and respectful. Continuing to use the service means you accept them."
 });
 
+Object.assign(translations.fa, {
+  about_tagline: "جایی برای پیدا کردن استریمرها، همراهی با جامعه‌ها و ساختن تجربه‌های زنده.", about_story: "StreamHub پروژه‌ای برای نزدیک‌تر کردن استریمرها و بیننده‌هاست. هدف ما ساخت تجربه‌ای ساده، سریع و قابل‌دسترس برای کشف کانال‌ها و گفت‌وگو در جامعه‌های زنده است.", about_team_text: "شفافیت دربارهٔ قابلیت‌های فعال و فراهم‌کردن ابزارهای امن برای جامعه، بخشی از مسیر ماست.", about_team_text_2: "پخش ویدیوی زنده هنوز فعال نشده است. در حال حاضر کانال‌های نمونه و گفت‌وگوی متصل به حساب کاربری در دسترس‌اند.",
+  about_channels: "کانال‌های فهرست‌شده", about_live_channels: "کانال‌های آنلاین", about_community: "رشد جامعه", about_status: "وضعیت سرویس", service_active: "فعال", service_checking: "در حال بررسی", service_coming: "هنوز فعال نیست",
+  creator_dashboard: "داشبورد سازنده", dashboard_subtitle: "مدیریت کانال و ابزارهای جامعه در یک فضای کاری.", creator_overview: "نمای کلی", stream_url_key: "آدرس و کلید استریم", achievements: "دستاوردها", studio: "استودیو", analytics: "آمار", moderation: "مدیریت چت", community: "جامعه", connections: "اتصال‌ها",
+  dashboard_channel_status: "وضعیت کانال", dashboard_live_viewers: "بینندگان آنلاین", dashboard_followers: "دنبال‌کنندگان", dashboard_total_views: "بازدید کل", channel_not_linked: "هنوز کانالی به این حساب وصل نشده است.", channel_not_linked_desc: "برای فعال‌شدن تنظیمات استریم، ابتدا باید یک کانال در پنل مدیریت به حساب سازنده متصل شود.",
+  stream_preview: "پیش‌نمایش استریم", stream_offline: "آفلاین", stream_title: "عنوان استریم", category_label: "دسته‌بندی", stream_description: "توضیحات کانال", save_changes: "ذخیره تغییرات", upload_thumbnail: "بارگذاری تصویر بندانگشتی", upload_avatar: "بارگذاری تصویر کانال", stream_url: "آدرس استریم", stream_key: "کلید استریم", ingest_not_configured: "ورودی ویدیویی هنوز راه‌اندازی نشده است.", ingest_not_configured_desc: "تا زمان راه‌اندازی امن سرور پخش، آدرس RTMP یا کلید ساختگی نشان داده نمی‌شود.", no_analytics_yet: "هنوز دادهٔ تحلیلی برای این کانال ثبت نشده است.", no_achievements_yet: "دستاوردها بعد از راه‌اندازی پخش زنده فعال می‌شوند.",
+  chat_enabled: "فعال‌بودن چت", followers_only: "فقط دنبال‌کنندگان", slow_mode: "حالت آهسته", slow_seconds: "فاصلهٔ پیام‌ها (ثانیه)", banned_words: "واژه‌های مسدود", save_chat_rules: "ذخیره قوانین چت", chat_rules_saved: "قوانین چت ذخیره شد.", select_channel_first: "ابتدا باید کانال به حساب شما متصل شود.",
+  settings_account: "حساب کاربری", settings_security: "امنیت", settings_preferences: "ترجیحات", settings_notifications: "اعلان‌ها", settings_connections: "اتصال‌ها", current_password: "گذرواژهٔ فعلی", new_password: "گذرواژهٔ جدید", confirm_password: "تکرار گذرواژهٔ جدید", update_password: "به‌روزرسانی گذرواژه", password_updated: "گذرواژه به‌روزرسانی شد.", password_mismatch: "گذرواژه‌های جدید یکسان نیستند.",
+  settings_saved: "تنظیمات ذخیره شد.", settings_profile_hint: "اطلاعاتی که در پروفایل نمایش داده می‌شود.", settings_security_hint: "برای امنیت حساب از گذرواژهٔ طولانی و یکتا استفاده کن.", settings_notifications_hint: "اعلان‌های داخل سایت و مرورگر را مدیریت کن.", settings_connections_hint: "سرویس‌های متصل به حساب را مدیریت کن.", account_provider: "روش ورود", sign_in_with_github: "ورود با GitHub", connection_unavailable: "اتصال حساب‌ها هنوز فعال نیست.",
+  admin_overview: "نمای کلی مدیریت", admin_workspace: "فضای کاری مدیر", admin_reports: "گزارش‌ها", admin_users: "کاربران", admin_channels: "کانال‌ها", admin_maintenance: "تعمیر و نگهداری", admin_audit: "فعالیت‌های مدیریتی", admin_no_channel: "کانالی پیدا نشد", report_status_open: "باز", report_status_reviewing: "در حال بررسی", report_status_resolved: "رسیدگی‌شده", update_status: "ثبت وضعیت"
+});
+Object.assign(translations.en, {
+  about_tagline: "A place to discover streamers, join communities, and share live experiences.", about_story: "StreamHub is a project to bring streamers and viewers closer. Our goal is a simple, fast, and accessible way to discover channels and talk with live communities.", about_team_text: "Being clear about what is available and providing safe tools for the community are part of our mission.", about_team_text_2: "Live video broadcasting is not enabled yet. Demo channels and account-backed chat are currently available.",
+  about_channels: "Listed channels", about_live_channels: "Online channels", about_community: "Community growth", about_status: "Service status", service_active: "Active", service_checking: "Checking", service_coming: "Not available yet",
+  creator_dashboard: "Creator dashboard", dashboard_subtitle: "Manage your channel and community tools in one workspace.", creator_overview: "Overview", stream_url_key: "Stream URL & key", achievements: "Achievements", studio: "Studio", analytics: "Analytics", moderation: "Chat moderation", community: "Community", connections: "Connections",
+  dashboard_channel_status: "Channel status", dashboard_live_viewers: "Live viewers", dashboard_followers: "Followers", dashboard_total_views: "Total views", channel_not_linked: "No channel is linked to this account yet.", channel_not_linked_desc: "To enable stream settings, a channel must first be assigned to this creator account in the admin panel.",
+  stream_preview: "Stream preview", stream_offline: "Offline", stream_title: "Stream title", category_label: "Category", stream_description: "Channel description", save_changes: "Save changes", upload_thumbnail: "Upload thumbnail", upload_avatar: "Upload channel picture", stream_url: "Stream URL", stream_key: "Stream key", ingest_not_configured: "Video ingest is not configured yet.", ingest_not_configured_desc: "No placeholder RTMP address or fake key is shown before secure ingest is deployed.", no_analytics_yet: "No analytics have been recorded for this channel yet.", no_achievements_yet: "Achievements will be available after live broadcasting is launched.",
+  chat_enabled: "Enable chat", followers_only: "Followers only", slow_mode: "Slow mode", slow_seconds: "Message interval (seconds)", banned_words: "Blocked words", save_chat_rules: "Save chat rules", chat_rules_saved: "Chat rules saved.", select_channel_first: "A channel must be linked to your account first.",
+  settings_account: "Account", settings_security: "Security", settings_preferences: "Preferences", settings_notifications: "Notifications", settings_connections: "Connections", current_password: "Current password", new_password: "New password", confirm_password: "Confirm new password", update_password: "Update password", password_updated: "Password updated.", password_mismatch: "The new passwords do not match.",
+  settings_saved: "Settings saved.", settings_profile_hint: "Information shown on your profile.", settings_security_hint: "Use a long, unique password to protect your account.", settings_notifications_hint: "Manage in-site and browser notifications.", settings_connections_hint: "Manage services connected to your account.", account_provider: "Sign-in method", sign_in_with_github: "Sign in with GitHub", connection_unavailable: "Account linking is not available yet.",
+  admin_overview: "Admin overview", admin_workspace: "Admin workspace", admin_reports: "Reports", admin_users: "Users", admin_channels: "Channels", admin_maintenance: "Maintenance", admin_audit: "Admin activity", admin_no_channel: "No channels found", report_status_open: "Open", report_status_reviewing: "Reviewing", report_status_resolved: "Resolved", update_status: "Update status"
+});
+
 let currentLang = safeStorageGet("lang") || "fa";
 let currentTheme = "dark";
 function isSiteAdmin() {
@@ -462,28 +485,17 @@ function compressImage(file, maxSizeKB, callback) {
 
 function saveAvatar(streamId, file) {
   compressImage(file, 200, (imgData) => {
-    safeStorageSet(`avatar_${streamId}`, imgData);
     const stream = streamsData.find(s => s.id === streamId);
-    if (stream) stream.avatarImg = imgData;
-    renderStreams();
-    renderFollowedSidebar();
-    if (document.getElementById("streamerAvatarNew")) loadStreamPage();
-    updateHeaderAvatar();
-    alert("آواتار با موفقیت ذخیره شد!");
+    const save = window.streamHubBackend?.configured ? window.streamHubBackend.updateStream(streamId,{avatar_url:imgData}) : Promise.reject(new Error('BACKEND_NOT_CONFIGURED'));
+    save.then(()=>{if(stream)stream.avatarImg=imgData;safeStorageSet(`avatar_${streamId}`,imgData);renderStreams();renderFollowedSidebar();if(document.getElementById("streamerAvatarNew"))loadStreamPage();alert(currentLang==='fa'?'تصویر کانال در سرور ذخیره شد.':'Channel image saved to the server.');}).catch(()=>alert(currentLang==='fa'?'ذخیره تصویر کانال ناموفق بود. اتصال Supabase را بررسی کنید.':'Could not save the channel image. Check Supabase.'));
   });
 }
 
 function saveThumbnail(streamId, file) {
   compressImage(file, 300, (imgData) => {
-    safeStorageSet(`thumbnail_${streamId}`, imgData);
     const stream = streamsData.find(s => s.id === streamId);
-    if (stream) stream.bg = imgData;
-    renderStreams();
-    const bannerElement = document.querySelector('.card-banner');
-    if (bannerElement && streamId === parseInt(new URLSearchParams(location.search).get('id'))) {
-      bannerElement.style.backgroundImage = cssImageUrl(imgData);
-    }
-    alert("تامنیل با موفقیت ذخیره شد!");
+    const save = window.streamHubBackend?.configured ? window.streamHubBackend.updateStream(streamId,{thumbnail_url:imgData}) : Promise.reject(new Error('BACKEND_NOT_CONFIGURED'));
+    save.then(()=>{if(stream)stream.bg=imgData;safeStorageSet(`thumbnail_${streamId}`,imgData);renderStreams();const bannerElement=document.querySelector('.card-banner');if(bannerElement&&streamId===Number(new URLSearchParams(location.search).get('id')))bannerElement.style.backgroundImage=cssImageUrl(imgData);alert(currentLang==='fa'?'تصویر بندانگشتی در سرور ذخیره شد.':'Thumbnail saved to the server.');}).catch(()=>alert(currentLang==='fa'?'ذخیره تصویر ناموفق بود. اتصال Supabase را بررسی کنید.':'Could not save the image. Check Supabase.'));
   });
 }
 
@@ -676,8 +688,9 @@ function renderRemoteChatMessages(streamId, rows) {
     const name = row.author?.display_name || row.author?.username || 'User';
     const avatar = safeImageUrl(row.author?.avatar_url);
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="chat-message-item"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><span class="chat-username">${escapeHtml(name)}:</span><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div></div>`;
+    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><span class="chat-username">${escapeHtml(name)}:</span><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div>${isSiteAdmin()&&row.id?'<button type="button" class="chat-mod-delete" aria-label="Delete message" title="Delete message">×</button>':''}</div>`;
   }).join('');
+  container.querySelectorAll('.chat-mod-delete').forEach(button=>button.addEventListener('click',async()=>{const row=button.closest('[data-chat-message-id]');const id=Number(row?.dataset.chatMessageId);if(!id||!confirm(currentLang==='fa'?'این پیام حذف شود؟':'Delete this message?'))return;button.disabled=true;try{await window.streamHubBackend.moderateChatMessage(id);row.remove();}catch(_){button.disabled=false;alert(currentLang==='fa'?'حذف پیام ناموفق بود.':'Could not delete message.');}}));
   requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
 }
 
@@ -715,12 +728,13 @@ async function initRemoteStreamChat(streamId) {
         send.disabled = true;
         try {
           const [command, ...args] = text.split(/\s+/);
-          if (isSiteAdmin() && /^\/(ban|unban|warn|clear|title)$/.test(command)) {
+          if (isSiteAdmin() && /^\/(ban|unban|warn|clear|title|category)$/.test(command)) {
             const action = ({'/ban':'ban_streamer','/unban':'unban_streamer','/warn':'warn_streamer','/clear':'clear_chat','/title':'update_stream'})[command];
-            const payload = command === '/title' ? {title:args.join(' ')} : {};
-            if (command === '/title' && !payload.title) throw new Error('TITLE_REQUIRED');
-            await backend.adminAction(action, streamId, payload);
+            const payload = command === '/title' ? {title:args.join(' ')} : command === '/category' ? {category:args.join(' ')} : {};
+            if (['/title','/category'].includes(command) && !Object.values(payload)[0]) throw new Error('VALUE_REQUIRED');
+            if(command==='/title'||command==='/category') await backend.updateStream(streamId,payload); else await backend.adminAction(action, streamId, payload);
             if (command === '/title') { const stream=streamsData.find(item=>item.id===streamId); if(stream){stream.title=payload.title;const titleEl=document.getElementById('streamTitleLarge');if(titleEl)titleEl.textContent=payload.title;} }
+            if (command === '/category') { const stream=streamsData.find(item=>item.id===streamId); if(stream){stream.category=payload.category;const catEl=document.getElementById('statCategory');if(catEl)catEl.textContent=payload.category;} }
             if (command === '/clear') { rows=[]; renderRemoteChatMessages(streamId, rows); }
             input.value=''; return;
           }
@@ -1513,16 +1527,18 @@ function initSharedNavigation() {
   updateActiveNav();
 }
 function updateHeaderAvatar() {
-  const userAvatar = safeStorageGet('userAvatar');
+  const backend = window.streamHubBackend;
+  const metadata = backend?.user?.user_metadata || {};
+  const userAvatar = safeImageUrl(backend?.profile?.avatar_url || metadata.avatar_url || metadata.picture || safeStorageGet('userAvatar'));
   const profileTrigger = document.querySelector('.profile-trigger');
   const bottomProfileIcon = document.querySelector('.bottom-nav-item[data-page="profile"] span:first-child');
-  const bottomAvatar = safeImageUrl(userAvatar);
+  const bottomAvatar = userAvatar;
   if (bottomProfileIcon) {
     bottomProfileIcon.innerHTML = bottomAvatar ? `<img src="${escapeHtml(bottomAvatar)}" alt="">` : '👤';
     bottomProfileIcon.style.fontSize = bottomAvatar ? '0' : '';
   }
   if (profileTrigger) {
-    const imageUrl = safeImageUrl(userAvatar);
+    const imageUrl = userAvatar;
     profileTrigger.classList.toggle('has-avatar', !!imageUrl);
     profileTrigger.innerHTML = imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="${currentLang === 'fa' ? 'تصویر پروفایل' : 'Profile picture'}">` : '<span aria-hidden="true">👤</span>';
   }
@@ -1840,7 +1856,7 @@ function updateAuthenticatedHeader() {
     const displayName=backend.profile?.display_name || backend.profile?.username || metadata.display_name || metadata.username || emailName || 'User';
     trigger.classList.remove('profile-trigger-guest');
     trigger.setAttribute('aria-label', displayName);
-    const avatar = safeImageUrl(backend.profile?.avatar_url || metadata.avatar_url || metadata.picture);
+    const avatar = safeImageUrl(backend.profile?.avatar_url || metadata.avatar_url || metadata.picture || safeStorageGet('userAvatar'));
     trigger.innerHTML = avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<span>${escapeHtml(displayName.slice(0,2).toUpperCase())}</span>`;
     const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
     if (menu) menu.hidden=false;
@@ -1879,6 +1895,10 @@ function updateAuthenticatedHeader() {
     item.onclick = event => streamHubLogout(event);
     item.hidden = !backend.user;
   });
+  // The account menu is generated before the async Supabase session is ready.
+  // Rebuild it after auth resolves so Owner/Admin links appear immediately.
+  addExtraProfileLinks();
+  if (location.pathname.toLowerCase().endsWith('/stream.html')) loadStreamPage();
   document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
 }
 

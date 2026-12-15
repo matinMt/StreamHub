@@ -408,6 +408,10 @@
           <div><div class="admin-setting-label">⏱️ <span data-i18n="min_follow_time">حداقل زمان دنبال کردن (دقیقه)</span></div><div class="admin-setting-desc" data-i18n="min_follow_desc">فعال در حالت فالو</div></div>
           <select id="minFollowTime" class="admin-select"><option value="0">0 دقیقه (هر دنبال‌کننده‌ای)</option><option value="5">5 دقیقه</option><option value="15">15 دقیقه</option><option value="30">30 دقیقه</option><option value="60">60 دقیقه</option></select>
         </div>
+        <label class="admin-setting-label" for="chatSlowModeInput">⏳ <span data-i18n="chat_slow_mode">حالت آهسته (ثانیه)</span></label>
+        <input id="chatSlowModeInput" class="admin-select" type="number" min="0" max="120" value="0">
+        <label class="admin-setting-label" for="chatBannedWordsInput" data-i18n="chat_banned_words">واژه‌های مسدودشده</label>
+        <input id="chatBannedWordsInput" class="admin-select" type="text" placeholder="word1, word2">
         <button class="admin-action-btn primary" id="saveChatSettingsBtn" style="margin-top: 24px; width:100%;">💾 ذخیره تنظیمات چت</button>
       </div>
       <!-- بخش اقدامات مدیریتی -->
@@ -429,6 +433,13 @@
           <input type="text" id="adminNewCategory" class="admin-select" style="flex:1;" placeholder="موضوع جدید">
           <button class="admin-action-btn primary" id="adminChangeCategoryBtn">تغییر</button>
         </div>
+        <label class="admin-setting-label" for="adminDescriptionInput" data-i18n="stream_description">توضیحات کانال</label>
+        <textarea id="adminDescriptionInput" class="admin-select" rows="3" maxlength="3000"></textarea>
+        <label class="admin-setting-label" for="adminThumbnailInput" data-i18n="stream_thumbnail">تصویر بندانگشتی</label>
+        <input type="file" id="adminThumbnailInput" accept="image/png,image/jpeg,image/webp">
+        <label class="admin-setting-label" for="adminAvatarInput" data-i18n="stream_avatar">تصویر پروفایل کانال</label>
+        <input type="file" id="adminAvatarInput" accept="image/png,image/jpeg,image/webp">
+        <button class="admin-action-btn primary" id="saveStreamProfileBtn" style="margin-top:12px;width:100%" data-i18n="save_stream_profile">ذخیره تغییرات کانال</button>
       </div>
       <!-- دکمه فعال‌سازی مجدد استریم (فقط برای ادمین کل) -->
       <div class="admin-section" id="reactivateStreamSection" style="display: none;">
@@ -514,16 +525,23 @@
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { ...def, ...parsed } : def;
     } catch (error) { return def; }
   }
-  function saveChatSettings(streamId, settings) {
-    safeStorageSet(`chat_settings_${streamId}`, JSON.stringify(settings));
-    alert('تنظیمات چت ذخیره شد!');
+  async function saveChatSettings(streamId, settings) {
+    const backend = window.streamHubBackend;
+    if (!backend?.configured) throw new Error('BACKEND_NOT_CONFIGURED');
+    await backend.updateStream(streamId, { chat_enabled: !settings.lockChat });
+    await backend.updateChatSettings(streamId, { followers_only: settings.followOnly, slow_mode_seconds: settings.slowMode, banned_words: settings.bannedWords });
+    alert(currentLang === 'fa' ? 'تنظیمات چت در سرور ذخیره شد.' : 'Chat settings saved to the server.');
   }
-  function loadChatSettingsToModal(streamId) {
+  async function loadChatSettingsToModal(streamId) {
     const s = getChatSettings(streamId);
-    document.getElementById('lockChatToggle').checked = s.lockChat;
-    document.getElementById('followOnlyToggle').checked = s.followOnly;
+    let remote = {};
+    try { remote = await window.streamHubBackend?.getChatSettings(streamId) || {}; } catch (_) {}
+    document.getElementById('lockChatToggle').checked = streamsData.find(item => item.id === streamId)?.chatEnabled === false;
+    document.getElementById('followOnlyToggle').checked = !!(remote.followers_only ?? s.followOnly);
     document.getElementById('subOnlyToggle').checked = s.subOnly;
     document.getElementById('minFollowTime').value = s.minFollowTime;
+    document.getElementById('chatSlowModeInput').value = remote.slow_mode_seconds || 0;
+    document.getElementById('chatBannedWordsInput').value = (remote.banned_words || []).join(', ');
   }
   function clearChatWithMessage(streamId) {
     if (typeof clearChat === 'function') clearChat(streamId);
@@ -545,23 +563,47 @@
     const modal = document.getElementById("adminModal");
     if (!modal) return;
     loadChatSettingsToModal(streamId);
+    document.getElementById('adminNewTitle').value=stream.title||'';
+    document.getElementById('adminNewCategory').value=stream.category||'';
+    document.getElementById('adminDescriptionInput').value=stream.description||'';
     const reactivateSection = document.getElementById('reactivateStreamSection');
     if (reactivateSection) reactivateSection.style.display = isGlobalAdmin ? 'block' : 'none';
-    document.getElementById("saveChatSettingsBtn").onclick = () => {
-      saveChatSettings(streamId, {
+    document.getElementById("saveChatSettingsBtn").onclick = async (event) => {
+      const button=event.currentTarget; button.disabled=true;
+      try { await saveChatSettings(streamId, {
         lockChat: document.getElementById('lockChatToggle').checked,
         followOnly: document.getElementById('followOnlyToggle').checked,
-        subOnly: document.getElementById('subOnlyToggle').checked,
-        minFollowTime: parseInt(document.getElementById('minFollowTime').value)
-      });
+        subOnly: false,
+        minFollowTime: 0,
+        slowMode: Math.min(120,Math.max(0,Number(document.getElementById('chatSlowModeInput').value)||0)),
+        bannedWords: document.getElementById('chatBannedWordsInput').value.split(',').map(word=>word.trim()).filter(Boolean).slice(0,100)
+      }); } catch (_) { alert(currentLang==='fa'?'ذخیره در سرور ناموفق بود؛ migration را اجرا و اتصال را بررسی کنید.':'Could not save. Apply the migration and check the backend connection.'); }
+      finally { button.disabled=false; }
     };
     document.getElementById("adminChangeTitleBtn").onclick = () => {
       const newTitle = document.getElementById("adminNewTitle").value;
-      if (newTitle && window.streamHubBackend?.configured) window.streamHubBackend.adminAction('update_stream', streamId, {title:newTitle}).then(() => { stream.title=newTitle; document.getElementById('streamTitleLarge').textContent=newTitle; }).catch(() => alert('ذخیره عنوان ناموفق بود.'));
+      if (newTitle && window.streamHubBackend?.configured) window.streamHubBackend.updateStream(streamId, {title:newTitle}).then(() => { stream.title=newTitle; document.getElementById('streamTitleLarge').textContent=newTitle; }).catch(() => alert('ذخیره عنوان ناموفق بود.'));
     };
     document.getElementById("adminChangeCategoryBtn").onclick = () => {
       const newCategory = document.getElementById("adminNewCategory").value;
-      if (newCategory && window.streamHubBackend?.configured) window.streamHubBackend.adminAction('update_stream', streamId, {category:newCategory}).then(() => { stream.category=newCategory; document.getElementById('statCategory').textContent=newCategory; }).catch(() => alert('ذخیره دسته‌بندی ناموفق بود.'));
+      if (newCategory && window.streamHubBackend?.configured) window.streamHubBackend.updateStream(streamId, {category:newCategory}).then(() => { stream.category=newCategory; document.getElementById('statCategory').textContent=newCategory; }).catch(() => alert('ذخیره دسته‌بندی ناموفق بود.'));
+    };
+    document.getElementById('saveStreamProfileBtn').onclick = async event => {
+      const button=event.currentTarget; button.disabled=true;
+      try {
+        const payload={description:document.getElementById('adminDescriptionInput').value};
+        for(const [inputId,key,maxKB] of [['adminThumbnailInput','thumbnail_url',260],['adminAvatarInput','avatar_url',180]]) {
+          const file=document.getElementById(inputId).files[0]; if(!file) continue;
+          if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024) throw new Error('INVALID_IMAGE');
+          payload[key]=await new Promise(resolve=>compressImage(file,maxKB,resolve));
+        }
+        await window.streamHubBackend.updateStream(streamId,payload);
+        if(payload.thumbnail_url){stream.bg=payload.thumbnail_url;safeStorageSet(`thumbnail_${streamId}`,payload.thumbnail_url);}
+        if(payload.avatar_url){stream.avatarImg=payload.avatar_url;safeStorageSet(`avatar_${streamId}`,payload.avatar_url);}
+        const title=document.getElementById('streamTitleLarge');if(title)title.textContent=stream.title;
+        loadStreamPage(); alert(currentLang==='fa'?'اطلاعات کانال در سرور ذخیره شد.':'Channel profile saved.');
+      } catch (_) { alert(currentLang==='fa'?'ذخیره ناموفق بود. فرمت تصویر یا اتصال دیتابیس را بررسی کنید.':'Save failed. Check the image format and database connection.'); }
+      finally {button.disabled=false;}
     };
     document.getElementById("adminClearChatBtn").onclick = async () => { try { await window.streamHubBackend.adminAction('clear_chat',streamId,{}); document.getElementById('chatMessages').replaceChildren(); modal.classList.remove('active'); } catch (_) { alert('پاک‌کردن چت ناموفق بود.'); } };
     document.getElementById("endStreamBtn").onclick = async () => {
