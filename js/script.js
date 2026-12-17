@@ -1,4 +1,35 @@
 // ==================== ترجمه‌ها (کامل) ====================
+window.STREAMHUB_CATEGORIES = [
+  { fa:'گیمینگ', en:'Gaming', key:'gaming', icon:'🎮', color:'#9147ff' },
+  { fa:'جاست چت', en:'Just Chatting', key:'chatting', icon:'💬', color:'#ff6b8a' },
+  { fa:'موسیقی', en:'Music', key:'music', icon:'🎵', color:'#28c7b7' },
+  { fa:'ورزشی', en:'Sports', key:'sports', icon:'🏆', color:'#45aaf2' },
+  { fa:'تکنولوژی', en:'Technology', key:'tech', icon:'🧠', color:'#40c9a2' },
+  { fa:'ماینکرفت', en:'Minecraft', icon:'⛏️', color:'#79b34b' },
+  { fa:'کانتر استرایک ۲', en:'Counter-Strike 2', icon:'🎯', color:'#d6a34b' },
+  { fa:'جی‌تی‌ای', en:'Grand Theft Auto', icon:'🚘', color:'#e59c35' },
+  { fa:'فورتنایت', en:'Fortnite', icon:'🪂', color:'#5975ed' },
+  { fa:'ولورانت', en:'VALORANT', icon:'🛡️', color:'#f15f6d' },
+  { fa:'لیگ آو لجندز', en:'League of Legends', icon:'⚔️', color:'#bd9b40' },
+  { fa:'دوتا ۲', en:'Dota 2', icon:'🩸', color:'#c45454' },
+  { fa:'ای‌ای اسپورتس اف‌سی', en:'EA SPORTS FC', icon:'⚽', color:'#58aa7b' },
+  { fa:'پابجی', en:'PUBG', icon:'🪖', color:'#bd794e' },
+  { fa:'ایپکس لجندز', en:'Apex Legends', icon:'🚀', color:'#dd5353' },
+  { fa:'انیمه', en:'Anime', icon:'🌸', color:'#d36ca4' },
+  { fa:'فیلم و سریال', en:'Movies & TV', icon:'🎬', color:'#9572dc' },
+  { fa:'آموزش', en:'Education', icon:'📚', color:'#37a7b3' },
+  { fa:'هنر و طراحی', en:'Art & Design', icon:'🎨', color:'#e78c56' },
+  { fa:'پادکست', en:'Podcasts', icon:'🎙️', color:'#7c87d8' }
+];
+window.renderStreamHubCategories = function (container, { limit = Infinity } = {}) {
+  if (!container) return;
+  const categories = window.STREAMHUB_CATEGORIES.slice(0, limit);
+  container.innerHTML = categories.map(cat => {
+    const title = currentLang === 'en' ? cat.en : cat.fa;
+    return `<button type="button" class="category-card category-art-card" data-category-name="${escapeHtml(cat.fa)}" style="--category-accent:${cat.color}" onclick="filterByCategory(this.dataset.categoryName)"><span class="category-art-icon" aria-hidden="true">${cat.icon}</span><span class="category-info"><span class="category-name">${escapeHtml(title)}</span></span></button>`;
+  }).join('');
+};
+
 const translations = {
   fa: {
     search: "جستجوی استریمر یا بازی...",
@@ -6,6 +37,8 @@ const translations = {
     logout: "خروج",
     notification: "StreamHub بهترین سایت استریم ایرانی شد!",
     categories: "دسته‌بندی‌ها",
+    liquid_glass: "افکت شیشه‌ای (خاموش‌کردن، روانی را بیشتر می‌کند)",
+    support_intro: "تیکت‌ها و پاسخ‌ها به حساب شما متصل می‌مانند.",
     all: "همه",
     gaming: "گیمینگ",
     chatting: "جاست چت",
@@ -161,6 +194,8 @@ const translations = {
     logout: "Logout",
     notification: "StreamHub has been selected as the best streaming site in Iran and the world!",
     categories: "Categories",
+    liquid_glass: "Liquid Glass effects (turn off for smoother performance)",
+    support_intro: "Tickets and replies stay attached to your account.",
     all: "All",
     gaming: "Gaming",
     chatting: "Just Chat",
@@ -681,17 +716,27 @@ function addChatMessage(streamId, username, message) {
   return Promise.reject(new Error('BACKEND_NOT_CONFIGURED'));
 }
 
-function renderRemoteChatMessages(streamId, rows) {
+function renderRemoteChatMessages(streamId, rows, canModerate = false) {
   const container = document.getElementById('chatMessages');
   if (!container) return;
   container.innerHTML = rows.slice(-60).map(row => {
     const name = row.author?.display_name || row.author?.username || 'User';
     const avatar = safeImageUrl(row.author?.avatar_url);
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><span class="chat-username">${escapeHtml(name)}:</span><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div>${isSiteAdmin()&&row.id?'<button type="button" class="chat-mod-delete" aria-label="Delete message" title="Delete message">×</button>':''}</div>`;
+    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div>${canModerate&&row.id?'<button type="button" class="chat-user-menu-trigger" aria-label="Moderate user" title="Moderation options">⋯</button>':''}</div>`;
   }).join('');
-  container.querySelectorAll('.chat-mod-delete').forEach(button=>button.addEventListener('click',async()=>{const row=button.closest('[data-chat-message-id]');const id=Number(row?.dataset.chatMessageId);if(!id||!confirm(currentLang==='fa'?'این پیام حذف شود؟':'Delete this message?'))return;button.disabled=true;try{await window.streamHubBackend.moderateChatMessage(id);row.remove();}catch(_){button.disabled=false;alert(currentLang==='fa'?'حذف پیام ناموفق بود.':'Could not delete message.');}}));
+  container.querySelectorAll('.chat-user-trigger,.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();const row=button.closest('[data-chat-message-id]');showChatUserPopover(row,streamId,canModerate);}));
   requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+}
+
+function showChatUserPopover(row,streamId,canModerate){
+  document.querySelector('.chat-user-popover')?.remove();if(!row)return;
+  const popup=document.createElement('div');popup.className='chat-user-popover';
+  const userId=row.dataset.chatUserId;const body=row.dataset.chatBody;const name=row.querySelector('.chat-username')?.textContent||'User';
+  popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button>`:''}`;
+  row.appendChild(popup);
+  popup.addEventListener('click',async event=>{const action=event.target.closest('button')?.dataset.action;if(!action)return;try{if(action==='copy'){await navigator.clipboard.writeText(body);popup.remove();return;}if(action==='timeout'){const minutes=Number(prompt(currentLang==='fa'?'مدت محدودیت به دقیقه (۱ تا ۱۰۰۸۰):':'Timeout duration in minutes (1–10080):','10'));if(!Number.isFinite(minutes)||minutes<1)return;await window.streamHubBackend.timeoutChatUser(streamId,userId,minutes,'Chat moderation');alert(currentLang==='fa'?'محدودیت چت ثبت شد.':'User timed out.');}if(action==='delete'){await window.streamHubBackend.moderateChatMessage(Number(row.dataset.chatMessageId));row.remove();}}catch(_){alert(currentLang==='fa'?'این اقدام انجام نشد؛ دسترسی مدیریت یا migration چت را بررسی کن.':'Action failed. Check channel permissions and the chat moderation migration.');}finally{popup.remove();}});
+  const close=event=>{if(!popup.contains(event.target)){popup.remove();document.removeEventListener('click',close);}};setTimeout(()=>document.addEventListener('click',close),0);
 }
 
 async function initRemoteStreamChat(streamId) {
@@ -718,9 +763,11 @@ async function initRemoteStreamChat(streamId) {
     ? (currentLang === 'fa' ? 'ورود انجام شده؛ برای فعال‌شدن چت، ساخت پروفایل و migration دیتابیس Supabase باید کامل باشد.' : 'Signed in. Chat needs the Supabase profile and database migration to be installed.')
     : `<a href="login.html?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
   try {
+    const ownedStream=auth?await backend.getOwnedStream().catch(()=>null):null;
+    const canModerate=!!auth&&(isSiteAdmin()||Number(ownedStream?.id)===Number(streamId));
     let rows = await backend.loadChat(streamId);
-    renderRemoteChatMessages(streamId, rows);
-    backend.subscribeChat(streamId, row => { rows = [...rows, row].slice(-60); renderRemoteChatMessages(streamId, rows); });
+    renderRemoteChatMessages(streamId, rows,canModerate);
+    backend.subscribeChat(streamId, row => { rows = [...rows, row].slice(-60); renderRemoteChatMessages(streamId, rows,canModerate); });
     if (auth) {
       const sendMessage = async () => {
         const text = input?.value.trim();
@@ -735,7 +782,7 @@ async function initRemoteStreamChat(streamId) {
             if(command==='/title'||command==='/category') await backend.updateStream(streamId,payload); else await backend.adminAction(action, streamId, payload);
             if (command === '/title') { const stream=streamsData.find(item=>item.id===streamId); if(stream){stream.title=payload.title;const titleEl=document.getElementById('streamTitleLarge');if(titleEl)titleEl.textContent=payload.title;} }
             if (command === '/category') { const stream=streamsData.find(item=>item.id===streamId); if(stream){stream.category=payload.category;const catEl=document.getElementById('statCategory');if(catEl)catEl.textContent=payload.category;} }
-            if (command === '/clear') { rows=[]; renderRemoteChatMessages(streamId, rows); }
+            if (command === '/clear') { rows=[]; renderRemoteChatMessages(streamId, rows,canModerate); }
             input.value=''; return;
           }
           await backend.sendChat(streamId, text); input.value = '';
@@ -1047,37 +1094,29 @@ function showViewersModal() {
 function closeViewersModal() { document.getElementById('viewersModal').classList.remove('active'); }
 function openFullChat() { const streamId = new URLSearchParams(location.search).get('id'); window.open(`Fullchat.html?id=${encodeURIComponent(streamId || '')}`, '_blank', 'width=500,height=700,noopener,noreferrer'); }
 
-function loadTickets() {
+async function loadTickets() {
   const container = document.getElementById("supportTicketsList");
   if (!container) return;
   const t = translations[currentLang];
-  if (tickets.length === 0) { container.innerHTML = `<div style="text-align:center;padding:40px;">${t.no_tickets}</div>`; return; }
-  container.innerHTML = tickets.map(ticket => `
-    <div class="ticket-item">
-      <div><strong>تیکت #${ticket.id}</strong> - ${ticket.date || new Date(ticket.id).toLocaleDateString()}</div>
-      <p>${escapeHtml(ticket.msg)}</p>
-      ${ticket.replies ? ticket.replies.map(r => `<div><strong>${escapeHtml(r.user)}</strong> (${escapeHtml(r.time)}): ${escapeHtml(r.text)}</div>`).join('') : ''}
-      <div style="display:flex; gap:10px; margin-top:10px;">
-        <input type="text" id="replyInput_${ticket.id}" placeholder="${t.reply}...">
-        <button onclick="addReplyToTicket(${ticket.id})">${t.reply}</button>
-      </div>
-    </div>
-  `).join('');
+  const backend = window.streamHubBackend;
+  if (!backend?.user) { container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'برای دیدن و ساخت تیکت ابتدا وارد حساب شو.':'Sign in to view or create support tickets.'} <a href="login.html">${currentLang==='fa'?'ورود':'Sign in'}</a></div>`; return; }
+  container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'در حال دریافت تیکت‌ها…':'Loading tickets…'}</div>`;
+  try {
+    const rows = await backend.listMyTickets();
+    if (!rows.length) { container.innerHTML = `<div class="support-empty-state">${escapeHtml(t.no_tickets || (currentLang==='fa'?'هنوز تیکتی ثبت نکرده‌ای.':'No tickets yet.'))}</div>`; return; }
+    const replies = await Promise.all(rows.map(ticket => backend.listTicketReplies(ticket.id)));
+    container.innerHTML = rows.map((ticket,index) => `<article class="ticket-item"><header><strong>${currentLang==='fa'?'تیکت':'Ticket'} #${ticket.id} · ${escapeHtml(ticket.subject)}</strong><span>${escapeHtml(ticket.status)}</span></header><div class="ticket-thread">${(replies[index]||[]).map(reply=>`<p><strong>${escapeHtml(reply.profiles?.display_name||reply.profiles?.username||(reply.author_id===backend.user.id?(currentLang==='fa'?'شما':'You'):(currentLang==='fa'?'پشتیبانی':'Support')))}</strong><time>${escapeHtml(new Date(reply.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</time><br>${escapeHtml(reply.body)}</p>`).join('')}</div><div class="ticket-reply-row"><input id="replyInput_${ticket.id}" maxlength="4000" placeholder="${escapeHtml(t.reply||'Reply')}…"><button type="button" onclick="addReplyToTicket(${Number(ticket.id)})">${escapeHtml(t.reply||'Reply')}</button></div></article>`).join('');
+  } catch (error) { container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'دریافت تیکت‌ها ناموفق بود؛ migration پشتیبانی را در Supabase اجرا کن.':'Could not load tickets. Apply the support migration in Supabase.'}</div>`; }
 }
-window.addReplyToTicket = (id) => {
+window.addReplyToTicket = async (id) => {
   const input = document.getElementById(`replyInput_${id}`);
-  if (input && input.value) {
-    const ticket = tickets.find(t => t.id === id);
-    if (ticket) {
-      if (!ticket.replies) ticket.replies = [];
-      ticket.replies.push({ user: safeStorageGet('currentUser') || 'شما', text: input.value, time: new Date().toLocaleTimeString() });
-      safeStorageSet("tickets", JSON.stringify(tickets));
-      input.value = "";
-      loadTickets();
-    }
-  }
+  if (!input?.value.trim()) return;
+  const button = input.nextElementSibling; if (button) button.disabled = true;
+  try { await window.streamHubBackend.replyTicket(id,input.value); input.value=''; await loadTickets(); }
+  catch (_) { alert(currentLang==='fa'?'ارسال پاسخ ناموفق بود. وضعیت تیکت یا اتصال را بررسی کن.':'Could not send the reply. Check the ticket and connection.'); }
+  finally { if (button) button.disabled = false; }
 };
-function createTicket(msg) { const currentUser = safeStorageGet('currentUser') || 'کاربر'; tickets.push({ id: Date.now(), msg: msg, date: new Date().toLocaleDateString(), replies: [], user: currentUser }); safeStorageSet("tickets", JSON.stringify(tickets)); loadTickets(); }
+async function createTicket(msg) { const titleField=document.getElementById('supportTicketSubject'); await window.streamHubBackend.createTicket(titleField?.value||'',msg); if(titleField)titleField.value=''; await loadTickets(); }
 
 function updateTermsPage() {
   const t = translations[currentLang];
@@ -1109,9 +1148,10 @@ function loadProfilePageData() {
   const profileId = rawProfileId && /^\d+$/.test(rawProfileId) ? Number(rawProfileId) : 0;
   const streamer = streamsData.find(s => s.id === profileId);
   const account = window.streamHubBackend?.profile;
-  const currentUser = account?.username || safeStorageGet('currentUser') || 'MatinMt';
-  const isOwn = !profileId || (currentUser.toLowerCase() === (streamer?.streamer || '').toLowerCase());
-  const savedAvatar = account?.avatar_url || safeStorageGet('userAvatar');
+  const currentUser = String(account?.username || '').toLowerCase();
+  if (!profileId && !window.streamHubBackend?.user) { location.replace(`login.html?next=${encodeURIComponent(location.href)}`); return; }
+  const isOwn = !profileId || (currentUser && currentUser === String(streamer?.streamer || '').toLowerCase());
+  const savedAvatar = isOwn ? (account?.avatar_url || safeStorageGet('userAvatar')) : streamer?.avatarImg;
   const profileAvatar = document.getElementById('profileAvatarDisplay');
   if (profileAvatar && savedAvatar && isOwn) { profileAvatar.style.backgroundImage = cssImageUrl(savedAvatar); profileAvatar.style.backgroundSize = 'cover'; profileAvatar.innerHTML = ''; }
   if (streamer && !isOwn) {
@@ -1125,7 +1165,7 @@ function loadProfilePageData() {
   } else {
     const subBtn = document.getElementById('subscribeBtn');
     if (subBtn) subBtn.style.display = 'none';
-    document.getElementById('profileNameDisplay').innerText = account?.display_name || safeStorageGet('userName') || 'Matin Mt';
+    document.getElementById('profileNameDisplay').innerText = account?.display_name || account?.username || safeStorageGet('userName') || (currentLang==='fa'?'کاربر StreamHub':'StreamHub user');
     document.getElementById('profileBio').innerText = account?.bio || safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
     document.getElementById('profileFollowers').innerText = safeStorageGet('userFollowers') || '2';
     document.getElementById('profileViews').innerText = safeStorageGet('userViews') || '191';
@@ -1366,9 +1406,9 @@ window.renderFollowingPage = function() {
 };
 
 window.filterByCategory = function(categoryName) {
-  const aliases = { all:'all', 'همه':'all', gaming:'گیمینگ', 'گیمینگ':'گیمینگ', chatting:'جاست چت', 'just chatting':'جاست چت', 'جاست چت':'جاست چت', music:'موسیقی', 'موسیقی':'موسیقی', sports:'ورزشی', 'ورزشی':'ورزشی', tech:'تکنولوژی', technology:'تکنولوژی', 'تکنولوژی':'تکنولوژی' };
   const key = String(categoryName || 'all').trim().toLowerCase();
-  const value = aliases[key] || categoryName;
+  const cat=(window.STREAMHUB_CATEGORIES||[]).find(item=>[item.fa,item.en,item.key].filter(Boolean).some(label=>String(label).trim().toLowerCase()===key));
+  const value = ['all','همه'].includes(key)?'all':(cat?.fa||categoryName);
   if (!window.location.pathname.toLowerCase().endsWith('/index.html')) {
     safeStorageSet('filterCategory', value);
     window.location.href = 'index.html';
@@ -1377,7 +1417,7 @@ window.filterByCategory = function(categoryName) {
 
 function applyStreamCategoryFilter(categoryName) {
   const grid = document.getElementById('streamsGrid'); if (!grid) return;
-  const normalize = value => String(value || '').trim().toLowerCase().replace(/\s+/g,' ');
+  const normalize = value => {const raw=String(value||'').trim().toLowerCase().replace(/\s+/g,' ');const found=(window.STREAMHUB_CATEGORIES||[]).find(item=>[item.fa,item.en,item.key].filter(Boolean).some(label=>String(label).trim().toLowerCase()===raw));return found?found.fa:raw;};
   const wanted = normalize(categoryName);
   let visible = 0;
   grid.querySelectorAll('.stream-card').forEach(card => {
@@ -1393,7 +1433,8 @@ function applyStreamCategoryFilter(categoryName) {
   let indicator = document.querySelector('.active-category-filter');
   if (wanted === 'all') { indicator?.remove(); return; }
   if (!indicator) { indicator=document.createElement('div'); indicator.className='active-category-filter'; grid.parentElement.insertBefore(indicator,grid); }
-  const translated = ({'گیمینگ':currentLang==='fa'?'گیمینگ':'Gaming','جاست چت':currentLang==='fa'?'جاست چت':'Just Chat','موسیقی':currentLang==='fa'?'موسیقی':'Music','ورزشی':currentLang==='fa'?'ورزشی':'Sports','تکنولوژی':currentLang==='fa'?'تکنولوژی':'Technology'})[categoryName] || categoryName;
+  const item=(window.STREAMHUB_CATEGORIES||[]).find(cat=>cat.fa===wanted);
+  const translated=item?(currentLang==='fa'?item.fa:item.en):categoryName;
   indicator.innerHTML=`<span>${currentLang==='fa'?'دسته‌بندی انتخاب‌شده':'Selected category'}: <strong>${escapeHtml(translated)}</strong></span><button type="button" onclick="filterByCategory('all')">${currentLang==='fa'?'نمایش همه':'Show all'} ×</button>`;
 }
 
@@ -1579,14 +1620,10 @@ function addSiteReport(title, message, reporter) {
 }
 window.submitReport = function() {
   const reason = document.getElementById("reportReason");
-  if (reason && reason.value) {
-    const currentUser = safeStorageGet('currentUser') || 'کاربر';
-    addSiteReport("گزارش مشکل از طرف کاربر", reason.value, currentUser);
-    addNotification("گزارش جدید", reason.value);
-    alert(translations[currentLang].report + " ارسال شد");
-    closeReportModal();
-    reason.value = "";
-  }
+  const body = reason?.value.trim(); if (!body) { reason?.focus(); return; }
+  const backend=window.streamHubBackend;
+  if(!backend?.user){ location.href='login.html'; return; }
+  backend.createReport({category:'site',reason:body}).then(()=>{addNotification(translations[currentLang].report,body);alert(currentLang==='fa'?'گزارش برای تیم مدیریت ارسال شد.':'Your report was sent to the moderation team.');closeReportModal();reason.value='';}).catch(()=>alert(currentLang==='fa'?'ثبت گزارش ناموفق بود. اتصال Supabase و migration را بررسی کن.':'Could not submit the report. Check Supabase and its migration.'));
 };
 window.submitStreamerReport = function() {
   const selected = document.querySelector('input[name="reportReason"]:checked');
@@ -1598,11 +1635,10 @@ window.submitStreamerReport = function() {
   const reasonText = translations[currentLang][selectedReason.label];
   const extra = document.getElementById("reportExtraDesc").value;
   const streamerName = document.getElementById("reportStreamerName").innerText;
-  const currentUser = safeStorageGet('currentUser') || 'کاربر';
-  addStreamerReport(streamerName, reasonText, extra, currentUser);
-  addNotification("گزارش استریمر", `گزارش علیه استریمر: ${reasonText} ${extra ? "- " + extra : ""}`);
-  alert(translations[currentLang].send_report || "گزارش با موفقیت ارسال شد.");
-  closeReportStreamerModal();
+  const backend=window.streamHubBackend;
+  if(!backend?.user){location.href='login.html';return;}
+  const streamId=Number(new URLSearchParams(location.search).get('id'))||null;
+  backend.createReport({streamId,category:'streamer',reason:`${streamerName}: ${reasonText}${extra?` — ${extra}`:''}`}).then(()=>{addNotification(translations[currentLang].report_streamer,`${reasonText}${extra?` — ${extra}`:''}`);alert(translations[currentLang].send_report || "گزارش با موفقیت ارسال شد.");closeReportStreamerModal();}).catch(()=>alert(currentLang==='fa'?'ثبت گزارش ناموفق بود؛ اتصال یا migration را بررسی کن.':'Could not submit the report. Check the connection and migration.'));
 };
 
 function warnStreamer(streamerName) {
@@ -1722,6 +1758,7 @@ function unbanStreamer(streamerName) {
 
 // ========== راه‌اندازی اولیه ==========
 document.addEventListener("DOMContentLoaded", () => {
+  document.documentElement.classList.toggle('no-liquid-glass', safeStorageGet('liquidGlass') === 'false');
   loadAllStreamsStatus();
   const logoIcon = document.querySelector('.logo-icon');
   if (logoIcon && !logoIcon.style.animation) logoIcon.style.animation = 'spin 20s linear infinite';
@@ -1759,6 +1796,7 @@ document.addEventListener("DOMContentLoaded", () => {
               const previous = streamsData.find(item => item.id === row.id) || {};
               return { ...previous, id: row.id, streamer: previous.streamer || row.slug, title: row.title, category: row.category, viewers: row.viewer_count, currentViewers: row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || previous.avatarImg, bg: row.thumbnail_url || previous.bg, live: row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
             });
+            window.dispatchEvent(new CustomEvent('streamhub:directory-updated'));
             if (typeof renderStreams === 'function') renderStreams();
             if (typeof renderHomeStreams === 'function') renderHomeStreams();
             if (typeof window.renderHomeSlider === 'function') window.renderHomeSlider();
@@ -1900,6 +1938,8 @@ function updateAuthenticatedHeader() {
   addExtraProfileLinks();
   if (location.pathname.toLowerCase().endsWith('/stream.html')) loadStreamPage();
   document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
+  if (location.pathname.includes('profile.html')) loadProfilePageData();
+  if (location.pathname.includes('support.html')) loadTickets();
 }
 
 async function streamHubLogout(event) {

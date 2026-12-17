@@ -54,7 +54,12 @@
   <div class="content" style="max-width: 800px; margin: 0 auto;">
     <div class="page-container glass-card">
       <h1 class="page-title">🎫 <span data-i18n="support">مرکز پشتیبانی</span></h1>
+      <p class="support-intro" data-i18n="support_intro">تیکت‌ها و پاسخ‌ها به حساب شما متصل می‌مانند.</p>
       <div id="supportTicketsList" style="margin-bottom: 30px;"></div>
+      <div class="form-group">
+        <label for="supportTicketSubject">موضوع تیکت</label>
+        <input id="supportTicketSubject" maxlength="120" placeholder="مثلاً مشکل ورود یا حساب کاربری">
+      </div>
       <div class="form-group">
         <textarea id="supportTicketMsg" rows="4" data-i18n="write_problem" placeholder="مشکل یا سوال خود را بنویسید..." style="border-radius: 20px;"></textarea>
       </div>
@@ -66,15 +71,13 @@
 <div id="reportModal" class="modal">...</div>
 <script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
 <script>
-  document.getElementById('createSupportTicketBtn')?.addEventListener('click', () => {
-    let msg = document.getElementById('supportTicketMsg')?.value;
-    if(msg && msg.trim()){
-      createTicket(msg);
-      document.getElementById('supportTicketMsg').value = '';
-      alert('تیکت ارسال شد');
-    } else {
-      alert('لطفاً متن مشکل را وارد کنید.');
-    }
+  document.getElementById('createSupportTicketBtn')?.addEventListener('click', async () => {
+    const msg = document.getElementById('supportTicketMsg')?.value.trim();
+    if(!msg){ alert(currentLang==='fa'?'متن پیام را وارد کن.':'Enter a message first.'); return; }
+    const button=document.getElementById('createSupportTicketBtn'); button.disabled=true;
+    try { await createTicket(msg); document.getElementById('supportTicketMsg').value=''; alert(currentLang==='fa'?'تیکت ثبت شد.':'Ticket created.'); }
+    catch (_) { alert(currentLang==='fa'?'ثبت تیکت ناموفق بود؛ وارد حساب شو و migration پشتیبانی را اجرا کن.':'Could not create the ticket. Sign in and apply the support migration.'); }
+    finally { button.disabled=false; }
   });
 </script>
 </body>

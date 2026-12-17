@@ -215,6 +215,72 @@
       return data;
     },
 
+    async timeoutChatUser(streamId, userId, minutes = 10, reason = '') {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_timeout_chat_user', {
+        p_stream_id: Number(streamId), p_user_id: userId, p_minutes: Number(minutes), p_reason: String(reason).slice(0, 500)
+      });
+      if (error) throw error;
+      return data;
+    },
+
+    async createReport({ streamId = null, category = 'site', reason }) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const body = String(reason || '').trim();
+      if (!body || body.length > 2000) throw new Error('REPORT_LENGTH');
+      const { data, error } = await client.from('reports').insert({
+        reporter_id: user.id, stream_id: streamId == null ? null : Number(streamId), category: String(category).slice(0, 80), reason: body
+      }).select('id').single();
+      if (error) throw error;
+      return data;
+    },
+
+    async listMyTickets() {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.from('support_tickets').select('id,subject,status,created_at,updated_at').order('updated_at', { ascending: false }).limit(100);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async listTicketReplies(ticketId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.from('support_replies').select('id,ticket_id,author_id,body,created_at,profiles(username,display_name,role)').eq('ticket_id', Number(ticketId)).order('created_at');
+      if (error) throw error;
+      return data || [];
+    },
+
+    async createTicket(subject, body) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const title = String(subject || '').trim().slice(0, 120) || 'Support request';
+      const message = String(body || '').trim();
+      if (!message || message.length > 4000) throw new Error('TICKET_LENGTH');
+      const { data: ticket, error } = await client.from('support_tickets').insert({ user_id: user.id, subject: title }).select('id').single();
+      if (error) throw error;
+      const { error: replyError } = await client.from('support_replies').insert({ ticket_id: ticket.id, author_id: user.id, body: message });
+      if (replyError) throw replyError;
+      return ticket;
+    },
+
+    async replyTicket(ticketId, body) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const message = String(body || '').trim();
+      if (!message || message.length > 4000) throw new Error('TICKET_LENGTH');
+      const { error } = await client.from('support_replies').insert({ ticket_id: Number(ticketId), author_id: user.id, body: message });
+      if (error) throw error;
+    },
+
+    async listSupportTickets() {
+      if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      const { data, error } = await client.from('support_tickets').select('id,user_id,subject,status,created_at,updated_at').order('updated_at', { ascending: false }).limit(300);
+      if (error) throw error;
+      return data || [];
+    },
+
+    async staffReplyTicket(ticketId, body) {
+      if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
+      return api.replyTicket(ticketId, body);
+    },
+
     async listReports() {
       if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
       const { data, error } = await client.from('reports').select('id,reporter_id,stream_id,category,reason,status,assigned_to,created_at,updated_at').order('created_at', { ascending: false }).limit(300);
@@ -236,6 +302,20 @@
         .order('created_at', { ascending: false }).limit(500);
       if (error) throw error;
       return data || [];
+    },
+
+    async setUserRole(userId, role) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_set_user_role', { p_user_id: userId, p_role: role });
+      if (error) throw error;
+      return data;
+    },
+
+    async warnUser(userId, reason = '') {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_warn_user', { p_user_id: userId, p_reason: String(reason).slice(0, 500) });
+      if (error) throw error;
+      return data;
     },
 
     async getMaintenance() {
