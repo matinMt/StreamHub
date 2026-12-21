@@ -124,6 +124,12 @@
         <div><div class="toggle-label" data-i18n="maintenance_mode">🚧 حالت تعمیر و نگهداری</div><div class="toggle-desc" data-i18n="maintenance_desc">با فعال کردن این گزینه، صفحات اصلی فقط پیام تعطیلی نمایش می‌دهند و همه استریم‌ها آفلاین می‌شوند.</div></div>
         <label class="switch"><input type="checkbox" id="maintenanceToggle"><span class="slider-round"></span></label>
       </div>
+      <div class="toggle-switch update-window-control">
+        <div><div class="toggle-label">🚀 <span data-i18n="site_update_mode">حالت بروزرسانی سایت</span></div><div class="toggle-desc" data-i18n="site_update_desc">سایت برای کاربران نمایش بروزرسانی می‌دهد؛ Owner و Admin همچنان به سایت دسترسی دارند.</div></div>
+        <label class="switch"><input type="checkbox" id="siteUpdateToggle"><span class="slider-round"></span></label>
+      </div>
+      <label class="update-duration-label" for="siteUpdateMinutes" data-i18n="update_duration">مدت بروزرسانی (دقیقه)</label>
+      <div class="update-duration-row"><input id="siteUpdateMinutes" type="number" min="1" max="1440" value="10"><span id="siteUpdateCountdown" aria-live="polite"></span></div>
       <div id="maintenanceStatus" style="margin-top: 12px;"></div>
     </div>
 
@@ -221,6 +227,11 @@
     catch (_) {}
     const toggle = document.getElementById('maintenanceToggle');
     if (toggle) toggle.checked = isMaintenance;
+    const updateToggle=document.getElementById('siteUpdateToggle');
+    if(updateToggle) updateToggle.checked=!!state?.update_until&&new Date(state.update_until).getTime()>Date.now();
+    const end=state?.update_until?new Date(state.update_until).getTime():0;
+    const countdown=document.getElementById('siteUpdateCountdown');
+    if(countdown) countdown.textContent=end>Date.now()?`${Math.ceil((end-Date.now())/60000)} ${currentLang==='fa'?'دقیقه باقی‌مانده':'minutes left'}`:'';
     const statusDiv = document.getElementById('maintenanceStatus');
     if (statusDiv) statusDiv.innerHTML = isMaintenance ? `<span class="maintenance-badge">${adminText('active_state')}</span> ${adminText('maintenance_active')}` : `<span style="color:var(--success);">${adminText('inactive_state')}</span> ${adminText('maintenance_inactive')}`;
   }
@@ -235,6 +246,19 @@
       toggle.checked = !toggle.checked;
       alert('ذخیرهٔ حالت تعمیرات ناموفق بود. دسترسی Owner/Admin و اتصال Supabase را بررسی کنید.');
     } finally { toggle.disabled = false; }
+  });
+  document.getElementById('siteUpdateToggle')?.addEventListener('change',async event=>{
+    const toggle=event.currentTarget;toggle.disabled=true;
+    const minutes=Math.max(1,Math.min(1440,Number(document.getElementById('siteUpdateMinutes')?.value)||10));
+    try{
+      const state=await window.streamHubBackend.getMaintenance();
+      const until=toggle.checked?new Date(Date.now()+minutes*60000).toISOString():null;
+      await window.streamHubBackend.adminAction('toggle_maintenance',null,{enabled:toggle.checked,message:currentLang==='fa'?'سایت در حال بروزرسانی است. چند دقیقه دیگر برمی‌گردیم.':'The site is being updated. We will be back shortly.',update_until:until});
+      safeStorageSet('siteMaintenance',toggle.checked?'true':'false');
+      if(toggle.checked)safeStorageSet('siteMaintenanceUntil',String(Date.now()+minutes*60000));else safeStorageRemove('siteMaintenanceUntil');
+      await updateMaintenanceUI();
+    }catch(_){toggle.checked=!toggle.checked;alert(currentLang==='fa'?'ذخیره وضعیت بروزرسانی ناموفق بود.':'Could not save update mode.');}
+    finally{toggle.disabled=false;}
   });
 
   document.getElementById('refreshStatsBtn').addEventListener('click', loadStats);
@@ -456,13 +480,15 @@
     const stats = host.querySelector(':scope > .admin-stats');
     if (stats) makePanel('overview','admin_overview',currentLang==='fa'?'نمای کلی':'Overview',stats);
     const sectionFor = key => [...host.querySelectorAll(':scope > .admin-section-card')].find(card => card.querySelector('.admin-section-title')?.dataset.i18n === key);
-    for (const [id,key,fallback] of [['site-settings','site_settings',currentLang==='fa'?'تنظیمات سایت':'Site settings'],['users','user_management',currentLang==='fa'?'مدیریت کاربران':'User management'],['quick-actions','quick_actions',currentLang==='fa'?'اقدامات سریع':'Quick actions']]) {
+    for (const [id,key,fallback] of [['site-settings','site_settings',currentLang==='fa'?'تنظیمات سایت':'Site settings'],['users','user_management',currentLang==='fa'?'مدیریت کاربران':'User management']]) {
       const card = sectionFor(key); if (card) makePanel(id,key,fallback,card);
     }
+    const quickActions = sectionFor('quick_actions');
+    if (quickActions && stats) stats.appendChild(quickActions);
     nav.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
     workspace.append(nav, content);
     for (const panel of adminPanels) content.appendChild(panel);
-    const activatePanel = id => {
+      const activatePanel = id => {
       nav.querySelectorAll('.admin-tab').forEach(button => button.classList.toggle('active', button.dataset.tab === id));
       content.querySelectorAll('.admin-panel').forEach(panel => panel.classList.toggle('active-panel', panel.id === `${id}-tab`));
       if (id === 'reports') renderReports();
@@ -471,8 +497,9 @@
       if (id === 'blacklist') renderBlacklist();
       if (id === 'activity') renderAdminAudit();
     };
-    nav.querySelectorAll('.admin-tab').forEach(button => button.addEventListener('click', () => activatePanel(button.dataset.tab)));
-    activatePanel('overview');
+    const initialTab=nav.querySelector('[data-tab="overview"]');
+    nav.querySelectorAll('.admin-tab').forEach(button=>button.classList.toggle('active',button===initialTab));
+    content.querySelectorAll('.admin-panel').forEach(panel=>panel.classList.toggle('active-panel',panel.id==='overview-tab'));
   } else if (adminTabs) {
     adminTabs.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
   }
@@ -482,7 +509,7 @@
       btn.classList.add('active');
       const tabId = btn.dataset.tab;
       document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.remove('active-panel'));
-      document.getElementById(`${tabId}-tab`).classList.add('active-panel');
+      document.getElementById(`${tabId}-tab`)?.classList.add('active-panel');
       if (tabId === 'reports') renderReports();
       if (tabId === 'support') renderSupportTickets();
       if (tabId === 'streams') renderStreamManage();

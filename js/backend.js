@@ -322,7 +322,9 @@
       if (!client) return { enabled: false, message: '' };
       const { data, error } = await client.from('site_settings').select('value').eq('key', 'maintenance').maybeSingle();
       if (error) throw error;
-      return data?.value || { enabled: false, message: '' };
+      const value=data?.value||{enabled:false,message:''};
+      if(value.update_until&&new Date(value.update_until).getTime()<=Date.now()) return { ...value, enabled:false, update_until:null };
+      return value;
     },
 
     async adminAction(action, streamId = null, payload = {}) {
