@@ -439,6 +439,43 @@
   }
 
   // ========== تب‌ها ==========
+  const adminTabs = document.querySelector('.admin-tabs');
+  const adminPanels = [...document.querySelectorAll('.admin-panel')];
+  if (adminTabs && adminPanels.length && !document.querySelector('.admin-workspace-layout')) {
+    const workspace = document.createElement('section'); workspace.className = 'admin-workspace-layout';
+    const nav = adminTabs, content = document.createElement('div'); content.className = 'admin-workspace-content';
+    const host = nav.parentNode; host.insertBefore(workspace, nav);
+    const makePanel = (id, key, fallback, contentNode) => {
+      const panel = document.createElement('section'); panel.id = `${id}-tab`; panel.className = 'admin-panel';
+      const heading = document.createElement('h2'); heading.className = 'admin-section-title'; heading.dataset.i18n = key; heading.textContent = fallback;
+      if (contentNode.classList.contains('admin-stats')) panel.appendChild(heading);
+      panel.appendChild(contentNode); content.appendChild(panel);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'admin-tab'; button.dataset.tab = id; button.dataset.i18n = key; button.textContent = fallback;
+      nav.appendChild(button);
+    };
+    const stats = host.querySelector(':scope > .admin-stats');
+    if (stats) makePanel('overview','admin_overview',currentLang==='fa'?'نمای کلی':'Overview',stats);
+    const sectionFor = key => [...host.querySelectorAll(':scope > .admin-section-card')].find(card => card.querySelector('.admin-section-title')?.dataset.i18n === key);
+    for (const [id,key,fallback] of [['site-settings','site_settings',currentLang==='fa'?'تنظیمات سایت':'Site settings'],['users','user_management',currentLang==='fa'?'مدیریت کاربران':'User management'],['quick-actions','quick_actions',currentLang==='fa'?'اقدامات سریع':'Quick actions']]) {
+      const card = sectionFor(key); if (card) makePanel(id,key,fallback,card);
+    }
+    nav.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
+    workspace.append(nav, content);
+    for (const panel of adminPanels) content.appendChild(panel);
+    const activatePanel = id => {
+      nav.querySelectorAll('.admin-tab').forEach(button => button.classList.toggle('active', button.dataset.tab === id));
+      content.querySelectorAll('.admin-panel').forEach(panel => panel.classList.toggle('active-panel', panel.id === `${id}-tab`));
+      if (id === 'reports') renderReports();
+      if (id === 'support') renderSupportTickets();
+      if (id === 'streams') renderStreamManage();
+      if (id === 'blacklist') renderBlacklist();
+      if (id === 'activity') renderAdminAudit();
+    };
+    nav.querySelectorAll('.admin-tab').forEach(button => button.addEventListener('click', () => activatePanel(button.dataset.tab)));
+    activatePanel('overview');
+  } else if (adminTabs) {
+    adminTabs.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
+  }
   document.querySelectorAll('.admin-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));

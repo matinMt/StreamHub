@@ -5,28 +5,29 @@ window.STREAMHUB_CATEGORIES = [
   { fa:'موسیقی', en:'Music', key:'music', icon:'🎵', color:'#28c7b7' },
   { fa:'ورزشی', en:'Sports', key:'sports', icon:'🏆', color:'#45aaf2' },
   { fa:'تکنولوژی', en:'Technology', key:'tech', icon:'🧠', color:'#40c9a2' },
-  { fa:'ماینکرفت', en:'Minecraft', icon:'⛏️', color:'#79b34b' },
-  { fa:'کانتر استرایک ۲', en:'Counter-Strike 2', icon:'🎯', color:'#d6a34b' },
-  { fa:'جی‌تی‌ای', en:'Grand Theft Auto', icon:'🚘', color:'#e59c35' },
-  { fa:'فورتنایت', en:'Fortnite', icon:'🪂', color:'#5975ed' },
-  { fa:'ولورانت', en:'VALORANT', icon:'🛡️', color:'#f15f6d' },
-  { fa:'لیگ آو لجندز', en:'League of Legends', icon:'⚔️', color:'#bd9b40' },
-  { fa:'دوتا ۲', en:'Dota 2', icon:'🩸', color:'#c45454' },
-  { fa:'ای‌ای اسپورتس اف‌سی', en:'EA SPORTS FC', icon:'⚽', color:'#58aa7b' },
-  { fa:'پابجی', en:'PUBG', icon:'🪖', color:'#bd794e' },
-  { fa:'ایپکس لجندز', en:'Apex Legends', icon:'🚀', color:'#dd5353' },
-  { fa:'انیمه', en:'Anime', icon:'🌸', color:'#d36ca4' },
-  { fa:'فیلم و سریال', en:'Movies & TV', icon:'🎬', color:'#9572dc' },
-  { fa:'آموزش', en:'Education', icon:'📚', color:'#37a7b3' },
-  { fa:'هنر و طراحی', en:'Art & Design', icon:'🎨', color:'#e78c56' },
-  { fa:'پادکست', en:'Podcasts', icon:'🎙️', color:'#7c87d8' }
+  { fa:'ماینکرفت', en:'Minecraft', key:'minecraft', icon:'⛏️', color:'#79b34b' },
+  { fa:'کانتر استرایک ۲', en:'Counter-Strike 2', key:'cs2', icon:'🎯', color:'#d6a34b' },
+  { fa:'جی‌تی‌ای', en:'Grand Theft Auto', key:'gta', icon:'🚘', color:'#e59c35' },
+  { fa:'فورتنایت', en:'Fortnite', key:'fortnite', icon:'🪂', color:'#5975ed' },
+  { fa:'ولورانت', en:'VALORANT', key:'valorant', icon:'🛡️', color:'#f15f6d' },
+  { fa:'لیگ آو لجندز', en:'League of Legends', key:'lol', icon:'⚔️', color:'#bd9b40' },
+  { fa:'دوتا ۲', en:'Dota 2', key:'dota2', icon:'🩸', color:'#c45454' },
+  { fa:'ای‌ای اسپورتس اف‌سی', en:'EA SPORTS FC', key:'ea-fc', icon:'⚽', color:'#58aa7b' },
+  { fa:'پابجی', en:'PUBG', key:'pubg', icon:'🪖', color:'#bd794e' },
+  { fa:'ایپکس لجندز', en:'Apex Legends', key:'apex', icon:'🚀', color:'#dd5353' },
+  { fa:'انیمه', en:'Anime', key:'anime', icon:'🌸', color:'#d36ca4' },
+  { fa:'فیلم و سریال', en:'Movies & TV', key:'movies', icon:'🎬', color:'#9572dc' },
+  { fa:'آموزش', en:'Education', key:'education', icon:'📚', color:'#37a7b3' },
+  { fa:'هنر و طراحی', en:'Art & Design', key:'art', icon:'🎨', color:'#e78c56' },
+  { fa:'پادکست', en:'Podcasts', key:'podcasts', icon:'🎙️', color:'#7c87d8' }
 ];
 window.renderStreamHubCategories = function (container, { limit = Infinity } = {}) {
   if (!container) return;
   const categories = window.STREAMHUB_CATEGORIES.slice(0, limit);
   container.innerHTML = categories.map(cat => {
     const title = currentLang === 'en' ? cat.en : cat.fa;
-    return `<button type="button" class="category-card category-art-card" data-category-name="${escapeHtml(cat.fa)}" style="--category-accent:${cat.color}" onclick="filterByCategory(this.dataset.categoryName)"><span class="category-art-icon" aria-hidden="true">${cat.icon}</span><span class="category-info"><span class="category-name">${escapeHtml(title)}</span></span></button>`;
+    const click = document.body.classList.contains('page-categories') ? '' : ' onclick="filterByCategory(this.dataset.categoryName)"';
+    return `<button type="button" class="category-card category-art-card" data-category-name="${escapeHtml(cat.fa)}" style="--category-accent:${cat.color}"${click}><span class="category-art-icon" aria-hidden="true">${cat.icon}</span><span class="category-info"><span class="category-name">${escapeHtml(title)}</span></span></button>`;
   }).join('');
 };
 
@@ -450,7 +451,8 @@ let streamsData = [
 streamsData.forEach(stream => {
   stream.demoMode = true;
   stream.live = true;
-  stream.viewers = Math.floor(35 + Math.random() * 145);
+  const storedDemoViewers = Number(safeStorageGet(`demo_viewers_${stream.id}`));
+  stream.viewers = Number.isFinite(storedDemoViewers) && storedDemoViewers > 0 ? storedDemoViewers : 38 + ((Number(stream.id) * 29) % 112);
   stream.currentViewers = stream.viewers;
 });
 
@@ -725,6 +727,12 @@ function renderRemoteChatMessages(streamId, rows, canModerate = false) {
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
     return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div>${canModerate&&row.id?'<button type="button" class="chat-user-menu-trigger" aria-label="Moderate user" title="Moderation options">⋯</button>':''}</div>`;
   }).join('');
+  container.querySelectorAll('.chat-avatar img').forEach(image => {
+    image.addEventListener('error', () => {
+      const label = image.closest('.chat-message-item')?.querySelector('.chat-username')?.textContent?.trim() || '👤';
+      image.replaceWith(document.createTextNode(label.slice(0, 1).toUpperCase()));
+    }, { once: true });
+  });
   container.querySelectorAll('.chat-user-trigger,.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();const row=button.closest('[data-chat-message-id]');showChatUserPopover(row,streamId,canModerate);}));
   requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
 }
@@ -733,9 +741,13 @@ function showChatUserPopover(row,streamId,canModerate){
   document.querySelector('.chat-user-popover')?.remove();if(!row)return;
   const popup=document.createElement('div');popup.className='chat-user-popover';
   const userId=row.dataset.chatUserId;const body=row.dataset.chatBody;const name=row.querySelector('.chat-username')?.textContent||'User';
-  popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button>`:''}`;
-  row.appendChild(popup);
-  popup.addEventListener('click',async event=>{const action=event.target.closest('button')?.dataset.action;if(!action)return;try{if(action==='copy'){await navigator.clipboard.writeText(body);popup.remove();return;}if(action==='timeout'){const minutes=Number(prompt(currentLang==='fa'?'مدت محدودیت به دقیقه (۱ تا ۱۰۰۸۰):':'Timeout duration in minutes (1–10080):','10'));if(!Number.isFinite(minutes)||minutes<1)return;await window.streamHubBackend.timeoutChatUser(streamId,userId,minutes,'Chat moderation');alert(currentLang==='fa'?'محدودیت چت ثبت شد.':'User timed out.');}if(action==='delete'){await window.streamHubBackend.moderateChatMessage(Number(row.dataset.chatMessageId));row.remove();}}catch(_){alert(currentLang==='fa'?'این اقدام انجام نشد؛ دسترسی مدیریت یا migration چت را بررسی کن.':'Action failed. Check channel permissions and the chat moderation migration.');}finally{popup.remove();}});
+  const globalAdmin=isSiteAdmin();
+  popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button>`:''}${globalAdmin&&userId&&userId!==window.streamHubBackend?.user?.id?`<button type="button" class="danger-action" data-action="ban-account">${currentLang==='fa'?'مسدودسازی دائمی حساب':'Permanently ban account'}</button>`:''}`;
+  document.body.appendChild(popup);
+  const rect=row.getBoundingClientRect(),popupWidth=Math.min(250,window.innerWidth-20),popupHeight=popup.offsetHeight;
+  const preferredLeft=currentLang==='fa'?rect.right-popupWidth:rect.left;
+  popup.style.position='fixed';popup.style.width=`${popupWidth}px`;popup.style.left=`${Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10))}px`;popup.style.top=`${Math.max(10,Math.min(rect.top,window.innerHeight-popupHeight-10))}px`;
+  popup.addEventListener('click',async event=>{const action=event.target.closest('button')?.dataset.action;if(!action)return;try{if(action==='copy'){await navigator.clipboard.writeText(body);popup.remove();return;}if(action==='timeout'){const minutes=Number(prompt(currentLang==='fa'?'مدت محدودیت به دقیقه (۱ تا ۱۰۰۸۰):':'Timeout duration in minutes (1–10080):','10'));if(!Number.isFinite(minutes)||minutes<1)return;await window.streamHubBackend.timeoutChatUser(streamId,userId,minutes,'Chat moderation');alert(currentLang==='fa'?'محدودیت چت ثبت شد.':'User timed out.');}if(action==='delete'){await window.streamHubBackend.moderateChatMessage(Number(row.dataset.chatMessageId));row.remove();}if(action==='ban-account'){const ok=confirm(currentLang==='fa'?`حساب ${name} برای همیشه مسدود شود؟`:`Permanently ban ${name}'s account?`);if(!ok)return;await window.streamHubBackend.adminAction('ban_account',null,{user_id:userId});alert(currentLang==='fa'?'حساب کاربر مسدود شد.':'Account permanently banned.');}}catch(_){alert(currentLang==='fa'?'این اقدام انجام نشد؛ دسترسی مدیریت یا migration چت را بررسی کن.':'Action failed. Check channel permissions and the chat moderation migration.');}finally{popup.remove();}});
   const close=event=>{if(!popup.contains(event.target)){popup.remove();document.removeEventListener('click',close);}};setTimeout(()=>document.addEventListener('click',close),0);
 }
 
@@ -799,9 +811,9 @@ async function initRemoteStreamChat(streamId) {
     window.__streamHubPresence = await backend.joinPresence(streamId, viewers => {
       window.__streamHubOnlineViewers = viewers;
       const stream = streamsData.find(item => item.id === streamId);
-      if (stream) stream.currentViewers = stream.viewers = viewers.length;
+      if (stream && !stream.demoMode) stream.currentViewers = stream.viewers = viewers.length;
       const count = document.getElementById('liveViewCount');
-      if (count) count.textContent = `👁️ ${viewers.length.toLocaleString()}`;
+      if (count && stream && !stream.demoMode) animateViewerCount(count, viewers.length);
     });
   } catch (_) { /* Presence is optional until realtime is enabled in the project. */ }
 }
@@ -1147,9 +1159,18 @@ function loadProfilePageData() {
   const rawProfileId = params.get("id");
   const profileId = rawProfileId && /^\d+$/.test(rawProfileId) ? Number(rawProfileId) : 0;
   const streamer = streamsData.find(s => s.id === profileId);
-  const account = window.streamHubBackend?.profile;
+  const backend = window.streamHubBackend;
+  if (!profileId && backend?.configured && !document.documentElement.dataset.profileAuthResolved) {
+    backend.ready.then(() => {
+      document.documentElement.dataset.profileAuthResolved = 'true';
+      if (!backend.user) location.replace(`login.html?next=${encodeURIComponent(location.href)}`);
+      else loadProfilePageData();
+    });
+    return;
+  }
+  const account = backend?.profile;
   const currentUser = String(account?.username || '').toLowerCase();
-  if (!profileId && !window.streamHubBackend?.user) { location.replace(`login.html?next=${encodeURIComponent(location.href)}`); return; }
+  if (!profileId && backend?.configured && !backend.user) { location.replace(`login.html?next=${encodeURIComponent(location.href)}`); return; }
   const isOwn = !profileId || (currentUser && currentUser === String(streamer?.streamer || '').toLowerCase());
   const savedAvatar = isOwn ? (account?.avatar_url || safeStorageGet('userAvatar')) : streamer?.avatarImg;
   const profileAvatar = document.getElementById('profileAvatarDisplay');
@@ -1179,6 +1200,11 @@ function loadProfilePageData() {
 
 function translatePage() {
   const t = translations[currentLang];
+  document.querySelectorAll('#settingsDefaultCategory,#dashboardStreamCategory').forEach(select => {
+    const saved = (select.dataset.settingStorage && safeStorageGet(select.dataset.settingStorage)) || select.value;
+    select.innerHTML = (window.STREAMHUB_CATEGORIES || []).map(cat => `<option value="${escapeHtml(cat.fa)}">${escapeHtml(currentLang === 'en' ? cat.en : cat.fa)}</option>`).join('');
+    if (saved && [...select.options].some(option => option.value === saved)) select.value = saved;
+  });
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
     if (!Object.prototype.hasOwnProperty.call(t, key)) return;
@@ -1226,6 +1252,7 @@ function setLanguage(lang) {
   safeStorageSet("lang", lang);
   document.body.classList.toggle("ltr", lang === "en");
   translatePage();
+  window.dispatchEvent(new CustomEvent('streamhub:language-change', { detail: { lang } }));
   ensureReportModal();
   renderFollowedSidebar();
   renderStreams();
@@ -1509,6 +1536,8 @@ function initSharedNavigation() {
       hamburger.setAttribute('aria-expanded', 'false');
       header.insertBefore(hamburger, header.firstChild);
     }
+    hamburger.type = 'button';
+    hamburger.setAttribute('aria-controls', 'mobileSideMenu');
     let overlay = document.getElementById('menuOverlay');
     if (!overlay) { overlay = document.createElement('div'); overlay.className = 'menu-overlay'; overlay.id = 'menuOverlay'; document.body.appendChild(overlay); }
     let drawer = document.getElementById('mobileSideMenu');
@@ -1570,7 +1599,9 @@ function initSharedNavigation() {
 function updateHeaderAvatar() {
   const backend = window.streamHubBackend;
   const metadata = backend?.user?.user_metadata || {};
-  const userAvatar = safeImageUrl(backend?.profile?.avatar_url || metadata.avatar_url || metadata.picture || safeStorageGet('userAvatar'));
+  const userAvatar = safeImageUrl(backend?.configured
+    ? (backend.profile?.avatar_url || (backend.profile ? metadata.avatar_url || metadata.picture : null))
+    : safeStorageGet('userAvatar'));
   const profileTrigger = document.querySelector('.profile-trigger');
   const bottomProfileIcon = document.querySelector('.bottom-nav-item[data-page="profile"] span:first-child');
   const bottomAvatar = userAvatar;
@@ -1874,6 +1905,7 @@ function startDemoViewerTicker() {
       const baseline = Number(stream.viewers) || 40;
       stream.viewers = Math.max(1, Math.round(baseline + (Math.random() - .5) * Math.max(12, baseline * .18)));
       stream.currentViewers = stream.viewers;
+      safeStorageSet(`demo_viewers_${stream.id}`, String(stream.viewers));
       document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => animateViewerCount(el, stream.viewers, { compact: true }));
       document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => animateViewerCount(el, stream.viewers));
       if (location.pathname.endsWith('/stream.html') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
@@ -1891,10 +1923,12 @@ function updateAuthenticatedHeader() {
   if (backend.user) {
     const metadata=backend.user.user_metadata || {};
     const emailName=String(backend.user.email || '').split('@')[0];
-    const displayName=backend.profile?.display_name || backend.profile?.username || metadata.display_name || metadata.username || emailName || 'User';
+    const displayName=backend.profile?.display_name || backend.profile?.username || (backend.profile ? metadata.display_name || metadata.username || emailName : (currentLang === 'fa' ? 'کاربر' : 'User'));
     trigger.classList.remove('profile-trigger-guest');
     trigger.setAttribute('aria-label', displayName);
-    const avatar = safeImageUrl(backend.profile?.avatar_url || metadata.avatar_url || metadata.picture || safeStorageGet('userAvatar'));
+    const avatar = safeImageUrl(backend.configured
+      ? (backend.profile?.avatar_url || (backend.profile ? metadata.avatar_url || metadata.picture : null))
+      : safeStorageGet('userAvatar'));
     trigger.innerHTML = avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<span>${escapeHtml(displayName.slice(0,2).toUpperCase())}</span>`;
     const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
     if (menu) menu.hidden=false;
@@ -1929,6 +1963,16 @@ function updateAuthenticatedHeader() {
     const label=link.querySelector('span');
     if(label) label.textContent=backend.user?(currentLang==='fa'?'پروفایل':'Profile'):(currentLang==='fa'?'ورود / ثبت‌نام':'Sign in / Sign up');
   });
+  const drawer = document.getElementById('mobileSideMenu');
+  if (drawer) {
+    let adminLink = drawer.querySelector('.admin-menu-link');
+    if (isSiteAdmin() && !adminLink) {
+      adminLink = document.createElement('a');
+      adminLink.href = 'admin-panel.html'; adminLink.className = 'admin-menu-link';
+      adminLink.innerHTML = `<span class="drawer-icon" aria-hidden="true">🛡️</span><span>${escapeHtml(translations[currentLang].site_admin_panel || 'پنل مدیریت سایت')}</span>`;
+      drawer.appendChild(adminLink);
+    } else if (!isSiteAdmin()) adminLink?.remove();
+  }
   document.querySelectorAll('.dropdown-menu .dropdown-item[onclick*="index.html"]').forEach(item => {
     item.onclick = event => streamHubLogout(event);
     item.hidden = !backend.user;
@@ -1938,6 +1982,7 @@ function updateAuthenticatedHeader() {
   addExtraProfileLinks();
   if (location.pathname.toLowerCase().endsWith('/stream.html')) loadStreamPage();
   document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
+  updateHeaderAvatar();
   if (location.pathname.includes('profile.html')) loadProfilePageData();
   if (location.pathname.includes('support.html')) loadTickets();
 }

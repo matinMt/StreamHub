@@ -103,6 +103,10 @@
           </div>
         </div>
       `).join('');
+      container.querySelectorAll('.chat-avatar img').forEach(image => image.addEventListener('error', () => {
+        const name = image.closest('.chat-message-item')?.querySelector('.chat-username')?.textContent?.replace(/:$/, '').trim() || '👤';
+        image.replaceWith(document.createTextNode(name.slice(0, 1).toUpperCase()));
+      }, { once: true }));
       const scrollToLatest = () => { container.scrollTop = container.scrollHeight; };
       requestAnimationFrame(() => { scrollToLatest(); requestAnimationFrame(scrollToLatest); });
       setTimeout(scrollToLatest, 60);

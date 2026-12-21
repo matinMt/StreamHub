@@ -299,16 +299,6 @@
           <button class="btn-streamer btn-donate-new" id="donateBtnNew">💝 دونیت</button>
         </div>
       </div>
-      <div class="thumbnail-upload">
-        <h4 data-i18n="upload_thumbnail">آپلود تامنیل استریم</h4>
-        <input type="file" id="thumbnailUpload" accept="image/*">
-        <img class="thumbnail-preview" id="thumbnailPreview" style="display:none;">
-      </div>
-      <div class="thumbnail-upload">
-        <h4 data-i18n="upload_avatar">آپلود عکس پروفایل</h4>
-        <input type="file" id="avatarUpload" accept="image/*">
-        <img class="thumbnail-preview" id="avatarPreview" style="display:none;">
-      </div>
     </div>
 
     <!-- بخش چت -->
@@ -468,7 +458,7 @@
     const container = document.getElementById('emojiList');
     if (!container) return;
     const emojiArray = emojis[currentEmojiCategory];
-    container.innerHTML = emojiArray.map(emoji => `<span class="emoji-item">${emoji}</span>`).join('');
+    container.innerHTML = emojiArray.slice(0, 64).map(emoji => `<button type="button" class="emoji-item" aria-label="${emoji}">${emoji}</button>`).join('');
     document.querySelectorAll('.emoji-cat').forEach(btn => {
       if (btn.dataset.cat === currentEmojiCategory) btn.classList.add('active');
       else btn.classList.remove('active');
@@ -492,10 +482,13 @@
     const emojiList = document.getElementById('emojiList');
     if (emojiList) {
       emojiList.addEventListener('click', (e) => {
-        if (e.target.classList.contains('emoji-item')) {
+        if (e.target.closest('.emoji-item')) {
           const input = document.getElementById('chatInput');
-          input.value += e.target.innerText;
+          const emoji = e.target.closest('.emoji-item').textContent;
+          const start = input.selectionStart ?? input.value.length, end = input.selectionEnd ?? input.value.length;
+          input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
           input.focus();
+          input.setSelectionRange(start + emoji.length, start + emoji.length);
         }
       });
     }
