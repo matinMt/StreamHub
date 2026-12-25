@@ -215,6 +215,13 @@
       return data;
     },
 
+    async banChatUser(streamId, userId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_ban_chat_user', { p_stream_id: Number(streamId), p_user_id: userId });
+      if (error) throw error;
+      return data;
+    },
+
     async timeoutChatUser(streamId, userId, minutes = 10, reason = '') {
       if (!client || !user) throw new Error('LOGIN_REQUIRED');
       const { data, error } = await client.rpc('streamhub_timeout_chat_user', {
@@ -267,6 +274,13 @@
       if (!message || message.length > 4000) throw new Error('TICKET_LENGTH');
       const { error } = await client.from('support_replies').insert({ ticket_id: Number(ticketId), author_id: user.id, body: message });
       if (error) throw error;
+    },
+
+    async closeTicket(ticketId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const { data, error } = await client.rpc('streamhub_close_ticket', { p_ticket_id: Number(ticketId) });
+      if (error) throw error;
+      return data;
     },
 
     async listSupportTickets() {
@@ -323,8 +337,26 @@
       const { data, error } = await client.from('site_settings').select('value').eq('key', 'maintenance').maybeSingle();
       if (error) throw error;
       const value=data?.value||{enabled:false,message:''};
-      if(value.update_until&&new Date(value.update_until).getTime()<=Date.now()) return { ...value, enabled:false, update_until:null };
-      return value;
+      const { data: schedule, error: scheduleError } = await client.from('site_update_schedule').select('enabled,message,ends_at').eq('singleton', true).maybeSingle();
+      if (scheduleError && scheduleError.code !== '42P01') throw scheduleError;
+      const updateUntil=schedule?.ends_at||null;
+      const updateActive=!!schedule?.enabled&&!!updateUntil&&new Date(updateUntil).getTime()>Date.now();
+      return { ...value, enabled: !!value.enabled, update_until:updateActive?updateUntil:null, update_mode:updateActive };
+    },
+
+    async setSiteUpdate(enabled, until, message) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      if (!['owner','admin'].includes(profile?.role)) throw new Error('OWNER_ADMIN_ONLY');
+      const { data, error } = await client.rpc('streamhub_set_site_update', { p_enabled: !!enabled, p_ends_at: until, p_message: String(message||'').slice(0,500) });
+      if (error) throw error;
+      return data;
+    },
+
+    async setMaintenance(enabled, message) {
+      if (!client || !user || !['owner','admin'].includes(profile?.role)) throw new Error('OWNER_ADMIN_ONLY');
+      const { data, error } = await client.rpc('streamhub_set_maintenance_mode', { p_enabled: !!enabled, p_message: String(message||'').slice(0,300) });
+      if (error) throw error;
+      return data;
     },
 
     async adminAction(action, streamId = null, payload = {}) {

@@ -3536,6 +3536,48 @@ body.streamhub-shell .modal.admin-modal .modal-content { position:relative; z-in
 .emoji-item:hover,.fullchat-emoji-item:hover { background:rgba(145,71,255,.18); transform:scale(1.06); }
 .fullchat-emoji-picker { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 html.no-liquid-glass body.streamhub-shell * { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* Shared controls and the administration workspace */
+.admin-page .admin-workspace-layout > .admin-tabs{gap:6px;padding:12px;background:var(--bg-card);box-shadow:0 12px 28px #0002}
+.admin-page .admin-tabs .admin-tab{display:flex;align-items:center;min-height:44px;padding:11px 14px;border:1px solid transparent;color:var(--text-secondary);transition:background .18s,color .18s,transform .18s}
+.admin-page .admin-tabs .admin-tab:hover{background:rgba(145,71,255,.12);color:var(--text-primary)}
+.admin-page .admin-tabs .admin-tab.active{background:linear-gradient(110deg,#8543ea,#aa65ff);color:#fff;box-shadow:0 5px 16px #9147ff38}
+.admin-page .admin-workspace-content>.admin-panel{border-radius:20px;min-width:0;box-shadow:0 12px 35px #0002}
+.admin-page .admin-stat-card,.admin-page .admin-section-card,.admin-page .user-item,.admin-page .report-item{border:1px solid var(--border-color);background:var(--bg-card);border-radius:16px}
+.admin-page .admin-stat-number{font-variant-numeric:tabular-nums}
+.admin-page .admin-section-card{box-shadow:none}
+.admin-page .user-item:hover,.admin-page .report-item:hover,.admin-page .stream-manage-item:hover{transform:none;border-color:var(--primary)}
+.maintenance-notice{position:relative;z-index:30;padding:9px 16px;text-align:center;color:#fff;background:linear-gradient(100deg,#6432ad,#9147ff);font-size:13px;font-weight:700}
+.chat-user-popover{direction:inherit;box-sizing:border-box;animation:sh-pop .16s ease-out both}
+@keyframes sh-pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.chat-user-popover button{background:transparent;border:0;color:var(--text-primary);cursor:pointer}
+.chat-user-popover button:focus-visible{outline:2px solid var(--primary)}
+.fullchat-page .fullchat-input-area,.streamhub-shell .chat-input-area{border-top:1px solid var(--border-color);gap:8px}
+.fullchat-page .fullchat-input-wrap{border-radius:24px!important;min-width:0;box-sizing:border-box}
+.fullchat-page .fullchat-input-area input{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;min-width:0}
+.fullchat-page .fullchat-emoji-toggle{background:rgba(145,71,255,.18)!important;border-radius:18px!important;color:var(--text-primary)!important}
+.fullchat-emoji-list button,.chat-emoji-item{touch-action:manipulation}
+@media(max-width:768px){
+ .admin-page .admin-workspace-layout>.admin-tabs{padding:6px;box-shadow:none;overscroll-behavior-x:contain}
+ .admin-page .admin-tabs .admin-tab{min-height:38px;padding:7px 10px;white-space:nowrap}
+ .admin-page .admin-workspace-content>.admin-panel{padding:12px!important;border-radius:14px}
+ .admin-page .admin-section-card{padding:13px!important}
+ .chat-user-popover{max-height:55dvh!important;overscroll-behavior:contain}
+ .fullchat-page .fullchat-emoji-list{grid-template-columns:repeat(auto-fit,minmax(38px,1fr));max-height:32dvh;overscroll-behavior:contain}
+}
+@media(prefers-reduced-motion:reduce){.chat-user-popover{animation:none!important}.admin-page .admin-tabs .admin-tab{transition:none!important}}
+#siteMaintenanceGate{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,rgba(145,71,255,.2),transparent 55%),var(--bg-primary,#100d16);color:var(--text-primary,#f5edff)}
+.maintenance-gate-card{width:min(560px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:1px solid var(--border-color,rgba(190,145,255,.35));border-radius:26px;background:var(--bg-card,#1d1727);box-shadow:0 28px 90px rgba(0,0,0,.42);animation:streamhub-empty-arrive .45s cubic-bezier(.2,.8,.2,1) both}
+.maintenance-gate-icon{display:inline-grid;place-items:center;width:70px;height:70px;border-radius:22px;background:rgba(145,71,255,.18);font-size:34px;animation:streamhub-signal 2.4s ease-in-out infinite}
+.maintenance-gate-card h1{margin:18px 0 10px;font-size:clamp(24px,5vw,36px)}.maintenance-gate-card p{margin:0;color:var(--text-secondary,#c4b8d2);line-height:1.9}
+body.page-categories .main-header .logo-area,body.page-categories .main-header .logo-area a,body.page-categories .main-header .logo-text{ text-decoration:none!important;border-bottom:0!important;box-shadow:none!important }
+body.page-categories .main-header .logo-area::after,body.page-categories .main-header .logo-text::after{display:none!important;content:none!important}
+body.admin-page .admin-tab{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,color .2s ease,box-shadow .2s ease}
+body.admin-page .admin-tab:hover{transform:translateX(-2px);background:rgba(145,71,255,.12);color:var(--text-primary)}
+body.admin-page .admin-tab.active{transform:translateX(-2px);box-shadow:0 8px 22px rgba(145,71,255,.2)}
+@media(max-width:768px){body.streamhub-shell.page-categories .category-directory{padding-top:8px!important}.maintenance-gate-card{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.maintenance-gate-icon,body.admin-page .admin-tab{animation:none!important;transition:none!important}}
+.ticket-close-btn{border:1px solid rgba(255,100,125,.35)!important;background:rgba(255,70,105,.12)!important;color:#ff8293!important}.ticket-closed{opacity:.82}.chat-user-popover{position:fixed!important;z-index:15050!important;display:grid!important;gap:5px!important;padding:8px!important;border-radius:15px!important;background:var(--bg-card,#21192c)!important;border:1px solid var(--border-color)!important;box-shadow:0 18px 48px rgba(0,0,0,.5)!important}.chat-user-popover button{min-height:40px;padding:9px 12px!important;border-radius:10px!important;text-align:start!important}.chat-user-popover .danger-action{background:rgba(255,67,98,.12)!important}.fullchat-page .fullchat-input-area{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border-color);background:var(--bg-card)}.fullchat-page .fullchat-input-wrap{display:flex;align-items:center;min-height:46px;padding:3px 8px;border:1px solid var(--border-color);border-radius:24px;background:var(--bg-primary)}.fullchat-page .fullchat-input-area input{flex:1;min-height:38px;background:transparent;color:var(--text-primary);font:inherit}.fullchat-page #fullchatSendBtn{min-width:46px;width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;transition:transform .2s,filter .2s}.fullchat-page #fullchatSendBtn:hover{transform:translateY(-2px);filter:brightness(1.12)}.fullchat-page .fullchat-emoji-picker{inset-inline-start:12px;inset-inline-end:auto;right:auto;bottom:calc(100% + 8px);max-height:min(55dvh,360px);overflow:auto}.fullchat-page .fullchat-emoji-list{grid-template-columns:repeat(auto-fit,minmax(36px,1fr));max-height:210px}.fullchat-page .fullchat-emoji-list button{border-radius:9px;transition:transform .12s,background .12s}.fullchat-page .fullchat-emoji-list button:hover{transform:scale(1.12);background:rgba(145,71,255,.16)}
 @media (max-width:768px) {
   body.streamhub-shell .main-header,
   body.streamhub-shell:not(.ltr) .main-header,
@@ -4198,7 +4240,7 @@ body.streamhub-shell .mobile-side-menu { overscroll-behavior: contain; -webkit-o
     transform:none !important; z-index:13000 !important;
   }
   body.streamhub-shell .main-container { padding-top:64px !important; }
-  body.streamhub-shell.page-categories .category-directory { padding-top:66px !important; }
+  body.streamhub-shell.page-categories .category-directory { padding-top:8px !important; }
   body.streamhub-shell .mobile-side-menu.active { z-index:12995 !important; }
   body.streamhub-shell.page-stream .stream-page { display:flex !important; flex-direction:column !important; }
   body.streamhub-shell.page-stream .video-column { display:contents !important; }

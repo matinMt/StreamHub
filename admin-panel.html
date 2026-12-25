@@ -223,7 +223,8 @@
 
   async function updateMaintenanceUI() {
     let isMaintenance = safeStorageGet('siteMaintenance') === 'true';
-    try { const state = await window.streamHubBackend.getMaintenance(); isMaintenance = !!state.enabled; }
+    let state={enabled:isMaintenance};
+    try { state = await window.streamHubBackend.getMaintenance(); isMaintenance = !!state.enabled; }
     catch (_) {}
     const toggle = document.getElementById('maintenanceToggle');
     if (toggle) toggle.checked = isMaintenance;
@@ -239,7 +240,7 @@
   document.getElementById('maintenanceToggle').addEventListener('change', async (e) => {
     const toggle = e.target; toggle.disabled = true;
     try {
-      await window.streamHubBackend.adminAction('toggle_maintenance', null, { enabled: toggle.checked, message: 'StreamHub is under maintenance. Please check back soon.' });
+      await window.streamHubBackend.setMaintenance(toggle.checked, currentLang==='fa'?'سایت در حال تعمیر است؛ پخش زنده موقتاً غیرفعال شده.':'Maintenance is active; live broadcasts are disabled.');
       safeStorageSet('siteMaintenance', toggle.checked ? 'true' : 'false');
       await updateMaintenanceUI();
     } catch (error) {
@@ -251,11 +252,10 @@
     const toggle=event.currentTarget;toggle.disabled=true;
     const minutes=Math.max(1,Math.min(1440,Number(document.getElementById('siteUpdateMinutes')?.value)||10));
     try{
-      const state=await window.streamHubBackend.getMaintenance();
       const until=toggle.checked?new Date(Date.now()+minutes*60000).toISOString():null;
-      await window.streamHubBackend.adminAction('toggle_maintenance',null,{enabled:toggle.checked,message:currentLang==='fa'?'سایت در حال بروزرسانی است. چند دقیقه دیگر برمی‌گردیم.':'The site is being updated. We will be back shortly.',update_until:until});
-      safeStorageSet('siteMaintenance',toggle.checked?'true':'false');
-      if(toggle.checked)safeStorageSet('siteMaintenanceUntil',String(Date.now()+minutes*60000));else safeStorageRemove('siteMaintenanceUntil');
+      await window.streamHubBackend.setSiteUpdate(toggle.checked,until,currentLang==='fa'?'سایت در حال بروزرسانی است. چند دقیقه دیگر برمی‌گردیم.':'The site is being updated. We will be back shortly.');
+      if(toggle.checked)safeStorageSet('siteUpdateUntil',String(new Date(until).getTime()));else safeStorageRemove('siteUpdateUntil');
+      applyMaintenanceMode();
       await updateMaintenanceUI();
     }catch(_){toggle.checked=!toggle.checked;alert(currentLang==='fa'?'ذخیره وضعیت بروزرسانی ناموفق بود.':'Could not save update mode.');}
     finally{toggle.disabled=false;}
@@ -347,10 +347,11 @@
       const rows=await window.streamHubBackend.listSupportTickets();
       if(!rows.length){box.innerHTML=`<p>${currentLang==='fa'?'تیکتی ثبت نشده است.':'No support tickets.'}</p>`;return;}
       const threads=await Promise.all(rows.map(row=>window.streamHubBackend.listTicketReplies(row.id)));
-      box.innerHTML=rows.map((ticket,index)=>`<article class="report-item"><div class="report-header"><strong>#${ticket.id} · ${escapeHtml(ticket.subject)}</strong><span class="badge">${escapeHtml(ticket.status)}</span></div><small>${currentLang==='fa'?'کاربر':'User'} ${escapeHtml(String(ticket.user_id).slice(0,8))} · ${escapeHtml(new Date(ticket.updated_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</small><div class="ticket-thread">${(threads[index]||[]).map(reply=>`<p><strong>${escapeHtml(reply.profiles?.display_name||reply.profiles?.username||(reply.author_id===window.streamHubBackend.user?.id?(currentLang==='fa'?'مدیریت':'Staff'):(currentLang==='fa'?'کاربر':'User')))}</strong><br>${escapeHtml(reply.body)}</p>`).join('')}</div><div class="ticket-reply-row"><input id="adminTicketReply_${Number(ticket.id)}" maxlength="4000" placeholder="${currentLang==='fa'?'پاسخ مدیریت…':'Staff reply…'}"><button class="btn-sm" type="button" onclick="adminReplyTicket(${Number(ticket.id)})">${currentLang==='fa'?'ارسال پاسخ':'Reply'}</button></div></article>`).join('');
+      box.innerHTML=rows.map((ticket,index)=>`<article class="report-item"><div class="report-header"><strong>#${ticket.id} · ${escapeHtml(ticket.subject)}</strong><span class="badge">${escapeHtml(ticket.status)}</span></div><small>${currentLang==='fa'?'کاربر':'User'} ${escapeHtml(String(ticket.user_id).slice(0,8))} · ${escapeHtml(new Date(ticket.updated_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</small><div class="ticket-thread">${(threads[index]||[]).map(reply=>`<p><strong>${escapeHtml(reply.profiles?.display_name||reply.profiles?.username||(reply.author_id===window.streamHubBackend.user?.id?(currentLang==='fa'?'مدیریت':'Staff'):(currentLang==='fa'?'کاربر':'User')))}</strong><br>${escapeHtml(reply.body)}</p>`).join('')}</div>${ticket.status==='closed'?`<p>${currentLang==='fa'?'تیکت بسته شده':'Ticket closed'}</p>`:`<div class="ticket-reply-row"><input id="adminTicketReply_${Number(ticket.id)}" maxlength="4000" placeholder="${currentLang==='fa'?'پاسخ مدیریت…':'Staff reply…'}"><button class="btn-sm" type="button" onclick="adminReplyTicket(${Number(ticket.id)})">${currentLang==='fa'?'ارسال پاسخ':'Reply'}</button><button class="btn-sm ticket-close-btn" type="button" onclick="adminCloseTicket(${Number(ticket.id)})">${currentLang==='fa'?'بستن تیکت':'Close ticket'}</button></div>`}</article>`).join('');
     }catch(_){box.innerHTML=`<p>${currentLang==='fa'?'بارگذاری تیکت‌ها ناموفق بود. migration پشتیبانی را اجرا کن.':'Could not load tickets. Apply the support migration.'}</p>`;}
   }
   window.adminReplyTicket=async id=>{const input=document.getElementById(`adminTicketReply_${id}`);if(!input?.value.trim())return;try{await window.streamHubBackend.staffReplyTicket(id,input.value);await renderSupportTickets();}catch(_){alert(currentLang==='fa'?'ارسال پاسخ ناموفق بود.':'Could not send staff reply.');}};
+  window.adminCloseTicket=async id=>{try{await window.streamHubBackend.closeTicket(id);await renderSupportTickets();}catch(_){alert(currentLang==='fa'?'بستن تیکت ناموفق بود.':'Could not close ticket.');}};
 
   window.setReportStatus = async (reportId,status) => { try { await window.streamHubBackend.adminAction('set_report_status',null,{report_id:reportId,status}); await renderReports(); } catch (_) { alert(currentLang==='fa'?'به‌روزرسانی گزارش ناموفق بود.':'Could not update report.'); } };
 
@@ -498,7 +499,8 @@
       if (id === 'activity') renderAdminAudit();
     };
     const initialTab=nav.querySelector('[data-tab="overview"]');
-    nav.querySelectorAll('.admin-tab').forEach(button=>button.classList.toggle('active',button===initialTab));
+    if (initialTab) nav.prepend(initialTab);
+      nav.querySelectorAll('.admin-tab').forEach(button=>button.classList.toggle('active',button===initialTab));
     content.querySelectorAll('.admin-panel').forEach(panel=>panel.classList.toggle('active-panel',panel.id==='overview-tab'));
   } else if (adminTabs) {
     adminTabs.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');

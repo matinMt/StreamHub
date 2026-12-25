@@ -453,12 +453,20 @@
     objects: ['📦','🎁','📱','💻','⌨️','🖥️','🖨️','🖱️','💾','💿','📀','🔋','📷','📸','📹','🎥','📽️','🎞️','📺','📻','🎙️','🎚️','🎛️','🧭','⏰','⌚','📡','🔦','🕯️','💡','🏮','🧯','🪣','🧹','🧺','🧻','🚽','🚿','🛁','🧼','🪒','🧽','🧴','🪥','🧷','🧸','🪀','🪁','🔮','🪄','🧿','💈','⚰️','⚱️','🗿','🪆','🪐','🌌','🌠','🎆','🎇','🎈','🎉','🎊','🎋','🎍','🎎','🎏','🎐','🎑','🎀','🎗️','🎟️','🎫','🎖️','🏆','🏅','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🥅','⛳','🪃','🤿','🛷','🎿','⛷️','🏂','🪂','🏋️','🏋️‍♂️','🏋️‍♀️','🤼','🤸','🤺','⛸️','🥊','🥋','🎽','🪢','🧶','🧵','🪡','🧥','🥼','🦺','👚','👕','👖','🧣','🧤','🧥','🧦','👗','👘','🥻','🩱','🩲','🩳','👙','👠','👡','👢','👞','👟','🥾','🥿','🧦','🧤','🧣','🎩','🧢','👒','🎓','⛑️','🪖','👑','💍','👝','👛','👜','💼','🎒','🧳','👓','🕶️','🥽','🌂']
   };
   let currentEmojiCategory = 'smileys';
+  const emojiMarkupCache = new Map();
 
   function renderEmojis() {
     const container = document.getElementById('emojiList');
     if (!container) return;
-    const emojiArray = emojis[currentEmojiCategory];
-    container.innerHTML = emojiArray.slice(0, 64).map(emoji => `<button type="button" class="emoji-item" aria-label="${emoji}">${emoji}</button>`).join('');
+    if (container.dataset.category !== currentEmojiCategory) {
+      if (!emojiMarkupCache.has(currentEmojiCategory)) {
+        const unique = [...new Set(emojis[currentEmojiCategory] || [])];
+        emojiMarkupCache.set(currentEmojiCategory, unique.map(emoji => `<button type="button" class="emoji-item" aria-label="${emoji}">${emoji}</button>`).join(''));
+      }
+      container.innerHTML = emojiMarkupCache.get(currentEmojiCategory);
+      container.dataset.category = currentEmojiCategory;
+      container.scrollTop = 0;
+    }
     document.querySelectorAll('.emoji-cat').forEach(btn => {
       if (btn.dataset.cat === currentEmojiCategory) btn.classList.add('active');
       else btn.classList.remove('active');

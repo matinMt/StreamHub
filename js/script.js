@@ -742,11 +742,21 @@ function showChatUserPopover(row,streamId,canModerate){
   const popup=document.createElement('div');popup.className='chat-user-popover';
   const userId=row.dataset.chatUserId;const body=row.dataset.chatBody;const name=row.querySelector('.chat-username')?.textContent||'User';
   const globalAdmin=isSiteAdmin();
-  popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button>`:''}${globalAdmin&&userId&&userId!==window.streamHubBackend?.user?.id?`<button type="button" class="danger-action" data-action="ban-account">${currentLang==='fa'?'مسدودسازی دائمی حساب':'Permanently ban account'}</button>`:''}`;
+  popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate&&userId!==window.streamHubBackend?.user?.id?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button><button type="button" class="danger-action" data-action="ban-chat">${currentLang==='fa'?'بن دائمی از چت':'Permanently ban from chat'}</button>`:''}${globalAdmin&&userId&&userId!==window.streamHubBackend?.user?.id?`<button type="button" class="danger-action" data-action="ban-account">${currentLang==='fa'?'مسدودسازی دائمی حساب':'Permanently ban account'}</button>`:''}`;
   document.body.appendChild(popup);
-  const rect=row.getBoundingClientRect(),popupWidth=Math.min(250,window.innerWidth-20),popupHeight=popup.offsetHeight;
+  const rect=row.getBoundingClientRect(),chat=document.querySelector('.chat-column'),chatRect=chat?.getBoundingClientRect();
+  const desiredWidth=Math.min(250,window.innerWidth-20),popupHeight=popup.offsetHeight;
+  const safeLeft=chatRect?Math.max(10,chatRect.left+8):10,safeRight=chatRect?Math.min(window.innerWidth-10,chatRect.right-8):window.innerWidth-10;
+  const popupWidth=Math.max(100,Math.min(desiredWidth,safeRight-safeLeft));
   const preferredLeft=currentLang==='fa'?rect.right-popupWidth:rect.left;
-  popup.style.position='fixed';popup.style.width=`${popupWidth}px`;popup.style.left=`${Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10))}px`;popup.style.top=`${Math.max(10,Math.min(rect.top,window.innerHeight-popupHeight-10))}px`;
+  const left=Math.max(safeLeft,Math.min(preferredLeft,Math.max(safeLeft,safeRight-popupWidth)));
+  popup.style.position='fixed';popup.style.width=`${popupWidth}px`;popup.style.left=`${left}px`;popup.style.top=`${Math.max(10,Math.min(rect.top-popupHeight-8>=10?rect.top-popupHeight-8:rect.bottom+8,window.innerHeight-popupHeight-10))}px`;
+  popup.querySelector('[data-action="ban-chat"]')?.addEventListener('click',async event=>{
+    event.stopPropagation();
+    if(!confirm(currentLang==='fa'?'این کاربر برای همیشه از چت کانال بن شود؟':'Permanently ban this user from channel chat?'))return;
+    try{await window.streamHubBackend.banChatUser(streamId,userId);popup.remove();}
+    catch(_){alert(currentLang==='fa'?'بن چت انجام نشد.':'Could not ban this user from chat.');}
+  });
   popup.addEventListener('click',async event=>{const action=event.target.closest('button')?.dataset.action;if(!action)return;try{if(action==='copy'){await navigator.clipboard.writeText(body);popup.remove();return;}if(action==='timeout'){const minutes=Number(prompt(currentLang==='fa'?'مدت محدودیت به دقیقه (۱ تا ۱۰۰۸۰):':'Timeout duration in minutes (1–10080):','10'));if(!Number.isFinite(minutes)||minutes<1)return;await window.streamHubBackend.timeoutChatUser(streamId,userId,minutes,'Chat moderation');alert(currentLang==='fa'?'محدودیت چت ثبت شد.':'User timed out.');}if(action==='delete'){await window.streamHubBackend.moderateChatMessage(Number(row.dataset.chatMessageId));row.remove();}if(action==='ban-account'){const ok=confirm(currentLang==='fa'?`حساب ${name} برای همیشه مسدود شود؟`:`Permanently ban ${name}'s account?`);if(!ok)return;await window.streamHubBackend.adminAction('ban_account',null,{user_id:userId});alert(currentLang==='fa'?'حساب کاربر مسدود شد.':'Account permanently banned.');}}catch(_){alert(currentLang==='fa'?'این اقدام انجام نشد؛ دسترسی مدیریت یا migration چت را بررسی کن.':'Action failed. Check channel permissions and the chat moderation migration.');}finally{popup.remove();}});
   const close=event=>{if(!popup.contains(event.target)){popup.remove();document.removeEventListener('click',close);}};setTimeout(()=>document.addEventListener('click',close),0);
 }
@@ -777,6 +787,14 @@ async function initRemoteStreamChat(streamId) {
   try {
     const ownedStream=auth?await backend.getOwnedStream().catch(()=>null):null;
     const canModerate=!!auth&&(isSiteAdmin()||Number(ownedStream?.id)===Number(streamId));
+    if(canModerate&&input){
+      let list=document.getElementById('streamChatCommandSuggestions');
+      if(!list){list=document.createElement('datalist');list.id='streamChatCommandSuggestions';document.body.appendChild(list);}
+      const commands=['/title ','/category ','/timeout ','/ban '];
+      if(isSiteAdmin())commands.push('/clear','/warn','/unban');
+      list.innerHTML=commands.map(command=>`<option value="${command}">`).join('');
+      input.setAttribute('list',list.id);
+    }
     let rows = await backend.loadChat(streamId);
     renderRemoteChatMessages(streamId, rows,canModerate);
     backend.subscribeChat(streamId, row => { rows = [...rows, row].slice(-60); renderRemoteChatMessages(streamId, rows,canModerate); });
@@ -787,7 +805,16 @@ async function initRemoteStreamChat(streamId) {
         send.disabled = true;
         try {
           const [command, ...args] = text.split(/\s+/);
-          if (isSiteAdmin() && /^\/(ban|unban|warn|clear|title|category)$/.test(command)) {
+          if(canModerate&&['/ban','/timeout'].includes(command)){
+            const username=(args[0]||'').replace(/^@/,'').toLowerCase();
+            const target=rows.findLast(row=>[row.author?.username,row.author?.display_name,row.user].some(name=>String(name||'').toLowerCase()===username));
+            if(!username||!target?.user_id)throw new Error('CHAT_USER_NOT_FOUND');
+            if(command==='/ban')await backend.banChatUser(streamId,target.user_id);
+            else await backend.timeoutChatUser(streamId,target.user_id,Number(args[1])||10,'Chat moderation');
+            input.value='';return;
+          }
+          if (canModerate && /^\/(ban|unban|warn|clear|title|category)$/.test(command)) {
+            if(!isSiteAdmin()&&!['/title','/category'].includes(command))throw new Error('STAFF_ONLY');
             const action = ({'/ban':'ban_streamer','/unban':'unban_streamer','/warn':'warn_streamer','/clear':'clear_chat','/title':'update_stream'})[command];
             const payload = command === '/title' ? {title:args.join(' ')} : command === '/category' ? {category:args.join(' ')} : {};
             if (['/title','/category'].includes(command) && !Object.values(payload)[0]) throw new Error('VALUE_REQUIRED');
@@ -1117,9 +1144,10 @@ async function loadTickets() {
     const rows = await backend.listMyTickets();
     if (!rows.length) { container.innerHTML = `<div class="support-empty-state">${escapeHtml(t.no_tickets || (currentLang==='fa'?'هنوز تیکتی ثبت نکرده‌ای.':'No tickets yet.'))}</div>`; return; }
     const replies = await Promise.all(rows.map(ticket => backend.listTicketReplies(ticket.id)));
-    container.innerHTML = rows.map((ticket,index) => `<article class="ticket-item"><header><strong>${currentLang==='fa'?'تیکت':'Ticket'} #${ticket.id} · ${escapeHtml(ticket.subject)}</strong><span>${escapeHtml(ticket.status)}</span></header><div class="ticket-thread">${(replies[index]||[]).map(reply=>`<p><strong>${escapeHtml(reply.profiles?.display_name||reply.profiles?.username||(reply.author_id===backend.user.id?(currentLang==='fa'?'شما':'You'):(currentLang==='fa'?'پشتیبانی':'Support')))}</strong><time>${escapeHtml(new Date(reply.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</time><br>${escapeHtml(reply.body)}</p>`).join('')}</div><div class="ticket-reply-row"><input id="replyInput_${ticket.id}" maxlength="4000" placeholder="${escapeHtml(t.reply||'Reply')}…"><button type="button" onclick="addReplyToTicket(${Number(ticket.id)})">${escapeHtml(t.reply||'Reply')}</button></div></article>`).join('');
+    container.innerHTML = rows.map((ticket,index) => `<article class="ticket-item ${ticket.status==='closed'?'ticket-closed':''}"><header><strong>${currentLang==='fa'?'تیکت':'Ticket'} #${ticket.id} · ${escapeHtml(ticket.subject)}</strong><span>${escapeHtml(ticket.status)}</span></header><div class="ticket-thread">${(replies[index]||[]).map(reply=>`<p><strong>${escapeHtml(reply.profiles?.display_name||reply.profiles?.username||(reply.author_id===backend.user.id?(currentLang==='fa'?'شما':'You'):(currentLang==='fa'?'پشتیبانی':'Support')))}</strong><time>${escapeHtml(new Date(reply.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'))}</time><br>${escapeHtml(reply.body)}</p>`).join('')}</div><div class="ticket-reply-row">${ticket.status==='closed'?`<span>${currentLang==='fa'?'این تیکت بسته شده است':'This ticket is closed'}</span>`:`<input id="replyInput_${ticket.id}" maxlength="4000" placeholder="${escapeHtml(t.reply||'Reply')}…"><button type="button" onclick="addReplyToTicket(${Number(ticket.id)})">${escapeHtml(t.reply||'Reply')}</button><button type="button" class="ticket-close-btn" onclick="closeSupportTicket(${Number(ticket.id)})">${currentLang==='fa'?'بستن تیکت':'Close ticket'}</button>`}</div></article>`).join('');
   } catch (error) { container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'دریافت تیکت‌ها ناموفق بود؛ migration پشتیبانی را در Supabase اجرا کن.':'Could not load tickets. Apply the support migration in Supabase.'}</div>`; }
 }
+window.closeSupportTicket=async id=>{if(!confirm(currentLang==='fa'?'این تیکت بسته شود؟':'Close this ticket?'))return;try{await window.streamHubBackend.closeTicket(id);await loadTickets();}catch(_){alert(currentLang==='fa'?'بستن تیکت ناموفق بود.':'Could not close ticket.');}};
 window.addReplyToTicket = async (id) => {
   const input = document.getElementById(`replyInput_${id}`);
   if (!input?.value.trim()) return;
@@ -1172,7 +1200,7 @@ function loadProfilePageData() {
   const currentUser = String(account?.username || '').toLowerCase();
   if (!profileId && backend?.configured && !backend.user) { location.replace(`login.html?next=${encodeURIComponent(location.href)}`); return; }
   const isOwn = !profileId || (currentUser && currentUser === String(streamer?.streamer || '').toLowerCase());
-  const savedAvatar = isOwn ? (account?.avatar_url || safeStorageGet('userAvatar')) : streamer?.avatarImg;
+  const savedAvatar = isOwn ? (account?.avatar_url || (backend?.configured && backend.user ? null : safeStorageGet('userAvatar'))) : streamer?.avatarImg;
   const profileAvatar = document.getElementById('profileAvatarDisplay');
   if (profileAvatar && savedAvatar && isOwn) { profileAvatar.style.backgroundImage = cssImageUrl(savedAvatar); profileAvatar.style.backgroundSize = 'cover'; profileAvatar.innerHTML = ''; }
   if (streamer && !isOwn) {
@@ -1186,7 +1214,7 @@ function loadProfilePageData() {
   } else {
     const subBtn = document.getElementById('subscribeBtn');
     if (subBtn) subBtn.style.display = 'none';
-    document.getElementById('profileNameDisplay').innerText = account?.display_name || account?.username || safeStorageGet('userName') || (currentLang==='fa'?'کاربر StreamHub':'StreamHub user');
+    document.getElementById('profileNameDisplay').innerText = account?.display_name || account?.username || (backend?.configured && backend.user ? (currentLang==='fa'?'کاربر StreamHub':'StreamHub user') : safeStorageGet('userName')) || (currentLang==='fa'?'کاربر StreamHub':'StreamHub user');
     document.getElementById('profileBio').innerText = account?.bio || safeStorageGet('userBio') || translations[currentLang].default_profile_bio;
     document.getElementById('profileFollowers').innerText = safeStorageGet('userFollowers') || '2';
     document.getElementById('profileViews').innerText = safeStorageGet('userViews') || '191';
@@ -1325,6 +1353,14 @@ function setStreamLiveStatus(streamId, isLive) {
 function enforceMaintenanceOffline() {
   if (isSiteMaintenance()) {
     streamsData.forEach(stream => { stream.live = false; });
+    if (window.streamHubBackend?.configured) {
+      window.streamHubBackend.ready.then(async backend => {
+        if (!backend.user || !['owner','admin'].includes(backend.profile?.role)) return;
+        for (const stream of streamsData.filter(item => item.live)) {
+          try { await backend.adminAction('set_stream_offline', stream.id, {}); } catch (_) {}
+        }
+      });
+    }
   }
   const banned = readStoredJSON('bannedStreamers', []);
   streamsData.forEach(stream => {
@@ -1343,6 +1379,7 @@ function setSiteMaintenance(mode) {
     safeStorageSet('originalLiveStatusesBackup', JSON.stringify(backup));
     streamsData.forEach(stream => { stream.live = false; });
     safeStorageSet('siteMaintenance', 'true');
+    safeStorageRemove('siteMaintenanceUntil');
   } else {
     const backup = safeStorageGet('originalLiveStatusesBackup');
     if (backup) {
@@ -1367,35 +1404,34 @@ function isSiteMaintenance() {
   return safeStorageGet('siteMaintenance') === 'true';
 }
 
+function isSiteUpdateMode() { return !!safeStorageGet('siteUpdateUntil') && Number(safeStorageGet('siteUpdateUntil')) > Date.now(); }
+
 function applyMaintenanceMode() {
   const maintenance = isSiteMaintenance();
-  const pages = ['home.html', 'index.html'];
-  const isLandingPage=pages.some(p => window.location.pathname.includes(p));
-  let siteNotice=document.getElementById('siteMaintenanceNotice');
-  if(maintenance && !isLandingPage && !document.body.classList.contains('fullchat-page')) {
-    if(!siteNotice){siteNotice=document.createElement('div');siteNotice.id='siteMaintenanceNotice';siteNotice.className='maintenance-notice';siteNotice.setAttribute('role','status');siteNotice.textContent=currentLang==='fa'?'سایت در حالت تعمیر و نگهداری است.':'The site is in maintenance mode.';document.body.prepend(siteNotice);}
-  } else siteNotice?.remove();
-  if (!isLandingPage) return;
-  const contentSelectors = ['.slider-container', '.ad-section', '.categories-grid', '.streamsGrid', '#categoriesGrid', '#browseCategoriesGrid', '#streamsGrid', '#homeSlider', '.section-title'];
-  if (maintenance) {
-    contentSelectors.forEach(sel => { document.querySelectorAll(sel).forEach(el => el.style.display = 'none'); });
-    const oldMsg = document.querySelector('.maintenance-message');
-    if (oldMsg) oldMsg.remove();
-    const contentDiv = document.querySelector('.content');
-    if (contentDiv) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'empty-live-box maintenance-message';
-      msgDiv.innerHTML = `<span style="font-size:64px;">🔧</span><h2 data-i18n="maintenance_mode">حالت تعمیر و نگهداری</h2><p data-i18n="maintenance_message">در حال حاضر استریم کردن در سایت غیرفعال است. سایت در حال بروزرسانی و بهبود است. به زودی بازمی‌گردیم.</p>`;
-      contentDiv.prepend(msgDiv);
+  clearTimeout(applyMaintenanceMode.expiryTimer);
+  const endAt=Number(safeStorageGet('siteUpdateUntil')||0);
+  if(endAt>Date.now())applyMaintenanceMode.expiryTimer=setTimeout(()=>{safeStorageRemove('siteUpdateUntil');applyMaintenanceMode();},Math.min(endAt-Date.now(),2147480000));
+  const gateId='siteMaintenanceGate';
+  const updateMode=isSiteUpdateMode();
+  let notice=document.getElementById('maintenanceNotice');
+  if (maintenance && !updateMode) {
+    if (!notice) {
+      notice=document.createElement('aside'); notice.id='maintenanceNotice'; notice.className='maintenance-notice';
+      notice.setAttribute('role','status'); document.body.appendChild(notice);
     }
-  } else {
-    contentSelectors.forEach(sel => { document.querySelectorAll(sel).forEach(el => el.style.display = ''); });
-    const msgDiv = document.querySelector('.maintenance-message');
-    if (msgDiv) msgDiv.remove();
-    if (typeof renderStreams === 'function') renderStreams();
-    if (typeof renderFollowedSidebar === 'function') renderFollowedSidebar();
-    if (typeof renderFollowingPage === 'function') renderFollowingPage();
+    notice.textContent=currentLang==='fa'?'حالت تعمیر و نگهداری فعال است. پخش زنده موقتاً غیرفعال است.':'Maintenance is active. Live broadcasts are temporarily disabled.';
+  } else notice?.remove();
+  if (!updateMode || isSiteAdmin() || /\/login\.html$/i.test(location.pathname)) { document.getElementById(gateId)?.remove(); return; }
+  let gate=document.getElementById(gateId);
+  if (!gate) {
+    gate=document.createElement('section'); gate.id=gateId; gate.setAttribute('role','alert');
+    gate.innerHTML='<div class="maintenance-gate-card"><span class="maintenance-gate-icon" aria-hidden="true">⚙️</span><h1></h1><p></p><a href="login.html" class="maintenance-login"></a></div>';
+    document.body.appendChild(gate);
   }
+  const heading=gate.querySelector('h1'),message=gate.querySelector('p');
+  gate.querySelector('.maintenance-login').textContent=currentLang==='fa'?'ورود مدیریت':'Staff sign in';
+  if(heading)heading.textContent=updateMode?(currentLang==='fa'?'سایت در حال بروزرسانی است':'StreamHub is being updated'):(currentLang==='fa'?'سایت در حال تعمیر و نگهداری است':'StreamHub is under maintenance');
+  if(message)message.textContent=updateMode?(currentLang==='fa'?'چند دقیقه دیگر برمی‌گردیم. لطفاً کمی بعد دوباره سر بزنید.':'We will be back shortly. Please check again in a few minutes.'):(currentLang==='fa'?'سایت باز است، اما همهٔ پخش‌های زنده متوقف شده‌اند و شروع پخش تازه غیرفعال است.':'The site remains available, but all streams are offline and new broadcasts are disabled.');
 }
 
 function simulateLiveStatus() {
@@ -1818,14 +1854,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       if (backend.configured) {
-        try { const maintenance=await backend.getMaintenance(); safeStorageSet('siteMaintenance',maintenance.enabled?'true':'false'); applyMaintenanceMode(); }
+        try { const maintenance=await backend.getMaintenance(); safeStorageSet('siteMaintenance',maintenance.enabled?'true':'false'); if(maintenance.update_until)safeStorageSet('siteUpdateUntil',String(new Date(maintenance.update_until).getTime()));else safeStorageRemove('siteUpdateUntil'); safeStorageRemove('siteMaintenanceUntil'); enforceMaintenanceOffline(); applyMaintenanceMode(); }
         catch (_) {}
         try {
           const remoteStreams = await backend.listStreams();
           if (Array.isArray(remoteStreams)) {
             streamsData = remoteStreams.map(row => {
               const previous = streamsData.find(item => item.id === row.id) || {};
-              return { ...previous, id: row.id, streamer: previous.streamer || row.slug, title: row.title, category: row.category, viewers: row.viewer_count, currentViewers: row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || previous.avatarImg, bg: row.thumbnail_url || previous.bg, live: row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
+              return { ...previous, id: row.id, streamer: row.slug, title: row.title, category: row.category, viewers: isSiteMaintenance()?0:row.viewer_count, currentViewers: isSiteMaintenance()?0:row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || null, bg: row.thumbnail_url || previous.bg, live: !isSiteMaintenance() && row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
             });
             window.dispatchEvent(new CustomEvent('streamhub:directory-updated'));
             if (typeof renderStreams === 'function') renderStreams();

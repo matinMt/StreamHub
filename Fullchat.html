@@ -94,13 +94,14 @@
         catch (_) { messages = []; }
       }
       container.innerHTML = messages.slice(-50).map(m => `
-        <div class="chat-message-item">
+        <div class="chat-message-item" data-user-id="${escapeHtml(m.user_id||'')}" data-message-id="${Number(m.id)||0}" data-body="${escapeHtml(m.body||m.text||'')}">
           <div class="chat-avatar">${(m.author?.avatar_url || m.avatar) ? `<img src="${escapeHtml(m.author?.avatar_url || m.avatar)}" alt="">` : (m.author?.username || m.user ? escapeHtml((m.author?.display_name || m.author?.username || m.user).charAt(0).toUpperCase()) : '👤')}</div>
           <div class="chat-content">
             <span class="chat-username">${escapeHtml(m.author?.display_name || m.author?.username || m.user)}:</span>
             <span class="chat-time">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleTimeString(fullchatLang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}) : m.time)}</span>
             <div class="chat-text">${escapeHtml(m.body || m.text)}</div>
           </div>
+          <button type="button" class="chat-user-menu-trigger" aria-label="Message options">⋯</button>
         </div>
       `).join('');
       container.querySelectorAll('.chat-avatar img').forEach(image => image.addEventListener('error', () => {
@@ -123,6 +124,23 @@
       alert('اتصال چت سرور هنوز راه‌اندازی نشده است.');
     }
     document.getElementById('fullchatSendBtn').onclick = sendMessage;
+    document.getElementById('fullchatMessages').addEventListener('click',event=>{
+      const trigger=event.target.closest('.chat-user-menu-trigger');if(!trigger)return;
+      const row=trigger.closest('[data-message-id]');document.querySelector('.chat-user-popover')?.remove();
+      const popup=document.createElement('div');popup.className='chat-user-popover';
+      const fa=fullchatLang==='fa',backend=window.streamHubBackend;
+      const moderate=backend?.profile&&(['owner','admin','moderator'].includes(backend.profile.role)||window.__fullchatCanModerate);
+      popup.innerHTML=`<strong>${escapeHtml(row.querySelector('.chat-username')?.textContent)}</strong><button data-action="copy">${fa?'کپی پیام':'Copy message'}</button>${moderate?`<button data-action="timeout">${fa?'محدودیت موقت':'Timeout'}</button><button data-action="delete">${fa?'حذف پیام':'Delete message'}</button><button class="danger-action" data-action="ban">${fa?'بن دائمی چت':'Permanent chat ban'}</button>`:''}`;
+      document.body.appendChild(popup);const rect=row.getBoundingClientRect(),box=popup.getBoundingClientRect();
+      Object.assign(popup.style,{position:'fixed',width:'min(240px, calc(100vw - 20px))',left:`${Math.max(10,Math.min(rect.left,innerWidth-250))}px`,top:`${Math.max(10,Math.min(rect.top-box.height-8,innerHeight-box.height-10))}px`});
+      popup.onclick=async e=>{const action=e.target.closest('button')?.dataset.action;if(!action)return;try{
+        if(action==='copy')await navigator.clipboard.writeText(row.dataset.body);
+        if(action==='delete'){await backend.moderateChatMessage(Number(row.dataset.messageId));row.remove();}
+        if(action==='timeout'){const minutes=Number(prompt(fa?'مدت به دقیقه':'Minutes','10'));if(minutes>0)await backend.timeoutChatUser(streamId,row.dataset.userId,minutes,'Chat moderation');}
+        if(action==='ban'&&confirm(fa?'بن دائمی چت؟':'Permanently ban from chat?'))await backend.banChatUser(streamId,row.dataset.userId);
+      }catch(_){alert(fa?'اقدام انجام نشد.':'Action failed.');}finally{popup.remove();}};
+      setTimeout(()=>document.addEventListener('click',function close(e){if(!popup.contains(e.target)){popup.remove();document.removeEventListener('click',close);}}),0);
+    });
     document.getElementById('fullchatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
     const emojiGroups = {
       smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😴','😭','🤔','😮','😡','🤯','👻','🤖','😺'],
@@ -134,7 +152,8 @@
     const emojiList = document.getElementById('fullchatEmojiList');
     const emojiToggle = document.getElementById('fullchatEmojiToggle');
     let activeEmojiGroup = 'smileys';
-    const renderEmojiList = () => { emojiList.innerHTML = emojiGroups[activeEmojiGroup].map(emoji => `<button type="button" class="fullchat-emoji-item">${escapeHtml(emoji)}</button>`).join(''); };
+    const emojiCache=new Map();
+    const renderEmojiList = () => { if(emojiList.dataset.group===activeEmojiGroup)return;if(!emojiCache.has(activeEmojiGroup))emojiCache.set(activeEmojiGroup,emojiGroups[activeEmojiGroup].map(emoji => `<button type="button" class="fullchat-emoji-item">${escapeHtml(emoji)}</button>`).join(''));emojiList.innerHTML=emojiCache.get(activeEmojiGroup);emojiList.dataset.group=activeEmojiGroup;emojiList.scrollTop=0; };
     renderEmojiList();
     emojiToggle.onclick = () => { emojiPicker.hidden = !emojiPicker.hidden; emojiToggle.setAttribute('aria-expanded', String(!emojiPicker.hidden)); };
     emojiPicker.querySelectorAll('[data-emoji-category]').forEach(button => button.onclick = () => { activeEmojiGroup = button.dataset.emojiCategory; renderEmojiList(); });
@@ -146,6 +165,7 @@
     document.getElementById('fullchatSendBtn').disabled = true;
     document.getElementById('fullchatInput').disabled = true;
     window.streamHubBackend?.ready?.then(async backend => {
+      try { const owned=await backend.getOwnedStream();window.__fullchatCanModerate=Number(owned?.id)===streamId; } catch(_) {}
       const allowed = !!backend.user && !!backend.profile && !backend.profile.is_banned;
       document.getElementById('fullchatSendBtn').disabled = !allowed || !backend.configured;
       document.getElementById('fullchatInput').disabled = !allowed || !backend.configured;
