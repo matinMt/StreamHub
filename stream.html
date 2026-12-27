@@ -224,6 +224,7 @@
   color: white;
 }
   </style>
+<link rel="stylesheet" href="css/refinements.css">
 </head>
 <body class="streamhub-shell page-stream">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -314,7 +315,7 @@
       <div class="chat-messages" id="chatMessages"></div>
       <div class="chat-input-area">
         <div class="chat-input-wrapper">
-          <input type="text" id="chatInput" placeholder="پیام خود را بنویسید...">
+          <input type="text" id="chatInput" placeholder="پیام خود را بنویسید..." dir="auto">
           <button type="button" class="emoji-btn" id="emojiBtn">😊</button>
         </div>
         <button class="send-btn" id="sendChatBtn">➤</button>
@@ -649,5 +650,6 @@
     };
   }
 </script>
+<script src="js/refinements.js"></script>
 </body>
 </html>

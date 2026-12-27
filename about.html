@@ -5,134 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | درباره ما</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    /* استایل اختصاصی درباره ما */
-    .about-hero {
-      text-align: center;
-      padding: 80px 20px;
-      background: linear-gradient(135deg, rgba(145,71,255,0.15), rgba(192,132,252,0.15));
-      border-radius: 60px;
-      margin-bottom: 50px;
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(145,71,255,0.3);
-      animation: fadeInUp 0.8s ease;
-    }
-    .about-hero h1 {
-      font-size: 3.5rem;
-      background: linear-gradient(135deg, var(--primary), #c084fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      margin-bottom: 20px;
-      animation: glowPulse 2s infinite;
-    }
-    .about-hero p {
-      font-size: 1.2rem;
-      max-width: 700px;
-      margin: 0 auto;
-      color: var(--text-secondary);
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 30px;
-      margin: 50px 0;
-    }
-    .stat-card-about {
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border-radius: 32px;
-      padding: 30px 20px;
-      text-align: center;
-      border: 1px solid rgba(145,71,255,0.3);
-      transition: all 0.3s cubic-bezier(0.2,0.9,0.4,1.1);
-      animation: fadeInUp 0.5s ease backwards;
-    }
-    .stat-card-about:hover {
-      transform: translateY(-10px);
-      border-color: var(--primary);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-    .stat-number-about {
-      font-size: 3rem;
-      font-weight: 800;
-      color: var(--primary);
-      text-shadow: 0 0 10px rgba(145,71,255,0.5);
-    }
-    .info-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 30px;
-      margin: 60px 0;
-    }
-    .info-card {
-      flex: 1;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border-radius: 32px;
-      padding: 28px;
-      border: 1px solid rgba(145,71,255,0.3);
-      transition: 0.3s;
-      animation: fadeInUp 0.6s ease backwards;
-    }
-    .info-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--primary);
-    }
-    .info-card h3 {
-      font-size: 1.6rem;
-      margin-bottom: 20px;
-      color: var(--primary);
-    }
-    .contact-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      font-size: 1rem;
-    }
-    .server-status {
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border-radius: 32px;
-      padding: 28px;
-      margin-top: 40px;
-      border: 1px solid rgba(145,71,255,0.3);
-      animation: fadeInUp 0.7s ease backwards;
-    }
-    .server-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      justify-content: space-between;
-      margin-top: 20px;
-    }
-    .server-item {
-      flex: 1;
-      background: rgba(0,0,0,0.3);
-      border-radius: 24px;
-      padding: 20px;
-      text-align: center;
-      transition: 0.2s;
-    }
-    .server-item:hover {
-      background: rgba(145,71,255,0.2);
-      transform: scale(1.02);
-    }
-    .server-value {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--primary);
-      direction: ltr;
-    }
-    @media (max-width: 768px) {
-      .about-hero h1 { font-size: 2rem; }
-      .stat-number-about { font-size: 2rem; }
-      .info-section { flex-direction: column; }
-    }
-  </style>
+<link rel="stylesheet" href="css/refinements.css">
 </head>
 <body class="streamhub-shell page-about">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -181,46 +54,20 @@
 
 <div class="main-container">
   <div class="content">
-    <div class="about-hero">
-      <h1>🎬 StreamHub</h1>
-      <p data-i18n="about_tagline">جایی برای پیدا کردن استریمرها، همراهی با جامعه‌ها و ساختن تجربه‌های زنده.</p>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-card-about"><div class="stat-number-about" id="aboutChannelCount">—</div><div data-i18n="about_channels">کانال‌های فهرست‌شده</div></div>
-      <div class="stat-card-about"><div class="stat-number-about" id="aboutLiveCount">—</div><div data-i18n="about_live_channels">کانال‌های آنلاین</div></div>
-      <div class="stat-card-about"><div class="stat-number-about" id="aboutCommunityCount">—</div><div data-i18n="about_community">جامعهٔ StreamHub</div></div>
-      <div class="stat-card-about"><div class="stat-number-about" id="aboutStatus">—</div><div data-i18n="about_status">وضعیت سرویس</div></div>
-    </div>
-
-    <div class="info-section">
-      <div class="info-card">
-        <h3>📖 <span data-i18n="about_story_title">داستان ما</span></h3>
-        <p data-i18n="about_story">StreamHub پروژه‌ای برای نزدیک‌تر کردن استریمرها و بیننده‌هاست. هدف ما ساخت تجربه‌ای ساده، سریع و قابل‌دسترس برای کشف کانال‌ها و گفت‌وگو در جامعه‌های زنده است.</p>
-      </div>
-      <div class="info-card">
-        <h3>📞 <span data-i18n="about_contact">تماس با ما</span></h3>
-        <div class="contact-item"><span>📧</span> support@streamhub.com</div>
-        <div class="contact-item"><span>✉️</span><a href="mailto:support@streamhub.com">support@streamhub.com</a></div>
-        <div class="contact-item"><span>🛟</span><a href="support.html" data-i18n="support">پشتیبانی</a></div>
-        <div class="contact-item"><span>📜</span><a href="terms.html" data-i18n="terms">قوانین و مقررات</a></div>
-      </div>
-      <div class="info-card">
-        <h3>🎯 <span data-i18n="about_team">هدف تیم</span></h3>
-        <p data-i18n="about_team_text">شفافیت دربارهٔ قابلیت‌های فعال و فراهم‌کردن ابزارهای امن برای جامعه، بخشی از مسیر ماست.</p>
-        <p data-i18n="about_team_text_2" style="margin-top:16px;">پخش ویدیوی زنده هنوز فعال نشده است. در حال حاضر کانال‌های نمونه و گفت‌وگوی متصل به حساب کاربری در دسترس‌اند.</p>
-      </div>
-    </div>
-
-    <div class="server-status">
-      <h3>🖥️ <span data-i18n="server_status">وضعیت قابلیت‌های پلتفرم</span></h3>
-      <div class="server-grid">
-        <div class="server-item" data-service="frontend">Frontend<div class="server-value" data-i18n="service_active">فعال</div></div>
-        <div class="server-item" data-service="database">Database<div class="server-value" data-i18n="service_checking">در حال بررسی</div></div>
-        <div class="server-item" data-service="chat">Realtime chat<div class="server-value" data-i18n="service_checking">در حال بررسی</div></div>
-        <div class="server-item" data-service="video">Live video<div class="server-value" data-i18n="service_coming">هنوز فعال نیست</div></div>
-      </div>
-    </div>
+    <main class="about-studio">
+      <section class="about-cover">
+        <div class="about-kicker"><i></i> STREAMHUB / COMMUNITY</div>
+        <h1 data-about="title">صدای جامعه‌های زنده</h1>
+        <p data-about="intro">StreamHub جایی برای کشف کانال‌ها، گفت‌وگو و کنار هم بودن در جامعه استریمرهاست.</p>
+        <a class="about-action" href="index.html" data-about="browse">مرور کانال‌ها ↗</a>
+      </section>
+      <section class="about-values">
+        <article><span>01 / DISCOVER</span><h2 data-about="discover">کشف کانال‌ها</h2><p data-about="discoverText">از دسته‌بندی‌ها شروع کن و سازنده‌های مورد علاقه‌ات را پیدا کن.</p></article>
+        <article><span>02 / CONNECT</span><h2 data-about="connect">گفت‌وگوی زنده</h2><p data-about="connectText">با حساب کاربری در گفت‌وگوی کانال‌ها شرکت کن و جامعه‌ات را دنبال کن.</p></article>
+        <article><span>03 / COMMUNITY</span><h2 data-about="community">جامعه امن‌تر</h2><p data-about="communityText">با ابزارهای مدیریت و گزارش، به حفظ احترام در جامعه کمک کن.</p></article>
+      </section>
+      <section class="about-contact"><div><small>STREAMHUB / SUPPORT</small><h2 data-about="contact">با ما در ارتباط باش</h2></div><a href="support.html" data-about="support">مرکز پشتیبانی ↗</a></section>
+    </main>
   </div>
 
   <aside class="sidebar">
@@ -248,25 +95,6 @@
   <a href="index.html" class="logout-item">🚪 خروج</a>
 </div>
 <script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script><script src="js/site-presentation.js"></script><script src="js/interface-icons.js"></script>
-<script>
-  window.streamHubBackend?.ready?.then(async backend => {
-    const channelCount = document.getElementById('aboutChannelCount');
-    const liveCount = document.getElementById('aboutLiveCount');
-    const status = document.getElementById('aboutStatus');
-    if (!backend.configured) { if(status) status.textContent=currentLang==='fa'?'آفلاین':'Offline'; return; }
-    try {
-      const channels = await backend.listStreams();
-      if(channelCount) channelCount.textContent=(channels||[]).length.toLocaleString();
-      if(liveCount) liveCount.textContent=(channels||[]).filter(row=>row.is_live&&!row.is_banned).length.toLocaleString();
-      if(status) status.textContent=currentLang==='fa'?'متصل':'Connected';
-      document.querySelector('[data-service="database"] .server-value').textContent=currentLang==='fa'?'متصل':'Connected';
-      document.querySelector('[data-service="chat"] .server-value').textContent=currentLang==='fa'?'آماده':'Ready';
-    } catch (_) {
-      if(status) status.textContent=currentLang==='fa'?'نیازمند بررسی':'Check needed';
-      document.querySelector('[data-service="database"] .server-value').textContent=currentLang==='fa'?'در دسترس نیست':'Unavailable';
-      document.querySelector('[data-service="chat"] .server-value').textContent=currentLang==='fa'?'در دسترس نیست':'Unavailable';
-    }
-  });
-</script>
+<script src="js/refinements.js"></script>
 </body>
 </html>

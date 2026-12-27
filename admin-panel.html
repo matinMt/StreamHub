@@ -65,6 +65,7 @@
     [data-theme="light"] body.admin-page .admin-tabs{background:#f5f1fa}
     @media(max-width:760px){body.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.admin-page .admin-tabs{top:58px}body.admin-page .admin-section-card,body.admin-page .admin-panel{padding:14px}}
   </style>
+<link rel="stylesheet" href="css/refinements.css">
 </head>
 <body class="admin-page streamhub-shell" data-admin-gate="pending">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -136,7 +137,7 @@
         <label><span data-presentation-label="season">تم سراسری</span>
           <select id="siteSeason">
             <option value="default">پیش‌فرض</option><option value="eid">عید</option>
-            <option value="halloween">هالووین</option><option value="winter">زمستان</option>
+            <option value="halloween">هالووین</option><option value="winter">زمستان</option><option value="yalda">یلدا</option>
           </select>
         </label>
         <label class="presentation-check"><input id="announcementEnabled" type="checkbox"> <span data-presentation-label="enabled">نمایش اعلامیه</span></label>
@@ -557,5 +558,6 @@
     });
   }
 </script>
+<script src="js/refinements.js"></script>
 </body>
 </html>

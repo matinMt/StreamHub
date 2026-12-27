@@ -1,6 +1,6 @@
 // ==================== ترجمه‌ها (کامل) ====================
 window.STREAMHUB_CATEGORIES = [
-  { fa:'گیمینگ', en:'Gaming', key:'gaming', icon:'🎮', color:'#9147ff' },
+  { fa:'بازی‌های دیگر', en:'Other Games', key:'gaming', icon:'🎮', color:'#9147ff' },
   { fa:'جاست چت', en:'Just Chatting', key:'chatting', icon:'💬', color:'#ff6b8a' },
   { fa:'موسیقی', en:'Music', key:'music', icon:'🎵', color:'#28c7b7' },
   { fa:'ورزشی', en:'Sports', key:'sports', icon:'🏆', color:'#45aaf2' },
@@ -23,7 +23,7 @@ window.STREAMHUB_CATEGORIES = [
 ];
 window.translateCategory = function(value) {
   const normalized=String(value||'').trim().toLowerCase();
-  const match=window.STREAMHUB_CATEGORIES.find(cat=>[cat.fa,cat.en,cat.key].some(name=>name.toLowerCase()===normalized));
+  const match=window.STREAMHUB_CATEGORIES.find(cat=>[cat.fa,cat.en,cat.key,...(cat.key==='gaming'?['گیمینگ','Gaming']:[])].some(name=>name.toLowerCase()===normalized));
   return match ? (currentLang==='en'?match.en:match.fa) : String(value||'');
 };
 window.renderStreamHubCategories = function (container, { limit = Infinity } = {}) {
@@ -730,7 +730,7 @@ function renderRemoteChatMessages(streamId, rows, canModerate = false) {
     const name = row.author?.display_name || row.author?.username || 'User';
     const avatar = safeImageUrl(row.author?.avatar_url);
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text">${escapeHtml(row.body)}</div></div>${canModerate&&row.id?'<button type="button" class="chat-user-menu-trigger" aria-label="Moderate user" title="Moderation options">⋯</button>':''}</div>`;
+    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text" dir="auto">${escapeHtml(row.body)}</div></div>${canModerate&&row.id?'<button type="button" class="chat-user-menu-trigger" aria-label="Moderate user" title="Moderation options">⋯</button>':''}</div>`;
   }).join('');
   container.querySelectorAll('.chat-avatar img').forEach(image => {
     image.addEventListener('error', () => {
@@ -751,12 +751,13 @@ function showChatUserPopover(row,streamId,canModerate){
   document.body.appendChild(popup);
   const rect=row.getBoundingClientRect();
   const popupWidth=Math.min(260,window.innerWidth-20);
+  popup.style.setProperty('inset','auto','important');
   popup.style.position='fixed';popup.style.width=`${popupWidth}px`;
   const popupHeight=popup.offsetHeight;
   const preferredLeft=currentLang==='fa'?rect.right-popupWidth:rect.left;
   const left=Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10));
-  popup.style.left=`${left}px`;
-  popup.style.top=`${Math.max(10,Math.min(rect.top-popupHeight-6>=10?rect.top-popupHeight-6:rect.bottom+6,window.innerHeight-popupHeight-10))}px`;
+  popup.style.setProperty('left',`${left}px`,'important');
+  popup.style.setProperty('top',`${Math.max(10,Math.min(rect.top-popupHeight-6>=10?rect.top-popupHeight-6:rect.bottom+6,window.innerHeight-popupHeight-10))}px`,'important');
   popup.querySelector('[data-action="ban-chat"]')?.addEventListener('click',async event=>{
     event.stopPropagation();
     if(!confirm(currentLang==='fa'?'این کاربر برای همیشه از چت کانال بن شود؟':'Permanently ban this user from channel chat?'))return;
@@ -883,7 +884,7 @@ function displayChatMessages(streamId) {
       <div class="chat-content">
         <span class="chat-username">${escapeHtml(m.user)}:</span>
         <span class="chat-time">${escapeHtml(m.time)}</span>
-        <div class="chat-text">${escapeHtml(m.text)}</div>
+        <div class="chat-text" dir="auto">${escapeHtml(m.text)}</div>
       </div>
     </div>
   `).join('');
@@ -1285,6 +1286,7 @@ function toggleTheme() {
 
 function setLanguage(lang) {
   document.documentElement.lang = lang === 'en' ? 'en' : 'fa';
+  document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
   currentLang = lang;
   safeStorageSet("lang", lang);
   document.body.classList.toggle("ltr", lang === "en");
@@ -1662,7 +1664,8 @@ function updateHeaderAvatar() {
   if (profileTrigger) {
     const imageUrl = userAvatar;
     profileTrigger.classList.toggle('has-avatar', !!imageUrl);
-    profileTrigger.innerHTML = imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="${currentLang === 'fa' ? 'تصویر پروفایل' : 'Profile picture'}">` : '<span aria-hidden="true">👤</span>';
+    profileTrigger.innerHTML = imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="">` : '<span aria-hidden="true">👤</span>';
+    if(imageUrl) profileTrigger.querySelector('img').onerror=()=>{profileTrigger.classList.remove('has-avatar');profileTrigger.textContent='👤';};
   }
 }
 function updateActiveNav() {
@@ -1842,10 +1845,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.toggle('no-liquid-glass', safeStorageGet('liquidGlass') === 'false');
   loadAllStreamsStatus();
   const logoIcon = document.querySelector('.logo-icon');
-  if (logoIcon && !logoIcon.style.animation) logoIcon.style.animation = 'spin 20s linear infinite';
+  if (logoIcon?.style.animation.includes('infinite')) logoIcon.style.animation = '';
   const savedLang = safeStorageGet("lang") || "fa";
   const savedTheme = safeStorageGet("theme") || "dark";
   currentLang = savedLang; currentTheme = savedTheme;
+  document.documentElement.lang = savedLang;
+  document.documentElement.dir = savedLang === 'en' ? 'ltr' : 'rtl';
   document.documentElement.setAttribute("data-theme", savedTheme);
   document.body.classList.toggle("ltr", savedLang === "en");
   const themeIcon = document.getElementById("themeToggle");
@@ -1985,7 +1990,7 @@ function updateAuthenticatedHeader() {
     trigger.classList.toggle('profile-trigger-needs-setup', !backend.profile);
   } else {
     trigger.setAttribute('aria-label', currentLang === 'fa' ? 'ورود یا ثبت‌نام' : 'Sign in or sign up');
-    trigger.innerHTML = `<span aria-hidden="true">${currentLang === 'fa' ? 'ورود' : 'Sign in'}</span>`;
+    trigger.innerHTML = `<span aria-hidden="true">${currentLang === 'fa' ? 'ورود / ثبت‌نام' : 'Sign in / Sign up'}</span>`;
     trigger.classList.add('profile-trigger-guest');
     trigger.classList.remove('profile-trigger-needs-setup');
     const menu=trigger.closest('.profile-dropdown')?.querySelector('.dropdown-menu');
@@ -2051,7 +2056,7 @@ function ensureSiteFooter() {
   if (existingFooter) existingFooter.remove();
   const en = currentLang === 'en';
   const footer = document.createElement('footer'); footer.className = 'site-footer';
-  footer.innerHTML = `<div class="site-footer-main"><div class="site-footer-brand"><a class="site-footer-logo" href="home.html"><span>🎬</span> StreamHub <small>v2026.11.25</small></a><p>${en ? 'A home for streamers, viewers, and live communities.' : 'خانه‌ای برای استریمرها، بیننده‌ها و جامعه‌های زنده.'}</p><div class="site-footer-social"><a href="mailto:support@streamhub.com" aria-label="Email">✉</a></div></div><div><h3>${en ? 'Useful links' : 'دسترسی سریع'}</h3><a href="about.html">${en ? 'About us' : 'درباره ما'}</a><a href="terms.html">${en ? 'Terms & rules' : 'قوانین و مقررات'}</a><a href="support.html">${en ? 'Support' : 'پشتیبانی'}</a><button type="button" onclick="showReportModal()">${en ? 'Report a problem' : 'گزارش مشکل'}</button><a href="settings.html">${en ? 'Settings' : 'تنظیمات'}</a></div><div><h3>${en ? 'Contact' : 'ارتباط با ما'}</h3><a href="mailto:support@streamhub.com">support@streamhub.com</a><span>${en ? 'Tehran, Iran' : 'تهران، ایران'}</span></div><div><h3>${en ? 'Join the community' : 'به جمع ما بپیوندید'}</h3><p>${en ? 'Discover live channels and find your next favorite stream.' : 'کانال‌های زنده را کشف کن و استریم محبوب بعدی‌ات را پیدا کن.'}</p><a class="footer-cta" href="index.html">${en ? 'Browse streams' : 'مرور استریم‌ها'} ↗</a></div></div><div class="site-footer-bottom"><span>© 2026 StreamHub · ${en ? 'All rights reserved' : 'تمام حقوق محفوظ است'}</span><span>${en ? 'Version' : 'نسخه'} 2026.11.25</span></div>`;
+  footer.innerHTML = `<div class="site-footer-main"><div class="site-footer-brand"><a class="site-footer-logo" href="home.html"><span>🎬</span> StreamHub <small>v2026.12.27</small></a><p>${en ? 'A home for streamers, viewers, and live communities.' : 'خانه‌ای برای استریمرها، بیننده‌ها و جامعه‌های زنده.'}</p><div class="site-footer-social"><a href="mailto:support@streamhub.com" aria-label="Email">✉</a></div></div><div><h3>${en ? 'Useful links' : 'دسترسی سریع'}</h3><a href="about.html">${en ? 'About us' : 'درباره ما'}</a><a href="terms.html">${en ? 'Terms & rules' : 'قوانین و مقررات'}</a><a href="support.html">${en ? 'Support' : 'پشتیبانی'}</a><button type="button" onclick="showReportModal()">${en ? 'Report a problem' : 'گزارش مشکل'}</button><a href="settings.html">${en ? 'Settings' : 'تنظیمات'}</a></div><div><h3>${en ? 'Contact' : 'ارتباط با ما'}</h3><a href="mailto:support@streamhub.com">support@streamhub.com</a><span>${en ? 'Tehran, Iran' : 'تهران، ایران'}</span></div><div><h3>${en ? 'Join the community' : 'به جمع ما بپیوندید'}</h3><p>${en ? 'Discover live channels and find your next favorite stream.' : 'کانال‌های زنده را کشف کن و استریم محبوب بعدی‌ات را پیدا کن.'}</p><a class="footer-cta" href="index.html">${en ? 'Browse streams' : 'مرور استریم‌ها'} ↗</a></div></div><div class="site-footer-bottom"><span>© 2026 StreamHub · ${en ? 'All rights reserved' : 'تمام حقوق محفوظ است'}</span><span>${en ? 'Version' : 'نسخه'} 2026.12.27</span></div>`;
   main.appendChild(footer);
 }
 

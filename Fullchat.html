@@ -33,6 +33,7 @@
     .chat-text { margin-top: 2px; word-break: break-word; }
     @media (max-width: 480px) { .fullchat-header { padding: 12px; } .fullchat-messages { padding: 10px; gap: 8px; } .fullchat-input-area { padding: 10px; gap: 7px; } .fullchat-input-area input { min-width: 0; padding: 10px 3px; } .fullchat-input-area > button { padding: 0 16px; min-height: 42px; } .fullchat-input-area .fullchat-emoji-toggle { padding: 4px; } }
   </style>
+<link rel="stylesheet" href="css/refinements.css">
 </head>
 <body class="fullchat-page">
 <div class="fullchat-container">
@@ -43,7 +44,7 @@
   <div class="fullchat-messages" id="fullchatMessages"></div>
   <div class="fullchat-input-area">
     <div class="fullchat-input-wrap">
-      <input type="text" id="fullchatInput" placeholder="پیام خود را بنویسید..." aria-label="پیام چت">
+      <input type="text" id="fullchatInput" placeholder="پیام خود را بنویسید..." aria-label="پیام چت" dir="auto">
       <button type="button" class="fullchat-emoji-toggle" id="fullchatEmojiToggle" aria-label="باز کردن ایموجی‌ها" aria-expanded="false">😊</button>
     </div>
     <button id="fullchatSendBtn" aria-label="ارسال پیام">➤</button>
@@ -99,7 +100,7 @@
           <div class="chat-content">
             <span class="chat-username">${escapeHtml(m.author?.display_name || m.author?.username || m.user)}:</span>
             <span class="chat-time">${escapeHtml(m.created_at ? new Date(m.created_at).toLocaleTimeString(fullchatLang==='fa'?'fa-IR':'en-US',{hour:'2-digit',minute:'2-digit'}) : m.time)}</span>
-            <div class="chat-text">${escapeHtml(m.body || m.text)}</div>
+            <div class="chat-text" dir="auto">${escapeHtml(m.body || m.text)}</div>
           </div>
           <button type="button" class="chat-user-menu-trigger" aria-label="Message options">⋯</button>
         </div>

@@ -11,6 +11,7 @@
       const en=document.documentElement.lang==='en';
       text.textContent=announcement[en?'en':'fa']||'';
     });
+    document.documentElement.classList.add('presentation-ready');
   };
   let settings;
   const form=document.getElementById('presentationForm');
@@ -19,7 +20,7 @@
     const en=document.documentElement.lang==='en';
     document.querySelectorAll('[data-presentation-label]').forEach(el=>el.textContent=labels[el.dataset.presentationLabel][en?1:0]);
     if(form){
-      const names=en?['Default','Eid','Halloween','Winter']:['پیش‌فرض','عید','هالووین','زمستان'];
+      const names=en?['Default','Nowruz','Halloween','Winter','Yalda']:['پیش‌فرض','نوروز','هالووین','زمستان','یلدا'];
       [...document.getElementById('siteSeason').options].forEach((option,i)=>option.textContent=names[i]);
     }
   };
@@ -48,7 +49,7 @@
         document.getElementById('announcementFa').value=a.fa||'';
         document.getElementById('announcementEn').value=a.en||'';
       }
-    }catch(_){}
+    }catch(_){document.documentElement.classList.add('presentation-ready');}
   };
   localize();
   window.addEventListener('streamhub:language-change',()=>{
