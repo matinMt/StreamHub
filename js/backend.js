@@ -302,9 +302,10 @@
       return data || [];
     },
 
-    async listModerationActions() {
+    async listModerationActions(page=0,size=25) {
       if (!client || !user || !['owner','admin','moderator'].includes(profile?.role)) throw new Error('STAFF_ONLY');
-      const { data, error } = await client.from('moderation_actions').select('id,actor_id,stream_id,action,details,created_at').order('created_at', { ascending: false }).limit(100);
+      const start=Math.max(0,Math.floor(page))*size;
+      const { data, error } = await client.from('moderation_actions').select('id,actor_id,stream_id,action,details,created_at').order('created_at', { ascending: false }).order('id',{ascending:false}).range(start,start+size-1);
       if (error) throw error;
       return data || [];
     },
@@ -332,6 +333,19 @@
       return data;
     },
 
+    async getPresentation() {
+      if (!client) return null;
+      const {data,error}=await client.from('site_settings').select('key,value').in('key',['appearance','announcement']);
+      if(error) throw error;
+      return Object.fromEntries((data||[]).map(row=>[row.key,row.value]));
+    },
+    async setPresentation(key,value) {
+      await api.ready;
+      if(!client || !user || !['owner','admin'].includes(profile?.role)) throw new Error('OWNER_ADMIN_ONLY');
+      const {data,error}=await client.rpc('streamhub_set_presentation',{p_key:key,p_value:value});
+      if(error) throw error;
+      return data;
+    },
     async getMaintenance() {
       if (!client) return { enabled: false, message: '' };
       const { data, error } = await client.from('site_settings').select('value').eq('key', 'maintenance').maybeSingle();
@@ -353,7 +367,9 @@
     },
 
     async setMaintenance(enabled, message) {
-      if (!client || !user || !['owner','admin'].includes(profile?.role)) throw new Error('OWNER_ADMIN_ONLY');
+      await api.ready;
+      if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
+      if (!user) throw new Error('LOGIN_REQUIRED');
       const { data, error } = await client.rpc('streamhub_set_maintenance_mode', { p_enabled: !!enabled, p_message: String(message||'').slice(0,300) });
       if (error) throw error;
       return data;

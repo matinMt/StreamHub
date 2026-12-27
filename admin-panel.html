@@ -131,6 +131,20 @@
       <label class="update-duration-label" for="siteUpdateMinutes" data-i18n="update_duration">مدت بروزرسانی (دقیقه)</label>
       <div class="update-duration-row"><input id="siteUpdateMinutes" type="number" min="1" max="1440" value="10"><span id="siteUpdateCountdown" aria-live="polite"></span></div>
       <div id="maintenanceStatus" style="margin-top: 12px;"></div>
+      <form id="presentationForm" class="presentation-form">
+        <h3 data-presentation-label="appearance">ظاهر و اعلامیه سایت</h3>
+        <label><span data-presentation-label="season">تم سراسری</span>
+          <select id="siteSeason">
+            <option value="default">پیش‌فرض</option><option value="eid">عید</option>
+            <option value="halloween">هالووین</option><option value="winter">زمستان</option>
+          </select>
+        </label>
+        <label class="presentation-check"><input id="announcementEnabled" type="checkbox"> <span data-presentation-label="enabled">نمایش اعلامیه</span></label>
+        <label><span data-presentation-label="fa">متن فارسی</span><input id="announcementFa" maxlength="300" dir="rtl"></label>
+        <label><span data-presentation-label="en">متن انگلیسی</span><input id="announcementEn" maxlength="300" dir="ltr"></label>
+        <button class="btn-primary" type="submit" data-presentation-label="save">ذخیره تنظیمات</button>
+        <output id="presentationStatus" aria-live="polite"></output>
+      </form>
     </div>
 
     <!-- 3. مدیریت کاربران -->
@@ -194,7 +208,7 @@
   </div>
 </div>
 
-<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script>
+<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script><script src="js/site-presentation.js"></script><script src="js/interface-icons.js"></script>
 <script>
   if (!window.streamHubBackend) {
     document.body.dataset.adminGate = "denied";
@@ -355,7 +369,17 @@
 
   window.setReportStatus = async (reportId,status) => { try { await window.streamHubBackend.adminAction('set_report_status',null,{report_id:reportId,status}); await renderReports(); } catch (_) { alert(currentLang==='fa'?'به‌روزرسانی گزارش ناموفق بود.':'Could not update report.'); } };
 
-  async function renderAdminAudit(){const box=document.getElementById('adminAuditList');if(!box)return;try{const rows=await window.streamHubBackend.listModerationActions();box.innerHTML=rows.map(row=>`<article class="report-item"><strong>${escapeHtml(row.action)}</strong><small>${escapeHtml(row.created_at?new Date(row.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'):'')} · ${currentLang==='fa'?'کانال':'Channel'} ${escapeHtml(row.stream_id??'—')} · ${currentLang==='fa'?'مدیر':'Actor'} ${escapeHtml(String(row.actor_id||'').slice(0,8))}</small><code>${escapeHtml(JSON.stringify(row.details||{}))}</code></article>`).join('')||`<p>${currentLang==='fa'?'هنوز فعالیت مدیریتی ثبت نشده است.':'No admin activity recorded yet.'}`;}catch(_){box.innerHTML=`<p>${currentLang==='fa'?'دریافت گزارش فعالیت ناموفق بود.':'Could not load the audit log.'}</p>`;}}
+  let auditPage=0;
+  async function renderAdminAudit(){
+    const box=document.getElementById('adminAuditList');if(!box)return;
+    try{
+      const rows=await window.streamHubBackend.listModerationActions(auditPage,25);
+      box.innerHTML=rows.map(row=>`<article class="admin-audit-row"><strong>${escapeHtml(row.action)}</strong><small>${escapeHtml(row.created_at?new Date(row.created_at).toLocaleString(currentLang==='fa'?'fa-IR':'en-US'):'')} · ${escapeHtml(String(row.actor_id||'').slice(0,8))}</small><code>${escapeHtml(JSON.stringify(row.details||{}))}</code></article>`).join('')||`<p>${currentLang==='fa'?'فعالیتی ثبت نشده است.':'No activity recorded.'}</p>`;
+      const controls=document.createElement('div');controls.className='audit-pagination';
+      controls.innerHTML=`<button type="button" ${auditPage===0?'disabled':''}>‹ ${currentLang==='fa'?'قبلی':'Previous'}</button><span>${auditPage+1}</span><button type="button" ${rows.length<25?'disabled':''}>${currentLang==='fa'?'بعدی':'Next'} ›</button>`;
+      const buttons=controls.querySelectorAll('button');buttons[0].onclick=()=>{auditPage=Math.max(0,auditPage-1);renderAdminAudit()};buttons[1].onclick=()=>{auditPage++;renderAdminAudit()};box.append(controls);
+    }catch(_){box.textContent=currentLang==='fa'?'دریافت گزارش فعالیت ناموفق بود.':'Could not load the audit log.';}
+  }
 
   async function warnStreamer(streamerName) {
     const serverStream = streamsData.find(s => s.streamer === streamerName);
@@ -510,6 +534,7 @@
       document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const tabId = btn.dataset.tab;
+      if (tabId === 'users') renderUserList();
       document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.remove('active-panel'));
       document.getElementById(`${tabId}-tab`)?.classList.add('active-panel');
       if (tabId === 'reports') renderReports();
@@ -527,12 +552,8 @@
   // بارگذاری اولیه
   loadStats();
   updateMaintenanceUI();
-  renderUserList();
-  renderReports();
-  renderSupportTickets();
-  renderAdminAudit();
-  renderStreamManage();
-  renderBlacklist();
+  // Section data is loaded when its tab is opened.
+  // Audit records are fetched when the activity section is opened.
     });
   }
 </script>

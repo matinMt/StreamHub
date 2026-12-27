@@ -21,6 +21,11 @@ window.STREAMHUB_CATEGORIES = [
   { fa:'هنر و طراحی', en:'Art & Design', key:'art', icon:'🎨', color:'#e78c56' },
   { fa:'پادکست', en:'Podcasts', key:'podcasts', icon:'🎙️', color:'#7c87d8' }
 ];
+window.translateCategory = function(value) {
+  const normalized=String(value||'').trim().toLowerCase();
+  const match=window.STREAMHUB_CATEGORIES.find(cat=>[cat.fa,cat.en,cat.key].some(name=>name.toLowerCase()===normalized));
+  return match ? (currentLang==='en'?match.en:match.fa) : String(value||'');
+};
 window.renderStreamHubCategories = function (container, { limit = Infinity } = {}) {
   if (!container) return;
   const categories = window.STREAMHUB_CATEGORIES.slice(0, limit);
@@ -744,13 +749,14 @@ function showChatUserPopover(row,streamId,canModerate){
   const globalAdmin=isSiteAdmin();
   popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate&&userId!==window.streamHubBackend?.user?.id?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button><button type="button" class="danger-action" data-action="ban-chat">${currentLang==='fa'?'بن دائمی از چت':'Permanently ban from chat'}</button>`:''}${globalAdmin&&userId&&userId!==window.streamHubBackend?.user?.id?`<button type="button" class="danger-action" data-action="ban-account">${currentLang==='fa'?'مسدودسازی دائمی حساب':'Permanently ban account'}</button>`:''}`;
   document.body.appendChild(popup);
-  const rect=row.getBoundingClientRect(),chat=document.querySelector('.chat-column'),chatRect=chat?.getBoundingClientRect();
-  const desiredWidth=Math.min(250,window.innerWidth-20),popupHeight=popup.offsetHeight;
-  const safeLeft=chatRect?Math.max(10,chatRect.left+8):10,safeRight=chatRect?Math.min(window.innerWidth-10,chatRect.right-8):window.innerWidth-10;
-  const popupWidth=Math.max(100,Math.min(desiredWidth,safeRight-safeLeft));
+  const rect=row.getBoundingClientRect();
+  const popupWidth=Math.min(260,window.innerWidth-20);
+  popup.style.position='fixed';popup.style.width=`${popupWidth}px`;
+  const popupHeight=popup.offsetHeight;
   const preferredLeft=currentLang==='fa'?rect.right-popupWidth:rect.left;
-  const left=Math.max(safeLeft,Math.min(preferredLeft,Math.max(safeLeft,safeRight-popupWidth)));
-  popup.style.position='fixed';popup.style.width=`${popupWidth}px`;popup.style.left=`${left}px`;popup.style.top=`${Math.max(10,Math.min(rect.top-popupHeight-8>=10?rect.top-popupHeight-8:rect.bottom+8,window.innerHeight-popupHeight-10))}px`;
+  const left=Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10));
+  popup.style.left=`${left}px`;
+  popup.style.top=`${Math.max(10,Math.min(rect.top-popupHeight-6>=10?rect.top-popupHeight-6:rect.bottom+6,window.innerHeight-popupHeight-10))}px`;
   popup.querySelector('[data-action="ban-chat"]')?.addEventListener('click',async event=>{
     event.stopPropagation();
     if(!confirm(currentLang==='fa'?'این کاربر برای همیشه از چت کانال بن شود؟':'Permanently ban this user from channel chat?'))return;
@@ -930,7 +936,7 @@ function renderStreams(filter = "all") {
           <div class="streamer-avatar-main">${s.avatarImg ? `<img src="${escapeHtml(s.avatarImg)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(s.avatar)}</div>
           <span class="streamer-name-main">${escapeHtml(s.streamer)}</span>
         </div>
-        <div class="stream-category-main">${escapeHtml(s.category)}</div>
+        <div class="stream-category-main">${escapeHtml(translateCategory(s.category))}</div>
       </div>
     </div>
   `).join('');
@@ -1051,7 +1057,7 @@ function loadStreamPage() {
   const titleEl = document.getElementById("streamTitleLarge"); if (titleEl) titleEl.innerText = stream.title;
   const followersEl = document.getElementById("statFollowers"); if (followersEl) followersEl.innerText = Number(stream.followers || 0).toLocaleString();
   const viewsEl = document.getElementById("statTotalViews"); if (viewsEl) viewsEl.innerText = Number(stream.totalViews || 0).toLocaleString();
-  const categoryEl = document.getElementById("statCategory"); if (categoryEl) categoryEl.innerText = stream.category || "";
+  const categoryEl = document.getElementById("statCategory"); if (categoryEl) categoryEl.innerText = translateCategory(stream.category);
   const liveCountEl = document.getElementById("liveViewCount"); if (liveCountEl) { liveCountEl.dataset.viewerCount=String(Number(stream.viewers)||0); liveCountEl.innerHTML = `👁️ <span class="viewer-value">${Number(stream.viewers || 0).toLocaleString()}</span>`; }
   const followBtn = document.getElementById("followStreamBtnNew");
   if (followBtn) { followBtn.innerHTML = isFollowed(stream.id) ? `❤️ ${translations[currentLang].unfollow}` : `🤍 ${translations[currentLang].follow}`; followBtn.onclick = () => toggleFollow(stream, followBtn); }
@@ -1227,6 +1233,8 @@ function loadProfilePageData() {
 }
 
 function translatePage() {
+  document.documentElement.lang = currentLang === 'en' ? 'en' : 'fa';
+  document.documentElement.dir = currentLang === 'en' ? 'ltr' : 'rtl';
   const t = translations[currentLang];
   document.querySelectorAll('#settingsDefaultCategory,#dashboardStreamCategory').forEach(select => {
     const saved = (select.dataset.settingStorage && safeStorageGet(select.dataset.settingStorage)) || select.value;
@@ -1276,6 +1284,7 @@ function toggleTheme() {
 }
 
 function setLanguage(lang) {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'fa';
   currentLang = lang;
   safeStorageSet("lang", lang);
   document.body.classList.toggle("ltr", lang === "en");
@@ -1591,6 +1600,10 @@ function initSharedNavigation() {
       `<button type="button" class="drawer-language-toggle">🌐 <span>${currentLang === 'fa' ? 'English' : 'فارسی'}</span></button>` +
       `<a href="#" onclick="streamHubLogout(event)" class="drawer-logout-link">🚪 <span>${escapeHtml(labels.logout || 'خروج')}</span></a>` +
       (isSiteAdmin() ? `<a href="admin-panel.html" class="admin-menu-link">🛠️ <span>${escapeHtml(labels.site_admin_panel || 'مدیریت سایت')}</span></a>` : '');
+    const closeButton=document.createElement('button');
+    closeButton.type='button';closeButton.className='drawer-close';closeButton.textContent='×';
+    closeButton.setAttribute('aria-label',currentLang==='fa'?'بستن منو':'Close menu');
+    drawer.prepend(closeButton);
     const closeDrawer = () => {
       drawer.classList.remove('active'); overlay.classList.remove('active');
       hamburger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('mobile-drawer-open');
@@ -1606,6 +1619,7 @@ function initSharedNavigation() {
       hamburger.setAttribute('aria-label', open ? (currentLang === 'fa' ? 'بستن منو' : 'Close menu') : (currentLang === 'fa' ? 'باز کردن منو' : 'Open menu'));
     };
     overlay.onclick = closeDrawer;
+    closeButton.onclick=closeDrawer;
     drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
     const drawerLanguage = drawer.querySelector('.drawer-language-toggle');
     if (drawerLanguage) drawerLanguage.onclick = () => { closeDrawer(); setLanguage(currentLang === 'fa' ? 'en' : 'fa'); };

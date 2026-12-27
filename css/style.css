@@ -3537,6 +3537,8 @@ body.streamhub-shell .modal.admin-modal .modal-content { position:relative; z-in
 .fullchat-emoji-picker { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 html.no-liquid-glass body.streamhub-shell * { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 
+
+
 /* Shared controls and the administration workspace */
 .admin-page .admin-workspace-layout > .admin-tabs{gap:6px;padding:12px;background:var(--bg-card);box-shadow:0 12px 28px #0002}
 .admin-page .admin-tabs .admin-tab{display:flex;align-items:center;min-height:44px;padding:11px 14px;border:1px solid transparent;color:var(--text-secondary);transition:background .18s,color .18s,transform .18s}
@@ -4254,3 +4256,94 @@ body.streamhub-shell .mobile-side-menu { overscroll-behavior: contain; -webkit-o
   body.fullchat-page .chat-message-item { animation:none !important; contain:layout paint; }
 }
 html.no-liquid-glass body.streamhub-shell * { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* Shared surfaces and responsive controls */
+.notification-bar-new[hidden],.notification-bar[hidden]{display:none!important}
+.presentation-form{display:grid;gap:12px;margin-top:20px;padding:18px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-primary)}
+.presentation-form h3{margin:0;color:var(--text-primary)}
+.presentation-form label:not(.presentation-check){display:grid;gap:6px}
+.presentation-form input:not([type=checkbox]),.presentation-form select{width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-card);color:var(--text-primary)}
+.presentation-check{display:flex;align-items:center;gap:9px}
+.presentation-form button{justify-self:start}
+.audit-pagination{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px}
+.audit-pagination button{border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);border-radius:10px;padding:8px 14px;cursor:pointer}
+.audit-pagination button:disabled{opacity:.45;cursor:default}
+html[data-season=eid]{--primary:#15966c;--primary-dark:#08734f;--season-accent:#d53d50}
+html[data-season=halloween]{--primary:#ed802b;--primary-dark:#b75313;--season-accent:#ec7527}
+html[data-season=winter]{--primary:#629fe8;--primary-dark:#397bc8;--season-accent:#a3d8ff}
+html[data-season=eid] body{background-image:radial-gradient(ellipse at 95% 0%,#23664c55,transparent 45%),radial-gradient(ellipse at 0% 90%,#aa344a33,transparent 45%)}
+html[data-season=halloween] body{background-image:radial-gradient(ellipse at 95% 0%,#9e480c44,transparent 45%),radial-gradient(ellipse at 0% 90%,#6a268144,transparent 45%)}
+html[data-season=winter] body{background-image:radial-gradient(ellipse at 90% 0%,#477cb855,transparent 45%),radial-gradient(ellipse at 0% 90%,#8dcfff33,transparent 45%)}
+html[data-season=winter] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.4;background-image:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#cde9ff 1px,transparent 2px);background-size:113px 139px,173px 197px;animation:season-snow 24s linear infinite}
+@keyframes season-snow{to{background-position:30px 278px,-25px 394px}}
+html.no-liquid-glass{--glass-blur:none}
+html.no-liquid-glass body :is(.glass-card,.main-header,.sidebar,.chat-column,.mobile-side-menu,.admin-panel,.admin-section-card,.admin-tabs,.chat-user-popover,.emoji-picker,.fullchat-emoji-picker,.stream-admin-modal){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:var(--bg-card)!important}
+body .chat-user-popover{z-index:20000!important;background:var(--bg-card)!important;color:var(--text-primary)!important;opacity:1!important;max-height:calc(100dvh - 20px);overflow:auto;box-shadow:0 12px 36px #0005}
+body .chat-user-popover button{color:var(--text-primary)}
+body .chat-user-popover .danger-action{color:#e84e69}
+body .chat-message-item{background:var(--bg-primary)!important;color:var(--text-primary)!important;border:1px solid var(--border-color)!important}
+body .chat-messages{min-height:0!important;overflow-y:auto!important;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body .emoji-list,body .fullchat-emoji-list{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;overflow-y:auto;max-height:180px;overscroll-behavior:contain;contain:layout paint;scrollbar-width:thin}
+body .emoji-item,body .fullchat-emoji-item{width:100%!important;height:38px!important;min-height:38px!important;padding:0!important;transform:none!important;transition:background .15s!important;border:0;border-radius:9px;background:transparent;color:var(--text-primary);font-size:21px;cursor:pointer}
+body .emoji-item:hover,body .fullchat-emoji-item:hover{background:var(--bg-secondary)!important}
+body .emoji-picker,body .fullchat-emoji-picker{background:var(--bg-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-color)!important;backdrop-filter:none!important}
+body .emoji-categories,body .fullchat-emoji-categories{display:flex;gap:5px;border-bottom:1px solid var(--border-color);padding:5px}
+body .emoji-cat,body .fullchat-emoji-categories button{flex:1;min-height:34px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-secondary);color:var(--text-primary);cursor:pointer}
+body .emoji-cat.active,body .fullchat-emoji-categories button.active{background:var(--primary);color:white}
+body .slider-container{height:auto!important;min-height:0!important;padding-bottom:0!important}
+body .slider-container .slider{height:auto!important;min-height:0!important}
+body .slider-container .slider-item{flex-shrink:0}
+body .slider-container .stream-demo-notice{position:absolute;inset:auto 14px 12px auto;z-index:2}
+.presentation-form,.admin-audit-row{overflow-wrap:anywhere}
+@media(max-width:768px){
+  body.streamhub-shell .main-header,body.streamhub-shell.ltr .main-header{position:sticky!important;top:0!important;left:auto!important;right:auto!important;width:100%!important;margin:0!important;z-index:13000!important;transform:none!important}
+  body.streamhub-shell .main-container{padding-top:10px!important}
+  body.streamhub-shell .mobile-side-menu,body.streamhub-shell.ltr .mobile-side-menu{position:fixed!important;inset:0 auto 0 0!important;left:0!important;right:auto!important;width:min(86vw,340px)!important;max-width:86vw!important;transform:translateX(-105%)!important;border-radius:0 20px 20px 0!important;z-index:14002!important;background:var(--bg-card)!important;display:flex!important;flex-direction:column;gap:5px;padding:16px!important;overflow-y:auto!important;direction:inherit}
+  body.streamhub-shell .mobile-side-menu.active{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+  body.streamhub-shell .menu-overlay.active{z-index:14001!important}
+  .drawer-close{display:flex;align-items:center;justify-content:center;align-self:flex-start;width:40px;height:40px;flex:none;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-secondary);color:var(--text-primary);font-size:20px;cursor:pointer;margin-bottom:10px}
+  body.streamhub-shell .mobile-side-menu a,body.streamhub-shell .mobile-side-menu button:not(.drawer-close){min-height:44px!important;border-radius:11px!important;padding:10px 12px!important;flex:none!important}
+  body.streamhub-shell.page-stream .streamer-card-new{order:2!important;padding:12px!important;margin:0!important}
+  body.streamhub-shell.page-stream .chat-column{order:1!important;height:min(56dvh,440px)!important;min-height:240px!important;display:flex!important;flex-direction:column!important;overflow:visible!important}
+  body.streamhub-shell.page-stream .chat-column.chat-collapsed{height:auto!important;min-height:0!important}
+  body.streamhub-shell.page-stream .chat-messages{flex:1 1 0!important}
+  body .emoji-list,body .fullchat-emoji-list{max-height:min(180px,30dvh)}
+  body.streamhub-shell .notification-bar-new{margin:8px 0 14px!important;padding:10px 14px!important;min-height:0!important;text-align:center}
+  html[data-season=winter] body::after{opacity:.2;animation-duration:40s}
+}
+@media(prefers-reduced-motion:reduce){html[data-season=winter] body::after{animation:none!important} .emoji-item,.fullchat-emoji-item{transition:none!important}}
+.sh-icon{width:1.18em;height:1.18em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){button:hover>.sh-icon,a:hover>.sh-icon{transform:translateY(-2px) scale(1.08)}}
+body.streamhub-shell .modal.admin-modal .modal-content{width:min(660px,calc(100vw - 24px))!important;max-height:min(86dvh,850px)!important;background:var(--bg-card)!important;color:var(--text-primary)!important;border:1px solid var(--border-color)!important;border-radius:22px!important;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px #0006}
+body.streamhub-shell .admin-modal .admin-header{padding:17px 22px;background:linear-gradient(110deg,var(--primary),var(--primary-dark));color:white}
+body.streamhub-shell .admin-modal .admin-body{overflow:auto;min-height:0;padding:16px 20px!important;overscroll-behavior:contain}
+body.streamhub-shell .admin-modal .admin-section{border:1px solid var(--border-color);border-radius:15px;background:var(--bg-primary);padding:15px;margin:0 0 14px}
+body.streamhub-shell .admin-modal .admin-section-title{color:var(--text-primary);background:none;-webkit-text-fill-color:currentColor;font-size:17px;margin-bottom:10px}
+body.streamhub-shell .admin-modal .admin-setting-item{gap:12px;padding:11px 0;border-bottom:1px solid var(--border-color);margin:0;border-radius:0;background:none}
+body.streamhub-shell .admin-modal .admin-setting-desc{color:var(--text-secondary)}
+body.streamhub-shell .admin-modal .admin-select{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px}
+body.streamhub-shell .admin-modal .modal-buttons{padding:12px 20px;border-top:1px solid var(--border-color);background:var(--bg-card)}
+body.admin-page .admin-workspace-layout{gap:18px}
+body.admin-page .admin-workspace-layout .admin-tabs{border:1px solid var(--border-color);border-radius:18px;background:var(--bg-card);padding:10px}
+body.admin-page .admin-workspace-layout .admin-tab{border:1px solid transparent;transition:background .18s,transform .18s}
+body.admin-page .admin-workspace-layout .admin-tab.active{background:var(--primary);color:white}
+html.no-liquid-glass body :is(.auth-layout,.auth-card,.auth-visual,.notification-bar-new,.slider-container,.stream-card,.category-art-card,.settings-nav,.admin-modal .modal-content){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.no-liquid-glass body :is(.auth-layout,.auth-card,.notification-bar-new,.category-art-card){background:var(--bg-card)!important}
+@media(prefers-reduced-motion:reduce){.sh-icon{transition:none!important}}
+.fullchat-emoji-picker[hidden]{display:none!important}
+body.fullchat-page .fullchat-container{min-height:0}
+body.fullchat-page .fullchat-messages{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.page-categories .logo-area,body.page-categories .logo-area:hover,
+body.page-categories .logo-area .logo-text,body.page-categories .logo-area .logo-icon{text-decoration:none!important;border-bottom:0!important}
+body .slider-overlay{padding-bottom:16px!important}
+body .slider-demo-label{position:static!important;margin:0 0 6px!important;backdrop-filter:none!important}
+body.streamhub-shell .mobile-side-menu .drawer-close{align-self:flex-start;direction:ltr}
+body.streamhub-shell .mobile-side-menu .drawer-close .sh-icon{display:none}
+@media(max-width:768px){
+  body.streamhub-shell .mobile-side-menu .drawer-close{margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
+  body.streamhub-shell.ltr .mobile-side-menu .drawer-close{margin-left:0!important;margin-right:auto!important}
+  body.streamhub-shell .main-header{padding-top:env(safe-area-inset-top)!important}
+  body.streamhub-shell.page-stream .streamer-card-new .stat-item-new{padding:5px 8px!important}
+  body.streamhub-shell.page-stream .streamer-card-new{gap:8px!important}
+  html.no-liquid-glass body.streamhub-shell .main-header{background:var(--bg-card)!important}
+}

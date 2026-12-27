@@ -49,14 +49,14 @@
     <button id="fullchatSendBtn" aria-label="ارسال پیام">➤</button>
     <div class="fullchat-emoji-picker" id="fullchatEmojiPicker" hidden>
       <div class="fullchat-emoji-categories" role="tablist" aria-label="دسته‌های ایموجی">
-        <button type="button" data-emoji-category="smileys">😀</button><button type="button" data-emoji-category="hearts">❤️</button><button type="button" data-emoji-category="gestures">👍</button><button type="button" data-emoji-category="games">🎮</button>
+        <button type="button" data-emoji-category="smileys">😀</button><button type="button" data-emoji-category="hearts">❤️</button><button type="button" data-emoji-category="gestures">👍</button><button type="button" data-emoji-category="objects">📦</button>
       </div>
       <div class="fullchat-emoji-list" id="fullchatEmojiList"></div>
-      <div class="fullchat-stickers" aria-label="استیکرهای سریع"><button type="button" data-sticker="🎉✨">🎉✨</button><button type="button" data-sticker="🔥💜">🔥💜</button><button type="button" data-sticker="GG 😎">GG 😎</button><button type="button" data-sticker="😂😂">😂😂</button></div>
+      
     </div>
   </div>
 </div>
-<script src="js/backend-config.js"></script><script src="js/backend.js"></script>
+<script src="js/chat-emoji.js"></script><script src="js/backend-config.js"></script><script src="js/backend.js"></script>
 <script>
   const safeStorageGet = (key) => { try { return localStorage.getItem(key); } catch (error) { return null; } };
   const safeStorageSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch (error) { return false; } };
@@ -142,24 +142,18 @@
       setTimeout(()=>document.addEventListener('click',function close(e){if(!popup.contains(e.target)){popup.remove();document.removeEventListener('click',close);}}),0);
     });
     document.getElementById('fullchatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
-    const emojiGroups = {
-      smileys: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😍','🥰','😘','😎','🤩','🥳','😴','😭','🤔','😮','😡','🤯','👻','🤖','😺'],
-      hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💕','💞','💓','💗','💖','💘','💝','💟'],
-      gestures: ['👍','👎','👏','🙌','🤝','🙏','💪','👋','🤘','✌️','👌','🤌','🫶','🫡','💯','✅'],
-      games: ['🎮','🕹️','🏆','🎯','⚡','🔥','💥','👾','🎲','🥇','🧙','🛡️','🚀','💎','GG','WP']
-    };
+    const emojiGroups = window.STREAMHUB_EMOJI_GROUPS;
     const emojiPicker = document.getElementById('fullchatEmojiPicker');
     const emojiList = document.getElementById('fullchatEmojiList');
     const emojiToggle = document.getElementById('fullchatEmojiToggle');
     let activeEmojiGroup = 'smileys';
     const emojiCache=new Map();
-    const renderEmojiList = () => { if(emojiList.dataset.group===activeEmojiGroup)return;if(!emojiCache.has(activeEmojiGroup))emojiCache.set(activeEmojiGroup,emojiGroups[activeEmojiGroup].map(emoji => `<button type="button" class="fullchat-emoji-item">${escapeHtml(emoji)}</button>`).join(''));emojiList.innerHTML=emojiCache.get(activeEmojiGroup);emojiList.dataset.group=activeEmojiGroup;emojiList.scrollTop=0; };
+    const renderEmojiList = () => { emojiPicker.querySelectorAll('[data-emoji-category]').forEach(button=>button.classList.toggle('active',button.dataset.emojiCategory===activeEmojiGroup));if(emojiList.dataset.group===activeEmojiGroup)return;if(!emojiCache.has(activeEmojiGroup))emojiCache.set(activeEmojiGroup,[...new Set(emojiGroups[activeEmojiGroup])].map(emoji => `<button type="button" class="fullchat-emoji-item" aria-label="${escapeHtml(emoji)}">${escapeHtml(emoji)}</button>`).join(''));emojiList.innerHTML=emojiCache.get(activeEmojiGroup);emojiList.dataset.group=activeEmojiGroup;emojiList.scrollTop=0; };
     renderEmojiList();
     emojiToggle.onclick = () => { emojiPicker.hidden = !emojiPicker.hidden; emojiToggle.setAttribute('aria-expanded', String(!emojiPicker.hidden)); };
     emojiPicker.querySelectorAll('[data-emoji-category]').forEach(button => button.onclick = () => { activeEmojiGroup = button.dataset.emojiCategory; renderEmojiList(); });
     const insertEmoji = value => { const input = document.getElementById('fullchatInput'), start = input.selectionStart, end = input.selectionEnd; input.value = input.value.slice(0,start) + value + input.value.slice(end); input.focus(); input.setSelectionRange(start + value.length,start + value.length); };
     emojiList.addEventListener('click', event => { const button = event.target.closest('.fullchat-emoji-item'); if (button) insertEmoji(button.textContent); });
-    emojiPicker.querySelectorAll('[data-sticker]').forEach(button => button.onclick = () => { insertEmoji(button.dataset.sticker); emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); });
     document.addEventListener('click', event => { if (!emojiPicker.hidden && !emojiPicker.contains(event.target) && event.target !== emojiToggle) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); } });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !emojiPicker.hidden) { emojiPicker.hidden = true; emojiToggle.setAttribute('aria-expanded','false'); emojiToggle.focus(); } });
     document.getElementById('fullchatSendBtn').disabled = true;

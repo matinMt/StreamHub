@@ -1,0 +1,56 @@
+(() => {
+  const api=window.streamHubBackend;
+  const apply=settings=>{
+    if(!settings)return;
+    document.documentElement.dataset.season=settings.appearance?.season||'default';
+    const announcement=settings.announcement;
+    document.querySelectorAll('.notification-text').forEach(text=>{
+      const banner=text.closest('.notification-bar-new,.notification-bar')||text.parentElement;
+      if(!announcement)return;
+      banner.hidden=!announcement.enabled;
+      const en=document.documentElement.lang==='en';
+      text.textContent=announcement[en?'en':'fa']||'';
+    });
+  };
+  let settings;
+  const form=document.getElementById('presentationForm');
+  const labels={appearance:['ظاهر و اعلامیه سایت','Site appearance and announcement'],season:['تم سراسری','Global theme'],enabled:['نمایش اعلامیه','Show announcement'],fa:['متن فارسی','Persian text'],en:['متن انگلیسی','English text'],save:['ذخیره تنظیمات','Save settings']};
+  const localize=()=>{
+    const en=document.documentElement.lang==='en';
+    document.querySelectorAll('[data-presentation-label]').forEach(el=>el.textContent=labels[el.dataset.presentationLabel][en?1:0]);
+    if(form){
+      const names=en?['Default','Eid','Halloween','Winter']:['پیش‌فرض','عید','هالووین','زمستان'];
+      [...document.getElementById('siteSeason').options].forEach((option,i)=>option.textContent=names[i]);
+    }
+  };
+  if(form){
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const status=document.getElementById('presentationStatus'),button=form.querySelector('button');
+      const en=document.documentElement.lang==='en';button.disabled=true;
+      try{
+        await api.setPresentation('appearance',{season:document.getElementById('siteSeason').value});
+        await api.setPresentation('announcement',{enabled:document.getElementById('announcementEnabled').checked,fa:document.getElementById('announcementFa').value,en:document.getElementById('announcementEn').value});
+        settings=await api.getPresentation();apply(settings);
+        status.textContent=en?'Settings saved.':'تنظیمات ذخیره شد.';
+      }catch(error){status.textContent=(en?'Save failed. ':'ذخیره انجام نشد. ')+(error.message||'');}
+      finally{button.disabled=false;}
+    });
+  }
+  const load=async()=>{
+    if(!api)return;
+    await api.ready;
+    try{settings=await api.getPresentation();apply(settings);
+      if(form&&settings){
+        document.getElementById('siteSeason').value=settings.appearance?.season||'default';
+        const a=settings.announcement||{};
+        document.getElementById('announcementEnabled').checked=!!a.enabled;
+        document.getElementById('announcementFa').value=a.fa||'';
+        document.getElementById('announcementEn').value=a.en||'';
+      }
+    }catch(_){}
+  };
+  localize();
+  window.addEventListener('streamhub:language-change',()=>{localize();apply(settings)});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
+})();
