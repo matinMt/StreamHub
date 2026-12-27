@@ -2158,7 +2158,8 @@ function initSearch() {
     const matches = streamsData.filter(s =>
       s.streamer.toLowerCase().includes(term) ||
       s.title.toLowerCase().includes(term) ||
-      s.category.toLowerCase().includes(term)
+      String(s.category||'').toLowerCase().includes(term) ||
+      translateCategory(s.category).toLowerCase().includes(term)
     ).slice(0, 6);
 
     if (matches.length === 0) {

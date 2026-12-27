@@ -352,7 +352,7 @@
       if (error) throw error;
       const value=data?.value||{enabled:false,message:''};
       const { data: schedule, error: scheduleError } = await client.from('site_update_schedule').select('enabled,message,ends_at').eq('singleton', true).maybeSingle();
-      if (scheduleError && scheduleError.code !== '42P01') throw scheduleError;
+      if (scheduleError && !['42P01','PGRST205'].includes(scheduleError.code)) throw scheduleError;
       const updateUntil=schedule?.ends_at||null;
       const updateActive=!!schedule?.enabled&&!!updateUntil&&new Date(updateUntil).getTime()>Date.now();
       return { ...value, enabled: !!value.enabled, update_until:updateActive?updateUntil:null, update_mode:updateActive };

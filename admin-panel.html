@@ -509,7 +509,7 @@
       const card = sectionFor(key); if (card) makePanel(id,key,fallback,card);
     }
     const quickActions = sectionFor('quick_actions');
-    if (quickActions && stats) stats.appendChild(quickActions);
+    if (quickActions && stats) stats.parentElement.appendChild(quickActions);
     nav.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
     workspace.append(nav, content);
     for (const panel of adminPanels) content.appendChild(panel);

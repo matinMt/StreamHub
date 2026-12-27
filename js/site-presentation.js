@@ -51,6 +51,13 @@
     }catch(_){}
   };
   localize();
-  window.addEventListener('streamhub:language-change',()=>{localize();apply(settings)});
+  window.addEventListener('streamhub:language-change',()=>{
+    localize();apply(settings);
+    if(document.body.classList.contains('page-home')){
+      window.renderHomeSlider?.();
+      if(typeof initCategories==='function')initCategories();
+      if(typeof renderHomeStreams==='function')renderHomeStreams();
+    }
+  });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 })();
