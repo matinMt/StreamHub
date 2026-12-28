@@ -151,11 +151,16 @@
       const randomId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const sessionKey = user?.id || `guest-${randomId}`;
       presenceChannel = client.channel(`streamhub-presence-${Number(streamId)}`, { config: { presence: { key: sessionKey } } });
-      const viewers = () => Object.values(presenceChannel.presenceState()).flat().map(item => ({
-        id: item.user_id || item.key,
-        username: item.username || 'Guest',
-        avatar_url: item.avatar_url || null
-      }));
+      const viewers = () => {
+        const unique = new Map();
+        for (const [key, entries] of Object.entries(presenceChannel?.presenceState() || {})) {
+          for (const item of entries) {
+            const id = item.user_id || key;
+            if (!unique.has(id)) unique.set(id, {id, username:item.username || 'Guest', avatar_url:item.avatar_url || null});
+          }
+        }
+        return [...unique.values()];
+      };
       presenceChannel.on('presence', { event: 'sync' }, () => onChange(viewers()));
       await new Promise(resolve => presenceChannel.subscribe(status => {
         if (status === 'SUBSCRIBED') {

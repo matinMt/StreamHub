@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261228-2"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-2"></script>
-<script src="js/presentation-bootstrap.js?v=20261228-2"></script>
+<script src="js/backend-config.js?v=20261228-3"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-3"></script>
+<script src="js/presentation-bootstrap.js?v=20261228-3"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>دسته‌بندی‌ها | StreamHub</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228-2">
+  <link rel="stylesheet" href="css/style.css?v=20261228-3">
   <style>
     .category-directory{max-width:1500px;margin:24px auto;padding:0 20px}.category-directory h1{margin:0 0 8px}.category-directory-intro{color:var(--text-secondary);margin:0 0 22px}.category-art-card{position:relative;min-height:145px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:18px;overflow:hidden;text-align:start;color:var(--text-primary);border:1px solid color-mix(in srgb,var(--category-accent) 45%,var(--border-color));background:linear-gradient(140deg,color-mix(in srgb,var(--category-accent) 24%,var(--bg-card)),var(--bg-card) 74%);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}.category-art-card::after{content:"";position:absolute;inset:auto -18px -50px auto;width:150px;height:150px;border-radius:50%;background:var(--category-accent);opacity:.22;filter:blur(2px)}.category-art-card:hover{transform:translateY(-3px);border-color:var(--category-accent);box-shadow:0 10px 32px color-mix(in srgb,var(--category-accent) 18%,transparent)}.category-art-icon{font-size:42px;filter:drop-shadow(0 6px 12px #0005)}.category-info{position:relative;z-index:1}.category-directory .categories-grid{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.category-directory-results{margin-top:34px}.category-directory-results .streams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.category-directory-stream{padding:16px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);cursor:pointer}.category-directory-stream:hover{border-color:var(--primary);transform:translateY(-2px)}@media(max-width:700px){.category-directory{padding:0 12px;margin:16px auto}.category-directory .categories-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-art-card{min-height:115px;padding:12px}.category-art-icon{font-size:32px}}
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261228-2">
+<link rel="stylesheet" href="css/refinements.css?v=20261228-3">
 </head>
 <body class="streamhub-shell page-categories">
   <header class="main-header">
@@ -20,7 +20,7 @@
     <div class="header-buttons"><button class="header-btn" id="themeToggle">🌙</button><button class="header-btn" id="langToggle">🌐</button><div class="notification-dropdown"><button class="notification-trigger">🔔</button><span class="notification-badge" id="notificationBadge" hidden></span><div class="notification-menu" id="notificationList"></div></div><div class="profile-dropdown"><button class="profile-trigger profile-trigger-guest">ورود / ثبت‌نام</button><div class="dropdown-menu"></div></div></div>
   </header>
   <div class="main-container category-page-shell"><div class="content"><main class="category-directory"><h1 data-i18n="categories">دسته‌بندی‌ها</h1><p class="category-directory-intro" id="categoryDirectoryIntro">بازی‌ها و موضوع‌ها را انتخاب کن تا کانال‌های مرتبط را ببینی.</p><div class="categories-grid" id="allCategoriesGrid"></div><section class="category-directory-results"><h2 id="categoryResultsTitle">همه کانال‌ها</h2><div class="streams-grid" id="categoryStreams"></div></section></main></div></div>
-  <script src="js/backend.js?v=20261228-2"></script><script src="js/script.js?v=20261228-2"></script><script src="js/site-presentation.js?v=20261228-2"></script><script src="js/interface-icons.js?v=20261228-2"></script>
+  <script src="js/backend.js?v=20261228-3"></script><script src="js/script.js?v=20261228-3"></script><script src="js/site-presentation.js?v=20261228-3"></script><script src="js/interface-icons.js?v=20261228-3"></script>
   <script>
     const catGrid=document.getElementById('allCategoriesGrid'), results=document.getElementById('categoryStreams'), title=document.getElementById('categoryResultsTitle');
     let selected='all';
@@ -40,6 +40,7 @@
     window.addEventListener('streamhub:language-change',()=>{renderStreamHubCategories(catGrid);document.getElementById('categoryDirectoryIntro').textContent=currentLang==='fa'?'بازی‌ها و موضوع‌ها را انتخاب کن تا کانال‌های مرتبط را ببینی.':'Choose a game or topic to explore related channels.';showCategoryStreams(selected);});
     window.streamHubBackend?.ready?.then(()=>showCategoryStreams());showCategoryStreams();
   </script>
-<script src="js/refinements.js?v=20261228-2"></script>
+<script src="js/refinements.js?v=20261228-3"></script>
+<script src="js/site-polish.js?v=20261228-3"></script>
 </body>
 </html>

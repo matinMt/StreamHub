@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261228-2"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-2"></script>
-<script src="js/presentation-bootstrap.js?v=20261228-2"></script>
+<script src="js/backend-config.js?v=20261228-3"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-3"></script>
+<script src="js/presentation-bootstrap.js?v=20261228-3"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>چت تمام‌صفحه | StreamHub</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228-2">
+  <link rel="stylesheet" href="css/style.css?v=20261228-3">
   <style>
     body { margin: 0; padding: 0; background: var(--bg-primary); height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
     .fullchat-container { flex: 1; display: flex; flex-direction: column; background: var(--bg-card); margin: 0; border-radius: 0; }
@@ -36,7 +36,7 @@
     .chat-text { margin-top: 2px; word-break: break-word; }
     @media (max-width: 480px) { .fullchat-header { padding: 12px; } .fullchat-messages { padding: 10px; gap: 8px; } .fullchat-input-area { padding: 10px; gap: 7px; } .fullchat-input-area input { min-width: 0; padding: 10px 3px; } .fullchat-input-area > button { padding: 0 16px; min-height: 42px; } .fullchat-input-area .fullchat-emoji-toggle { padding: 4px; } }
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261228-2">
+<link rel="stylesheet" href="css/refinements.css?v=20261228-3">
 </head>
 <body class="fullchat-page">
 <div class="fullchat-container">
@@ -60,7 +60,7 @@
     </div>
   </div>
 </div>
-<script src="js/chat-emoji.js?v=20261228-2"></script><script src="js/backend.js?v=20261228-2"></script>
+<script src="js/chat-emoji.js?v=20261228-3"></script><script src="js/backend.js?v=20261228-3"></script>
 <script>
   const safeStorageGet = (key) => { try { return localStorage.getItem(key); } catch (error) { return null; } };
   const safeStorageSet = (key, value) => { try { localStorage.setItem(key, value); return true; } catch (error) { return false; } };
@@ -187,6 +187,7 @@
     });
   }
 </script>
-<script src="js/refinements.js?v=20261228-2"></script>
+<script src="js/refinements.js?v=20261228-3"></script>
+<script src="js/site-polish.js?v=20261228-3"></script>
 </body>
 </html>

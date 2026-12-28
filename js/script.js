@@ -1437,6 +1437,7 @@ function isSiteUpdateMode() { return !!safeStorageGet('siteUpdateUntil') && Numb
 
 function applyMaintenanceMode() {
   const maintenance = isSiteMaintenance();
+  document.body?.classList.toggle('maintenance-active', maintenance);
   clearTimeout(applyMaintenanceMode.expiryTimer);
   const endAt=Number(safeStorageGet('siteUpdateUntil')||0);
   if(endAt>Date.now())applyMaintenanceMode.expiryTimer=setTimeout(()=>{safeStorageRemove('siteUpdateUntil');applyMaintenanceMode();},Math.min(endAt-Date.now(),2147480000));
