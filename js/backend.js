@@ -63,7 +63,7 @@
       const cleanUsername = String(username || '').trim().toLowerCase();
       if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error('USERNAME_INVALID');
       if (String(password || '').length < 10) throw new Error('PASSWORD_TOO_SHORT');
-      const redirectTo = authRedirect('login.html?mode=signup-confirm');
+      const redirectTo = authRedirect('login?mode=signup-confirm');
       const { data, error } = await client.auth.signUp({
         email: String(email).trim(), password,
         options: { emailRedirectTo: redirectTo, data: { username: cleanUsername, display_name: cleanUsername } }
@@ -75,13 +75,13 @@
 
     async signInWithGitHub() {
       if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
-      const { error } = await client.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: authRedirect('home.html') } });
+      const { error } = await client.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: authRedirect('home') } });
       if (error) throw error;
     },
 
     async resetPassword(email) {
       if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
-      const { error } = await client.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: authRedirect('login.html?mode=recovery') });
+      const { error } = await client.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: authRedirect('login?mode=recovery') });
       if (error) throw error;
     },
 
@@ -90,7 +90,7 @@
       const { error } = await client.auth.resend({
         type: 'signup',
         email: String(email).trim(),
-        options: { emailRedirectTo: authRedirect('login.html?mode=signup-confirm') }
+        options: { emailRedirectTo: authRedirect('login?mode=signup-confirm') }
       });
       if (error) throw error;
     },

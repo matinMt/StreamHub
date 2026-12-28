@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261228-3"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-3"></script>
-<script src="js/presentation-bootstrap.js?v=20261228-3"></script>
+<script src="js/backend-config.js?v=20261229-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261229-1"></script>
+<script src="js/presentation-bootstrap.js?v=20261229-1"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171020"><title>ورود یا ثبت‌نام | StreamHub</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228-3">
+  <link rel="stylesheet" href="css/style.css?v=20261229-1">
   <style>
     :root{--auth-accent:#a665ff;--auth-line:rgba(220,194,255,.15)}
     body.auth-page{min-height:100vh;background:#09080f;color:#f7f2ff;overflow-x:hidden}
@@ -70,12 +70,12 @@
     [data-theme="light"] .auth-eyebrow{color:#54249b;background:#fff8}
     @media(max-width:700px){body.auth-page .auth-main-header{width:calc(100% - 16px)!important;margin:8px auto 0!important}body.auth-page .auth-shell{padding-top:10px;min-height:calc(100svh - 72px)}}
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261228-3">
+<link rel="stylesheet" href="css/refinements.css?v=20261229-1">
 </head>
 <body class="auth-page">
 <header class="main-header auth-main-header">
-  <div class="logo-area" onclick="location.href='home.html'"><span class="logo-icon">🎬</span><span class="logo-text">StreamHub</span></div>
-  <nav class="nav-links" aria-label="ناوبری اصلی"><a href="home.html" class="nav-link"><span>🏠</span><span>خانه</span></a><a href="following.html" class="nav-link"><span>⭐</span><span>دنبال‌شده‌ها</span></a><a href="index.html" class="nav-link"><span>🔍</span><span>مرور</span></a></nav>
+  <div class="logo-area" onclick="location.href='home'"><span class="logo-icon">🎬</span><span class="logo-text">StreamHub</span></div>
+  <nav class="nav-links" aria-label="ناوبری اصلی"><a href="home" class="nav-link"><span>🏠</span><span>خانه</span></a><a href="following" class="nav-link"><span>⭐</span><span>دنبال‌شده‌ها</span></a><a href="index" class="nav-link"><span>🔍</span><span>مرور</span></a></nav>
   <input type="search" class="search-bar" id="searchInput" data-i18n="search" aria-label="جستجوی استریمر یا بازی" placeholder="جستجوی استریمر یا بازی...">
   <div class="header-buttons">
     <button class="header-btn" id="themeToggle" type="button" aria-label="تغییر پوسته">🌙</button>
@@ -91,7 +91,7 @@
   <div class="auth-visual-foot"><span>✦ جامعهٔ سازنده‌ها</span><span>◉ چت زنده</span><span>⌁ تجربهٔ فارسی</span></div>
 </section>
 <section class="auth-card" id="authCard" aria-labelledby="authTitle">
-  <a class="auth-brand" href="home.html"><span class="brand-mark" aria-hidden="true">🎬</span><span>StreamHub</span></a>
+  <a class="auth-brand" href="home"><span class="brand-mark" aria-hidden="true">🎬</span><span>StreamHub</span></a>
   <h1 id="authTitle" class="auth-heading">ورود به حساب</h1><p class="auth-subtitle">برای گفتگو و دنبال‌کردن استریمرها وارد شو.</p>
   <div class="auth-tabs" id="authTabs" role="tablist"><button id="signInTab" role="tab" aria-selected="true" type="button">ورود</button><button id="signUpTab" role="tab" aria-selected="false" type="button">ثبت‌نام</button></div>
   <form id="authForm">
@@ -102,18 +102,18 @@
   </form>
   <div class="auth-divider" id="authDivider">یا ورود سریع</div>
   <button class="auth-github" id="githubLogin" type="button"><span class="github-mark" aria-hidden="true">GH</span> ادامه با GitHub</button>
-  <div class="auth-aux"><button class="auth-back" id="forgotPassword" type="button">فراموشی گذرواژه؟</button><button class="auth-back" id="resendConfirmation" type="button">ارسال دوباره ایمیل تأیید</button><a class="auth-back" href="home.html">بازگشت به خانه</a></div>
+  <div class="auth-aux"><button class="auth-back" id="forgotPassword" type="button">فراموشی گذرواژه؟</button><button class="auth-back" id="resendConfirmation" type="button">ارسال دوباره ایمیل تأیید</button><a class="auth-back" href="home">بازگشت به خانه</a></div>
   <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
   <div class="auth-security-note"><span>●</span> اتصال امن حساب کاربری</div>
 </section></div></main>
-<script src="js/backend.js?v=20261228-3"></script><script src="js/script.js?v=20261228-3"></script><script src="js/site-presentation.js?v=20261228-3"></script><script src="js/interface-icons.js?v=20261228-3"></script>
+<script src="js/backend.js?v=20261229-1"></script><script src="js/script.js?v=20261229-1"></script><script src="js/site-presentation.js?v=20261229-1"></script><script src="js/interface-icons.js?v=20261229-1"></script>
 <script>
   (()=>{const form=document.getElementById('authForm'),status=document.getElementById('authStatus'),userWrap=document.getElementById('usernameField'),tabs=[document.getElementById('signInTab'),document.getElementById('signUpTab')],queryMode=new URLSearchParams(location.search).get('mode');let mode=queryMode==='recovery'?'recovery':(queryMode==='signup'?'signup':'signin');
-  const safeNext=()=>{try{const base=new URL('./',location.href),target=new URL(new URLSearchParams(location.search).get('next')||'home.html',location.href);return target.origin===base.origin&&target.pathname.startsWith(base.pathname)?target.href:'home.html'}catch(_){return 'home.html'}};
+  const safeNext=()=>{try{const base=new URL('./',location.href),target=new URL(new URLSearchParams(location.search).get('next')||'home',location.href);return target.origin===base.origin&&target.pathname.startsWith(base.pathname)?target.href:'home'}catch(_){return 'home'}};
   const say=(message,kind='')=>{status.textContent=message;status.dataset.kind=kind};
   function setMode(next){mode=next;userWrap.hidden=mode!=='signup';document.getElementById('username').required=mode==='signup';const email=document.getElementById('email');email.closest('.auth-field').hidden=mode==='recovery';email.required=mode!=='recovery';document.getElementById('authTabs').hidden=mode==='recovery';document.getElementById('githubLogin').hidden=mode==='recovery';document.getElementById('authDivider').hidden=mode==='recovery';document.getElementById('forgotPassword').hidden=mode==='recovery';document.getElementById('resendConfirmation').hidden=mode==='recovery';tabs.forEach((tab,i)=>tab.setAttribute('aria-selected',String((i===1)===(mode==='signup'))));document.getElementById('authSubmit').textContent=mode==='signup'?'ساخت حساب':mode==='recovery'?'ثبت گذرواژه جدید':'ورود';document.getElementById('authTitle').textContent=mode==='signup'?'حساب تازه بساز':mode==='recovery'?'گذرواژه جدید بساز':'ورود به حساب';document.getElementById('password').autocomplete=mode==='signin'?'current-password':'new-password';say('')}
   tabs[0].onclick=()=>setMode('signin');tabs[1].onclick=()=>setMode('signup');
-  form.onsubmit=async event=>{event.preventDefault();const backend=window.streamHubBackend;if(!backend?.configured){say('اتصال Supabase هنوز تنظیم نشده است. راهنمای BACKEND_SETUP را بررسی کنید.','error');return}const button=document.getElementById('authSubmit');button.disabled=true;try{const fd=new FormData(form);if(mode==='signup'){const result=await backend.signUp({email:fd.get('email'),username:fd.get('username'),password:fd.get('password')});say(result.session?'حساب ساخته شد. در حال انتقال…':'حساب ساخته شد؛ ایمیل تأیید را بررسی کنید.','success');if(result.session)setTimeout(()=>location.replace('home.html'),600)}else if(mode==='recovery'){await backend.updatePassword(fd.get('password'));say('گذرواژه با موفقیت به‌روزرسانی شد.','success');setTimeout(()=>location.replace('home.html'),500)}else{await backend.signIn(fd.get('email'),fd.get('password'));say('ورود انجام شد.','success');setTimeout(()=>location.replace(safeNext()),350)}}catch(error){say(error.message==='BACKEND_NOT_CONFIGURED'?'اتصال Supabase تنظیم نشده است.':error.message||'ورود انجام نشد.','error')}finally{button.disabled=false}};
+  form.onsubmit=async event=>{event.preventDefault();const backend=window.streamHubBackend;if(!backend?.configured){say('اتصال Supabase هنوز تنظیم نشده است. راهنمای BACKEND_SETUP را بررسی کنید.','error');return}const button=document.getElementById('authSubmit');button.disabled=true;try{const fd=new FormData(form);if(mode==='signup'){const result=await backend.signUp({email:fd.get('email'),username:fd.get('username'),password:fd.get('password')});say(result.session?'حساب ساخته شد. در حال انتقال…':'حساب ساخته شد؛ ایمیل تأیید را بررسی کنید.','success');if(result.session)setTimeout(()=>location.replace('home'),600)}else if(mode==='recovery'){await backend.updatePassword(fd.get('password'));say('گذرواژه با موفقیت به‌روزرسانی شد.','success');setTimeout(()=>location.replace('home'),500)}else{await backend.signIn(fd.get('email'),fd.get('password'));say('ورود انجام شد.','success');setTimeout(()=>location.replace(safeNext()),350)}}catch(error){say(error.message==='BACKEND_NOT_CONFIGURED'?'اتصال Supabase تنظیم نشده است.':error.message||'ورود انجام نشد.','error')}finally{button.disabled=false}};
   document.getElementById('githubLogin').onclick=async()=>{try{await window.streamHubBackend?.signInWithGitHub()}catch(error){say('ورود GitHub انجام نشد؛ تنظیمات Auth را بررسی کنید.','error')}};
   document.getElementById('resendConfirmation').onclick=async()=>{const email=document.getElementById('email').value.trim();if(!email){say('ایمیل ثبت‌نامت را وارد کن تا لینک تازه بفرستیم.','error');document.getElementById('email').focus();return}const button=document.getElementById('resendConfirmation');button.disabled=true;try{await window.streamHubBackend.resendSignupConfirmation(email);say('اگر این ایمیل حسابِ تأییدنشده‌ای داشته باشد، لینک تازه ارسال می‌شود. ایمیلت را بررسی کن.','success')}catch(error){say(error.message==='BACKEND_NOT_CONFIGURED'?'اتصال Supabase تنظیم نشده است.':'ارسال لینک انجام نشد؛ تنظیمات ایمیل و URLهای مجاز Supabase را بررسی کن.','error')}finally{button.disabled=false}};
   document.getElementById('forgotPassword').onclick=async()=>{const email=document.getElementById('email').value.trim();if(!email){say('ابتدا ایمیل حساب را وارد کنید.','error');return}try{await window.streamHubBackend.resetPassword(email);say('لینک بازنشانی به ایمیل شما فرستاده شد.','success')}catch(error){say('ارسال لینک انجام نشد. اتصال ایمیل Supabase را بررسی کنید.','error')}};
@@ -135,7 +135,7 @@
   const originalSetMode=setMode;setMode=function(next){originalSetMode(next);translateAuth()};
   window.addEventListener('streamhub:language-change',translateAuth);
   document.addEventListener('DOMContentLoaded',translateAuth,{once:true});
-  setMode(mode);const authHash=new URLSearchParams(location.hash.replace(/^#/,''));if(authHash.get('error_code')==='otp_expired'||authHash.get('error')==='access_denied'){say('لینک تأیید منقضی شده یا قبلاً استفاده شده است. ایمیلت را وارد کن و «ارسال دوباره ایمیل تأیید» را بزن.','error');history.replaceState(null,'',location.pathname+location.search)}window.streamHubBackend?.ready?.then(api=>{if(api.user&&mode!=='recovery')location.replace('home.html');else if(!api.configured)say('ورود آمادهٔ اتصال است؛ پیکربندی عمومی Supabase هنوز وارد نشده.','error');else if(queryMode==='signup-confirm'&&!authHash.has('error'))say('ایمیل تأیید شد. اگر هنوز وارد نشدی، با همان ایمیل و گذرواژه وارد شو.','success')});})();
-</script><script src="js/refinements.js?v=20261228-3"></script>
-<script src="js/site-polish.js?v=20261228-3"></script>
+  setMode(mode);const authHash=new URLSearchParams(location.hash.replace(/^#/,''));if(authHash.get('error_code')==='otp_expired'||authHash.get('error')==='access_denied'){say('لینک تأیید منقضی شده یا قبلاً استفاده شده است. ایمیلت را وارد کن و «ارسال دوباره ایمیل تأیید» را بزن.','error');history.replaceState(null,'',location.pathname+location.search)}window.streamHubBackend?.ready?.then(api=>{if(api.user&&mode!=='recovery')location.replace('home');else if(!api.configured)say('ورود آمادهٔ اتصال است؛ پیکربندی عمومی Supabase هنوز وارد نشده.','error');else if(queryMode==='signup-confirm'&&!authHash.has('error'))say('ایمیل تأیید شد. اگر هنوز وارد نشدی، با همان ایمیل و گذرواژه وارد شو.','success')});})();
+</script><script src="js/refinements.js?v=20261229-1"></script>
+<script src="js/site-polish.js?v=20261229-1"></script>
 </body></html>

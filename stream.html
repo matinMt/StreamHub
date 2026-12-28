@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261228-3"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-3"></script>
-<script src="js/presentation-bootstrap.js?v=20261228-3"></script>
+<script src="js/backend-config.js?v=20261229-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261229-1"></script>
+<script src="js/presentation-bootstrap.js?v=20261229-1"></script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | تماشای استریم</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228-3">
+  <link rel="stylesheet" href="css/style.css?v=20261229-1">
   <style>
     /* ========== استایل‌های پایه و گلس‌مورفیسم ========== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -227,19 +228,19 @@
   color: white;
 }
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261228-3">
+<link rel="stylesheet" href="css/refinements.css?v=20261229-1">
 </head>
 <body class="streamhub-shell page-stream">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
 <header class="main-header">
-  <div class="logo-area" onclick="location.href='home.html'">
+  <div class="logo-area" onclick="location.href='home'">
     <span class="logo-icon">🎬</span>
     <span class="logo-text">StreamHub</span>
   </div>
   <div class="nav-links">
-    <a href="home.html" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
-    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
-    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+    <a href="home" class="nav-link"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
   </div>
   <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجو...">
   <div class="header-buttons">
@@ -253,14 +254,14 @@
     <div class="profile-dropdown">
       <button class="profile-trigger profile-trigger-guest">ورود / ثبت‌نام</button>
       <div class="dropdown-menu">
-        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
-        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
-        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
-        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
-        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="location.href='profile'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms'">📜 <span data-i18n="terms">قوانین</span></div>
         <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
         <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
-        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+        <div class="dropdown-item" onclick="location.href='index'">🚪 <span data-i18n="logout">خروج</span></div>
       </div>
     </div>
   </div>
@@ -447,7 +448,7 @@
   </div>
 </div>
 
-<script src="js/chat-emoji.js?v=20261228-3"></script><script src="js/backend.js?v=20261228-3"></script><script src="js/script.js?v=20261228-3"></script><script src="js/site-presentation.js?v=20261228-3"></script><script src="js/interface-icons.js?v=20261228-3"></script>
+<script src="js/chat-emoji.js?v=20261229-1"></script><script src="js/backend.js?v=20261229-1"></script><script src="js/script.js?v=20261229-1"></script><script src="js/site-presentation.js?v=20261229-1"></script><script src="js/interface-icons.js?v=20261229-1"></script>
 <script>
   // ========== ایموجی پیکر (کامل) ==========
   const emojis = window.STREAMHUB_EMOJI_GROUPS;
@@ -602,7 +603,7 @@
       if (confirm("آیا مطمئن هستید می‌خواهید استریم را پایان دهید؟ این عمل در کل سایت اعمال می‌شود.")) {
         try { await window.streamHubBackend.adminAction('set_stream_offline',streamId,{}); alert('استریم با موفقیت پایان یافت.'); }
         catch (_) { alert('تغییر وضعیت استریم انجام نشد.'); return; }
-        window.location.href = 'index.html';
+        window.location.href = 'index';
       }
     };
     document.getElementById("reactivateStreamBtn").onclick = () => {
@@ -645,7 +646,7 @@
     };
   }
 </script>
-<script src="js/refinements.js?v=20261228-3"></script>
-<script src="js/site-polish.js?v=20261228-3"></script>
+<script src="js/refinements.js?v=20261229-1"></script>
+<script src="js/site-polish.js?v=20261229-1"></script>
 </body>
 </html>

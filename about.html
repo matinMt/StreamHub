@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261228-3"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-3"></script>
-<script src="js/presentation-bootstrap.js?v=20261228-3"></script>
+<script src="js/backend-config.js?v=20261229-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261229-1"></script>
+<script src="js/presentation-bootstrap.js?v=20261229-1"></script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | درباره ما</title>
-  <link rel="stylesheet" href="css/style.css?v=20261228-3">
-<link rel="stylesheet" href="css/refinements.css?v=20261228-3">
+  <link rel="stylesheet" href="css/style.css?v=20261229-1">
+<link rel="stylesheet" href="css/refinements.css?v=20261229-1">
 </head>
 <body class="streamhub-shell page-about">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -17,15 +18,15 @@
   <!-- دکمه همبرگری موبایل -->
   <button class="mobile-hamburger" id="mobileHamburgerBtn">☰</button>
   
-  <div class="logo-area" onclick="location.href='home.html'">
+  <div class="logo-area" onclick="location.href='home'">
     <span class="logo-icon">🎬</span>
     <span class="logo-text">StreamHub</span>
   </div>
   
   <div class="nav-links">
-    <a href="home.html" class="nav-link active"><span>🏠</span> <span data-i18n="home">خانه</span></a>
-    <a href="following.html" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
-    <a href="index.html" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
+    <a href="home" class="nav-link active"><span>🏠</span> <span data-i18n="home">خانه</span></a>
+    <a href="following" class="nav-link"><span>⭐</span> <span data-i18n="following">دنبال شده‌ها</span></a>
+    <a href="index" class="nav-link"><span>🔍</span> <span data-i18n="browse">مرور</span></a>
   </div>
   
   <input type="text" class="search-bar" id="searchInput" data-i18n="search" placeholder="جستجوی استریمر یا بازی...">
@@ -41,15 +42,15 @@
     <div class="profile-dropdown">
       <button class="profile-trigger profile-trigger-guest">ورود / ثبت‌نام</button>
       <div class="dropdown-menu">
-        <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
-        <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
-        <div class="dropdown-item" onclick="location.href='settings.html'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
-        <div class="dropdown-item" onclick="location.href='support.html'">🎫 <span data-i18n="support">پشتیبانی</span></div>
-        <div class="dropdown-item" onclick="location.href='terms.html'">📜 <span data-i18n="terms">قوانین</span></div>
-        <div class="dropdown-item" onclick="location.href='about.html'">ℹ️ <span data-i18n="about_us">درباره ما</span></div>
+        <div class="dropdown-item" onclick="location.href='profile'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
+        <div class="dropdown-item" onclick="location.href='dashboard'">📊 <span data-i18n="dashboard">داشبورد</span></div>
+        <div class="dropdown-item" onclick="location.href='settings'">⚙️ <span data-i18n="settings">تنظیمات</span></div>
+        <div class="dropdown-item" onclick="location.href='support'">🎫 <span data-i18n="support">پشتیبانی</span></div>
+        <div class="dropdown-item" onclick="location.href='terms'">📜 <span data-i18n="terms">قوانین</span></div>
+        <div class="dropdown-item" onclick="location.href='about'">ℹ️ <span data-i18n="about_us">درباره ما</span></div>
         <div class="dropdown-item" onclick="showReportModal()">⚠️ <span data-i18n="report">گزارش مشکل</span></div>
         <div class="dropdown-item lang-switch-dropdown"><span>🌐</span><div class="lang-option-dropdown"><span id="lang-fa" onclick="setLanguage('fa')">FA</span><span id="lang-en" onclick="setLanguage('en')">EN</span></div></div>
-        <div class="dropdown-item" onclick="location.href='index.html'">🚪 <span data-i18n="logout">خروج</span></div>
+        <div class="dropdown-item" onclick="location.href='index'">🚪 <span data-i18n="logout">خروج</span></div>
       </div>
     </div>
   </div>
@@ -62,14 +63,14 @@
         <div class="about-kicker"><i></i> STREAMHUB / COMMUNITY</div>
         <h1 data-about="title">صدای جامعه‌های زنده</h1>
         <p data-about="intro">StreamHub جایی برای کشف کانال‌ها، گفت‌وگو و کنار هم بودن در جامعه استریمرهاست.</p>
-        <a class="about-action" href="index.html" data-about="browse">مرور کانال‌ها ↗</a>
+        <a class="about-action" href="index" data-about="browse">مرور کانال‌ها ↗</a>
       </section>
       <section class="about-values">
         <article><span>01 / DISCOVER</span><h2 data-about="discover">کشف کانال‌ها</h2><p data-about="discoverText">از دسته‌بندی‌ها شروع کن و سازنده‌های مورد علاقه‌ات را پیدا کن.</p></article>
         <article><span>02 / CONNECT</span><h2 data-about="connect">گفت‌وگوی زنده</h2><p data-about="connectText">با حساب کاربری در گفت‌وگوی کانال‌ها شرکت کن و جامعه‌ات را دنبال کن.</p></article>
         <article><span>03 / COMMUNITY</span><h2 data-about="community">جامعه امن‌تر</h2><p data-about="communityText">با ابزارهای مدیریت و گزارش، به حفظ احترام در جامعه کمک کن.</p></article>
       </section>
-      <section class="about-contact"><div><small>STREAMHUB / SUPPORT</small><h2 data-about="contact">با ما در ارتباط باش</h2></div><a href="support.html" data-about="support">مرکز پشتیبانی ↗</a></section>
+      <section class="about-contact"><div><small>STREAMHUB / SUPPORT</small><h2 data-about="contact">با ما در ارتباط باش</h2></div><a href="support" data-about="support">مرکز پشتیبانی ↗</a></section>
     </main>
   </div>
 
@@ -80,25 +81,25 @@
 </div>
 <!-- منوی پایین موبایل -->
 <div class="bottom-nav-mobile" id="bottomNavMobile">
-  <a href="home.html" class="bottom-nav-item" data-page="home"><span>🏠</span><span>خانه</span></a>
-  <a href="following.html" class="bottom-nav-item" data-page="following"><span>⭐</span><span>دنبال شده</span></a>
-  <a href="index.html" class="bottom-nav-item" data-page="browse"><span>🔍</span><span>مرور</span></a>
-  <a href="profile.html" class="bottom-nav-item" data-page="profile"><span>👤</span><span>پروفایل</span></a>
+  <a href="home" class="bottom-nav-item" data-page="home"><span>🏠</span><span>خانه</span></a>
+  <a href="following" class="bottom-nav-item" data-page="following"><span>⭐</span><span>دنبال شده</span></a>
+  <a href="index" class="bottom-nav-item" data-page="browse"><span>🔍</span><span>مرور</span></a>
+  <a href="profile" class="bottom-nav-item" data-page="profile"><span>👤</span><span>پروفایل</span></a>
 </div>
 
 <!-- منوی کناری موبایل و overlay -->
 <div class="menu-overlay" id="menuOverlay"></div>
 <div class="mobile-side-menu" id="mobileSideMenu">
-  <a href="profile.html">👤 پروفایل</a>
-  <a href="dashboard.html">📊 داشبورد</a>
-  <a href="settings.html">⚙️ تنظیمات</a>
-  <a href="support.html">🎫 پشتیبانی</a>
-  <a href="terms.html">📜 قوانین</a>
-  <a href="about.html">ℹ️ درباره ما</a>
-  <a href="index.html" class="logout-item">🚪 خروج</a>
+  <a href="profile">👤 پروفایل</a>
+  <a href="dashboard">📊 داشبورد</a>
+  <a href="settings">⚙️ تنظیمات</a>
+  <a href="support">🎫 پشتیبانی</a>
+  <a href="terms">📜 قوانین</a>
+  <a href="about">ℹ️ درباره ما</a>
+  <a href="index" class="logout-item">🚪 خروج</a>
 </div>
-<script src="js/backend.js?v=20261228-3"></script><script src="js/script.js?v=20261228-3"></script><script src="js/site-presentation.js?v=20261228-3"></script><script src="js/interface-icons.js?v=20261228-3"></script>
-<script src="js/refinements.js?v=20261228-3"></script>
-<script src="js/site-polish.js?v=20261228-3"></script>
+<script src="js/backend.js?v=20261229-1"></script><script src="js/script.js?v=20261229-1"></script><script src="js/site-presentation.js?v=20261229-1"></script><script src="js/interface-icons.js?v=20261229-1"></script>
+<script src="js/refinements.js?v=20261229-1"></script>
+<script src="js/site-polish.js?v=20261229-1"></script>
 </body>
 </html>

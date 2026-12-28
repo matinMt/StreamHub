@@ -329,3 +329,32 @@ body.admin-page .admin-panel .admin-section-card{background:var(--bg-primary)!im
  body.mobile-nav-compact.streamhub-shell .bottom-nav-mobile{min-height:0!important}
  body.mobile-nav-compact.streamhub-shell .bottom-nav-mobile .bottom-nav-item{transform:scale(.92);transition:transform .22s ease}
 }
+/* Shared switches retain native keyboard and form behavior. */
+body.streamhub-shell input[type=checkbox]:not(.switch input){
+ appearance:none!important;-webkit-appearance:none!important;direction:ltr!important;
+ width:52px!important;height:28px!important;min-width:52px!important;flex:none;
+ border:1px solid #77788d!important;border-radius:20px!important;background:#45465a!important;
+ position:relative;cursor:pointer;vertical-align:middle;transition:background .2s,border-color .2s
+}
+body.streamhub-shell input[type=checkbox]:not(.switch input)::after{
+ content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;
+ background:#fff;box-shadow:0 1px 4px #0005;transition:transform .22s cubic-bezier(.2,.8,.2,1)
+}
+body.streamhub-shell input[type=checkbox]:not(.switch input):checked{
+ background:linear-gradient(110deg,#659ff2,#ab78ff)!important;border-color:#a18df5!important
+}
+body.streamhub-shell input[type=checkbox]:not(.switch input):checked::after{transform:translateX(24px)!important}
+body.streamhub-shell .switch{direction:ltr}
+body.streamhub-shell .switch input:checked + .slider-round{background:linear-gradient(110deg,#659ff2,#ab78ff)!important}
+body.streamhub-shell .profile-dropdown .dropdown-menu{
+ background:var(--sh-solid-surface,var(--bg-card))!important;border-color:var(--border-color)!important;
+ color:var(--text-primary)!important
+}
+body.streamhub-shell .profile-dropdown .dropdown-menu .dropdown-item{color:var(--text-primary)!important}
+body.streamhub-shell .three-dots-btn-stream{display:grid!important;place-items:center;direction:ltr!important;
+ writing-mode:vertical-rl!important;font-size:24px!important;line-height:1!important}
+body.streamhub-shell .three-dots-menu-stream,body.streamhub-shell .three-dots-item-stream{
+ color:var(--text-primary)!important
+}
+body.streamhub-shell .three-dots-item-stream:hover{color:var(--primary)!important}
+@media(prefers-reduced-motion:reduce){body.streamhub-shell input[type=checkbox]::after{transition:none!important}}

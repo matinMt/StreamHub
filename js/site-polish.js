@@ -58,6 +58,7 @@
     const wrapper = document.querySelector('.three-dots-wrapper');
     if (wrapper) {
       const button = wrapper.querySelector('button'), menu = wrapper.querySelector('.three-dots-menu-stream');
+      button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
       menu.setAttribute('popover','manual');
       button.setAttribute('aria-expanded','false');
       const set = open => {
@@ -82,7 +83,7 @@
       e.preventDefault(); e.stopImmediatePropagation();
       const id=button.closest('[data-stream-id]')?.dataset.streamId;
       if (!id) return;
-      const url=new URL('stream.html?id='+encodeURIComponent(id),location.href).href;
+      const url=new URL('stream?id='+encodeURIComponent(id),location.href).href;
       try { await navigator.clipboard.writeText(url); button.classList.add('copied');
         button.setAttribute('aria-label',document.documentElement.lang==='fa'?'لینک کپی شد':'Link copied');
         setTimeout(()=>button.classList.remove('copied'),1500);

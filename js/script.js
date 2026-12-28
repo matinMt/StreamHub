@@ -558,7 +558,7 @@ async function toggleFollow(stream, sourceButton = null) {
   const wasFollowed = isFollowed(stream.id);
   const backend = window.streamHubBackend;
   if (backend?.configured) {
-    if (!backend.user) { location.href = `login.html?next=${encodeURIComponent(location.href)}`; return; }
+    if (!backend.user) { location.href = `login?next=${encodeURIComponent(location.href)}`; return; }
     try { if (wasFollowed) await backend.unfollowStream(stream.id); else await backend.followStream(stream.id); }
     catch (_) { alert(currentLang === 'fa' ? 'ذخیرهٔ دنبال‌کردن انجام نشد.' : 'Could not save this follow.'); return; }
   } else if (backend) {
@@ -577,8 +577,8 @@ async function toggleFollow(stream, sourceButton = null) {
   updateFollowButton(stream.id);
   const followBtn = sourceButton || document.getElementById("followStreamBtnNew") || document.getElementById('subscribeBtn');
   showFollowActionAnimation(followBtn, !wasFollowed);
-  if (window.location.pathname.includes("following.html") && typeof renderFollowingPage === 'function') renderFollowingPage();
-  if (window.location.pathname.includes("profile.html")) loadProfilePageData();
+  if (window.location.pathname.includes("following") && typeof renderFollowingPage === 'function') renderFollowingPage();
+  if (window.location.pathname.includes("profile")) loadProfilePageData();
 }
 
 function showFollowActionAnimation(button, following) {
@@ -668,7 +668,7 @@ function initNotificationToggle() {
     trigger.type = 'button'; trigger.setAttribute('aria-haspopup','true'); trigger.setAttribute('aria-expanded','false');
     trigger.onclick = event => {
       event.stopPropagation();
-      if (window.streamHubBackend && !window.streamHubBackend.user) { location.href = `login.html?next=${encodeURIComponent(location.href)}`; return; }
+      if (window.streamHubBackend && !window.streamHubBackend.user) { location.href = `login?next=${encodeURIComponent(location.href)}`; return; }
       toggleAccountPanel(dropdown, trigger);
     };
   });
@@ -717,7 +717,7 @@ function addChatMessage(streamId, username, message) {
     return window.streamHubBackend.sendChat(streamId, message);
   }
   if (!safeStorageGet('currentUser')) {
-    window.location.href = `login.html?next=${encodeURIComponent(window.location.href)}`;
+    window.location.href = `login?next=${encodeURIComponent(window.location.href)}`;
     return Promise.reject(new Error('LOGIN_REQUIRED'));
   }
   return Promise.reject(new Error('BACKEND_NOT_CONFIGURED'));
@@ -793,7 +793,7 @@ async function initRemoteStreamChat(streamId) {
   if (send) send.disabled = !auth;
   if (status && !auth) status.innerHTML = backend.user
     ? (currentLang === 'fa' ? 'ورود انجام شده؛ برای فعال‌شدن چت، ساخت پروفایل و migration دیتابیس Supabase باید کامل باشد.' : 'Signed in. Chat needs the Supabase profile and database migration to be installed.')
-    : `<a href="login.html?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
+    : `<a href="login?next=${encodeURIComponent(location.href)}">${currentLang === 'fa' ? 'ورود یا ثبت‌نام برای ارسال پیام' : 'Sign in or create an account to chat'}</a>`;
   try {
     const ownedStream=auth?await backend.getOwnedStream().catch(()=>null):null;
     const canModerate=!!auth&&(isSiteAdmin()||Number(ownedStream?.id)===Number(streamId));
@@ -924,7 +924,7 @@ function renderStreams(filter = "all") {
   let filtered = streamsData.filter(s => s.live === true);
   if (filter !== "all") filtered = filtered.filter(s => s.category === filter);
   filtered.sort((a, b) => b.viewers - a.viewers);
-  if (filtered.length === 0 && window.location.pathname.includes("index.html")) {
+  if (filtered.length === 0 && window.location.pathname.includes("index")) {
     container.innerHTML = `<div class="empty-live-box" style="grid-column:1/-1; text-align:center; padding:60px; background:var(--bg-card); border-radius:24px;"><span style="font-size:48px;">📺</span><br><span data-i18n="no_live_streams">${currentLang==='fa'?'هیچ استریم زنده‌ای نیست':'No one is live right now'}</span><br><small style="color:var(--text-secondary);">${currentLang==='fa'?'بعداً دوباره سر بزنید':'Check back later'}</small></div>`;
     return;
   }
@@ -962,17 +962,17 @@ function renderFollowedSidebar() {
   `).join('');
 }
 
-function goToStream(id) { window.location.href = `stream.html?id=${id}`; }
+function goToStream(id) { window.location.href = `stream?id=${id}`; }
 async function shareChannel(event,id){
   event.preventDefault();event.stopPropagation();
-  const url=new URL(`stream.html?id=${id}`,location.href).href;
+  const url=new URL(`stream?id=${id}`,location.href).href;
   try{
     if(navigator.share){await navigator.share({url});return;}
     if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert(translations[currentLang].copied);return;}
   }catch(error){if(error.name==='AbortError')return;}
   prompt(currentLang==='fa'?'لینک کانال':'Channel link',url);
 }
-function goToProfile(streamerId) { window.location.href = `profile.html?id=${streamerId}`; }
+function goToProfile(streamerId) { window.location.href = `profile?id=${streamerId}`; }
 
 function saveStreamSettings(streamId, title, category, donateLink) {
   const stream = streamsData.find(s => s.id === streamId);
@@ -1151,14 +1151,14 @@ function showViewersModal() {
   document.getElementById('viewersModal').classList.add('active');
 }
 function closeViewersModal() { document.getElementById('viewersModal').classList.remove('active'); }
-function openFullChat() { const streamId = new URLSearchParams(location.search).get('id'); window.open(`Fullchat.html?id=${encodeURIComponent(streamId || '')}`, '_blank', 'width=500,height=700,noopener,noreferrer'); }
+function openFullChat() { const streamId = new URLSearchParams(location.search).get('id'); window.open(`Fullchat?id=${encodeURIComponent(streamId || '')}`, '_blank', 'width=500,height=700,noopener,noreferrer'); }
 
 async function loadTickets() {
   const container = document.getElementById("supportTicketsList");
   if (!container) return;
   const t = translations[currentLang];
   const backend = window.streamHubBackend;
-  if (!backend?.user) { container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'برای دیدن و ساخت تیکت ابتدا وارد حساب شو.':'Sign in to view or create support tickets.'} <a href="login.html">${currentLang==='fa'?'ورود':'Sign in'}</a></div>`; return; }
+  if (!backend?.user) { container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'برای دیدن و ساخت تیکت ابتدا وارد حساب شو.':'Sign in to view or create support tickets.'} <a href="login">${currentLang==='fa'?'ورود':'Sign in'}</a></div>`; return; }
   container.innerHTML = `<div class="support-empty-state">${currentLang==='fa'?'در حال دریافت تیکت‌ها…':'Loading tickets…'}</div>`;
   try {
     const rows = await backend.listMyTickets();
@@ -1211,14 +1211,14 @@ function loadProfilePageData() {
   if (!profileId && backend?.configured && !document.documentElement.dataset.profileAuthResolved) {
     backend.ready.then(() => {
       document.documentElement.dataset.profileAuthResolved = 'true';
-      if (!backend.user) location.replace(`login.html?next=${encodeURIComponent(location.href)}`);
+      if (!backend.user) location.replace(`login?next=${encodeURIComponent(location.href)}`);
       else loadProfilePageData();
     });
     return;
   }
   const account = backend?.profile;
   const currentUser = String(account?.username || '').toLowerCase();
-  if (!profileId && backend?.configured && !backend.user) { location.replace(`login.html?next=${encodeURIComponent(location.href)}`); return; }
+  if (!profileId && backend?.configured && !backend.user) { location.replace(`login?next=${encodeURIComponent(location.href)}`); return; }
   const isOwn = !profileId || (currentUser && currentUser === String(streamer?.streamer || '').toLowerCase());
   const savedAvatar = isOwn ? (account?.avatar_url || (backend?.configured && backend.user ? null : safeStorageGet('userAvatar'))) : streamer?.avatarImg;
   const profileAvatar = document.getElementById('profileAvatarDisplay');
@@ -1319,10 +1319,10 @@ function setLanguage(lang) {
   ensureSidebarSuggestions();
   ensureStreamChatStickers();
   initBrowseControls();
-  if (window.location.pathname.includes("stream.html")) loadStreamPage();
-  if (window.location.pathname.includes("terms.html")) updateTermsPage();
-  if (window.location.pathname.includes("profile.html")) loadProfilePageData();
-  if (window.location.pathname.includes("following.html") && typeof renderFollowingPage === 'function') renderFollowingPage();
+  if (window.location.pathname.includes("stream")) loadStreamPage();
+  if (window.location.pathname.includes("terms")) updateTermsPage();
+  if (window.location.pathname.includes("profile")) loadProfilePageData();
+  if (window.location.pathname.includes("following") && typeof renderFollowingPage === 'function') renderFollowingPage();
   activateLangInProfileMenu();
   if (document.querySelector('.streamhub-side-nav')) initSharedNavigation();
   addExtraProfileLinks();
@@ -1375,21 +1375,13 @@ function setStreamLiveStatus(streamId, isLive) {
     if (typeof renderStreams === 'function') renderStreams();
     if (typeof renderFollowedSidebar === 'function') renderFollowedSidebar();
     if (typeof renderFollowingPage === 'function') renderFollowingPage();
-    if (window.location.pathname.includes('stream.html') && typeof loadStreamPage === 'function') loadStreamPage();
+    if (window.location.pathname.includes('stream') && typeof loadStreamPage === 'function') loadStreamPage();
   }
 }
 
 function enforceMaintenanceOffline() {
   if (isSiteMaintenance()) {
     streamsData.forEach(stream => { stream.live = false; });
-    if (window.streamHubBackend?.configured) {
-      window.streamHubBackend.ready.then(async backend => {
-        if (!backend.user || !['owner','admin'].includes(backend.profile?.role)) return;
-        for (const stream of streamsData.filter(item => item.live)) {
-          try { await backend.adminAction('set_stream_offline', stream.id, {}); } catch (_) {}
-        }
-      });
-    }
   }
   const banned = readStoredJSON('bannedStreamers', []);
   streamsData.forEach(stream => {
@@ -1399,6 +1391,43 @@ function enforceMaintenanceOffline() {
     }
   });
 }
+
+async function refreshMaintenanceDirectory() {
+  const backend=window.streamHubBackend;
+  if (!backend?.configured) return;
+  const state=await backend.getMaintenance();
+  safeStorageSet('siteMaintenance',state.enabled?'true':'false');
+  const rows=await backend.listStreams();
+  if (Array.isArray(rows)) {
+    streamsData=rows.map(row=>({
+      ...streamsData.find(s=>s.id===row.id), id:row.id,streamer:row.slug,
+      title:row.title,category:row.category,viewers:state.enabled?0:row.viewer_count,
+      currentViewers:state.enabled?0:row.viewer_count,followers:row.follower_count,
+      totalViews:row.total_views,avatarImg:row.avatar_url||null,
+      bg:row.thumbnail_url||streamsData.find(s=>s.id===row.id)?.bg,
+      live:!state.enabled&&row.is_live&&!row.is_banned,banned:row.is_banned,
+      warningCount:row.warning_count,chatEnabled:row.chat_enabled,demoMode:row.demo_mode
+    }));
+    window.dispatchEvent(new CustomEvent('streamhub:directory-updated'));
+    if(typeof renderStreams==='function')renderStreams();
+    if(typeof renderHomeStreams==='function')renderHomeStreams();
+    window.renderHomeSlider?.();
+    if(typeof renderFollowedSidebar==='function')renderFollowedSidebar();
+    if(typeof window.renderFollowingPage==='function')window.renderFollowingPage();
+    if(location.pathname.includes('stream'))loadStreamPage();
+  }
+  applyMaintenanceMode();
+}
+// Refresh after a maintenance change in another tab or after returning to the site.
+let lastMaintenanceRefresh=0, maintenanceRefreshPending=false;
+function scheduleMaintenanceRefresh() {
+  if (!window.streamHubBackend?.configured || maintenanceRefreshPending || Date.now()-lastMaintenanceRefresh<15000) return;
+  maintenanceRefreshPending=true;lastMaintenanceRefresh=Date.now();
+  refreshMaintenanceDirectory().catch(()=>{}).finally(()=>{maintenanceRefreshPending=false;});
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleMaintenanceRefresh();});
+window.addEventListener('pageshow',event=>{if(event.persisted)scheduleMaintenanceRefresh();});
+window.addEventListener('storage',event=>{if(event.key==='siteMaintenance')scheduleMaintenanceRefresh();});
 
 function setSiteMaintenance(mode) {
   const wasMaintenance = isSiteMaintenance();
@@ -1451,11 +1480,11 @@ function applyMaintenanceMode() {
     }
     notice.textContent=currentLang==='fa'?'حالت تعمیر و نگهداری فعال است. پخش زنده موقتاً غیرفعال است.':'Maintenance is active. Live broadcasts are temporarily disabled.';
   } else notice?.remove();
-  if (!updateMode || isSiteAdmin() || /\/login\.html$/i.test(location.pathname)) { document.getElementById(gateId)?.remove(); return; }
+  if (!updateMode || isSiteAdmin() || /\/login(?:\.html)?\/?$/i.test(location.pathname)) { document.getElementById(gateId)?.remove(); return; }
   let gate=document.getElementById(gateId);
   if (!gate) {
     gate=document.createElement('section'); gate.id=gateId; gate.setAttribute('role','alert');
-    gate.innerHTML='<div class="maintenance-gate-card"><span class="maintenance-gate-icon" aria-hidden="true">⚙️</span><h1></h1><p></p><a href="login.html" class="maintenance-login"></a></div>';
+    gate.innerHTML='<div class="maintenance-gate-card"><span class="maintenance-gate-icon" aria-hidden="true">⚙️</span><h1></h1><p></p><a href="login" class="maintenance-login"></a></div>';
     document.body.appendChild(gate);
   }
   const heading=gate.querySelector('h1'),message=gate.querySelector('p');
@@ -1502,9 +1531,9 @@ window.filterByCategory = function(categoryName) {
   const key = String(categoryName || 'all').trim().toLowerCase();
   const cat=(window.STREAMHUB_CATEGORIES||[]).find(item=>[item.fa,item.en,item.key].filter(Boolean).some(label=>String(label).trim().toLowerCase()===key));
   const value = ['all','همه'].includes(key)?'all':(cat?.fa||categoryName);
-  if (!window.location.pathname.toLowerCase().endsWith('/index.html')) {
+  if (!window.location.pathname.toLowerCase().endsWith('/index')) {
     safeStorageSet('filterCategory', value);
-    window.location.href = 'index.html';
+    window.location.href = 'index';
   } else applyStreamCategoryFilter(value);
 };
 
@@ -1548,7 +1577,7 @@ function initSidebar() {
   if (sidebarContainer) renderFollowedSidebar();
   else {
     const mainContainer = document.querySelector('.main-container');
-    if (mainContainer && !window.location.pathname.includes('stream.html')) {
+    if (mainContainer && !window.location.pathname.includes('stream')) {
       const newSidebar = document.createElement('aside');
       newSidebar.className = 'sidebar';
       newSidebar.innerHTML = `<div class="sidebar-title">✨ ${translations[currentLang].followed}</div><div id="followedList"></div>`;
@@ -1573,9 +1602,9 @@ function initSharedNavigation() {
     }
     nav.setAttribute('aria-label', currentLang === 'fa' ? 'ناوبری اصلی' : 'Main navigation');
     nav.innerHTML = `<button type="button" class="sidebar-collapse-toggle" aria-label="${currentLang === 'fa' ? 'کوچک کردن منو' : 'Collapse menu'}" aria-expanded="${safeStorageGet('streamhubSidebarCollapsed') === 'true' ? 'false' : 'true'}"><span aria-hidden="true">${safeStorageGet('streamhubSidebarCollapsed') === 'true' ? '»' : '«'}</span><span class="sidebar-collapse-label">${currentLang === 'fa' ? 'جمع‌کردن منو' : 'Collapse menu'}</span></button>` + [
-      ['home.html', '🏠', labels.home || 'خانه', 'home'],
-      ['index.html', '🔍', labels.browse || 'مرور', 'browse'],
-      ['following.html', '⭐', labels.following || 'دنبال‌شده‌ها', 'following']
+      ['home', '🏠', labels.home || 'خانه', 'home'],
+      ['index', '🔍', labels.browse || 'مرور', 'browse'],
+      ['following', '⭐', labels.following || 'دنبال‌شده‌ها', 'following']
     ].map(([href, icon, label, route]) => `<a class="streamhub-rail-link" data-route="${route}" href="${href}"><span class="streamhub-rail-icon" aria-hidden="true">${icon}</span><span>${escapeHtml(label)}</span></a>`).join('');
     const collapseButton = nav.querySelector('.sidebar-collapse-toggle');
     if (collapseButton) collapseButton.onclick = () => {
@@ -1610,17 +1639,17 @@ function initSharedNavigation() {
     if (!drawer) { drawer = document.createElement('nav'); drawer.className = 'mobile-side-menu'; drawer.id = 'mobileSideMenu'; document.body.appendChild(drawer); }
     drawer.setAttribute('aria-label', currentLang === 'fa' ? 'منوی کاربری' : 'Account menu');
     drawer.innerHTML = [
-      ['profile.html', '👤', labels.stream_profile || 'پروفایل'],
-      ['dashboard.html', '📊', labels.dashboard || 'داشبورد'],
-      ['settings.html', '⚙️', labels.settings || 'تنظیمات'],
-      ['support.html', '🎫', labels.support || 'پشتیبانی'],
-      ['terms.html', '📜', labels.terms || 'قوانین'],
-      ['about.html', 'ℹ️', labels.about_us || 'درباره ما']
+      ['profile', '👤', labels.stream_profile || 'پروفایل'],
+      ['dashboard', '📊', labels.dashboard || 'داشبورد'],
+      ['settings', '⚙️', labels.settings || 'تنظیمات'],
+      ['support', '🎫', labels.support || 'پشتیبانی'],
+      ['terms', '📜', labels.terms || 'قوانین'],
+      ['about', 'ℹ️', labels.about_us || 'درباره ما']
     ].map(([href, icon, label]) => `<a href="${href}">${icon} <span>${escapeHtml(label)}</span></a>`).join('') +
-      `<a href="index.html" class="drawer-report-link">⚠️ <span>${escapeHtml(labels.report || 'گزارش مشکل')}</span></a>` +
+      `<a href="index" class="drawer-report-link">⚠️ <span>${escapeHtml(labels.report || 'گزارش مشکل')}</span></a>` +
       `<button type="button" class="drawer-language-toggle">🌐 <span>${currentLang === 'fa' ? 'English' : 'فارسی'}</span></button>` +
       `<a href="#" onclick="streamHubLogout(event)" class="drawer-logout-link">🚪 <span>${escapeHtml(labels.logout || 'خروج')}</span></a>` +
-      (isSiteAdmin() ? `<a href="admin-panel.html" class="admin-menu-link">🛠️ <span>${escapeHtml(labels.site_admin_panel || 'مدیریت سایت')}</span></a>` : '');
+      (isSiteAdmin() ? `<a href="admin-panel" class="admin-menu-link">🛠️ <span>${escapeHtml(labels.site_admin_panel || 'مدیریت سایت')}</span></a>` : '');
     const closeButton=document.createElement('button');
     closeButton.type='button';closeButton.className='drawer-close';closeButton.textContent='×';
     closeButton.setAttribute('aria-label',currentLang==='fa'?'بستن منو':'Close menu');
@@ -1660,10 +1689,10 @@ function initSharedNavigation() {
   }
   bottomNav.setAttribute('aria-label', currentLang === 'fa' ? 'ناوبری موبایل' : 'Mobile navigation');
   bottomNav.innerHTML = [
-    ['home.html', '🏠', labels.home || 'خانه', 'home'],
-    ['index.html', '🔍', labels.browse || 'مرور', 'browse'],
-    ['following.html', '⭐', labels.following || 'دنبال‌شده‌ها', 'following'],
-    ['profile.html', '👤', labels.stream_profile || 'پروفایل', 'profile']
+    ['home', '🏠', labels.home || 'خانه', 'home'],
+    ['index', '🔍', labels.browse || 'مرور', 'browse'],
+    ['following', '⭐', labels.following || 'دنبال‌شده‌ها', 'following'],
+    ['profile', '👤', labels.stream_profile || 'پروفایل', 'profile']
   ].map(([href, icon, label, route]) => `<a href="${href}" class="bottom-nav-item" data-route="${route}" data-page="${route}"><span aria-hidden="true">${icon}</span><span>${escapeHtml(label)}</span></a>`).join('');
   updateActiveNav();
 }
@@ -1695,25 +1724,25 @@ function updateHeaderAvatar() {
 }
 function updateActiveNav() {
   const path = window.location.pathname;
-  const route = path.includes('following.html') ? 'following'
-    : path.includes('index.html') ? 'browse'
-    : path.includes('profile.html') ? 'profile'
-    : path.includes('dashboard.html') ? 'dashboard'
-    : path.includes('settings.html') ? 'settings'
-    : path.includes('support.html') ? 'support'
-    : path.includes('terms.html') ? 'terms'
-    : path.includes('about.html') ? 'about'
-    : path.includes('admin-panel.html') ? 'admin'
+  const route = path.includes('following') ? 'following'
+    : path.includes('index') ? 'browse'
+    : path.includes('profile') ? 'profile'
+    : path.includes('dashboard') ? 'dashboard'
+    : path.includes('settings') ? 'settings'
+    : path.includes('support') ? 'support'
+    : path.includes('terms') ? 'terms'
+    : path.includes('about') ? 'about'
+    : path.includes('admin-panel') ? 'admin'
     : 'home';
   document.querySelectorAll('.streamhub-rail-link, .bottom-nav-item[data-route]').forEach(link => {
     link.classList.toggle('active', link.dataset.route === route);
   });
   document.querySelectorAll('.nav-link').forEach(link => {
     link.classList.remove('active');
-    if (path.includes('home.html') && link.getAttribute('href') === 'home.html') link.classList.add('active');
-    else if (path.includes('following.html') && link.getAttribute('href') === 'following.html') link.classList.add('active');
-    else if (path.includes('index.html') && link.getAttribute('href') === 'index.html') link.classList.add('active');
-    else if (path.includes('about.html') && link.getAttribute('href') === 'about.html') link.classList.add('active');
+    if (path.includes('home') && link.getAttribute('href') === 'home') link.classList.add('active');
+    else if (path.includes('following') && link.getAttribute('href') === 'following') link.classList.add('active');
+    else if (path.includes('index') && link.getAttribute('href') === 'index') link.classList.add('active');
+    else if (path.includes('about') && link.getAttribute('href') === 'about') link.classList.add('active');
   });
 }
 
@@ -1731,7 +1760,7 @@ window.submitReport = function() {
   const reason = document.getElementById("reportReason");
   const body = reason?.value.trim(); if (!body) { reason?.focus(); return; }
   const backend=window.streamHubBackend;
-  if(!backend?.user){ location.href='login.html'; return; }
+  if(!backend?.user){ location.href='login'; return; }
   backend.createReport({category:'site',reason:body}).then(()=>{addNotification(translations[currentLang].report,body);alert(currentLang==='fa'?'گزارش برای تیم مدیریت ارسال شد.':'Your report was sent to the moderation team.');closeReportModal();reason.value='';}).catch(()=>alert(currentLang==='fa'?'ثبت گزارش ناموفق بود. اتصال Supabase و migration را بررسی کن.':'Could not submit the report. Check Supabase and its migration.'));
 };
 window.submitStreamerReport = function() {
@@ -1745,7 +1774,7 @@ window.submitStreamerReport = function() {
   const extra = document.getElementById("reportExtraDesc").value;
   const streamerName = document.getElementById("reportStreamerName").innerText;
   const backend=window.streamHubBackend;
-  if(!backend?.user){location.href='login.html';return;}
+  if(!backend?.user){location.href='login';return;}
   const streamId=Number(new URLSearchParams(location.search).get('id'))||null;
   backend.createReport({streamId,category:'streamer',reason:`${streamerName}: ${reasonText}${extra?` — ${extra}`:''}`}).then(()=>{addNotification(translations[currentLang].report_streamer,`${reasonText}${extra?` — ${extra}`:''}`);alert(translations[currentLang].send_report || "گزارش با موفقیت ارسال شد.");closeReportStreamerModal();}).catch(()=>alert(currentLang==='fa'?'ثبت گزارش ناموفق بود؛ اتصال یا migration را بررسی کن.':'Could not submit the report. Check the connection and migration.'));
 };
@@ -1892,9 +1921,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.streamHubBackend) {
     window.streamHubBackend.ready.then(async backend => {
       updateAuthenticatedHeader();
-      const protectedRoute = /\/(dashboard|settings)\.html$/i.test(location.pathname);
+      const protectedRoute = /\/(dashboard|settings)(?:\.html)?\/?$/i.test(location.pathname);
       if (backend.configured && !backend.user && protectedRoute) {
-        location.replace(`login.html?next=${encodeURIComponent(location.href)}`);
+        location.replace(`login?next=${encodeURIComponent(location.href)}`);
         return;
       }
       if (backend.configured) {
@@ -1912,7 +1941,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (typeof renderHomeStreams === 'function') renderHomeStreams();
             if (typeof window.renderHomeSlider === 'function') window.renderHomeSlider();
             renderFollowedSidebar();
-            if (location.pathname.includes('stream.html')) loadStreamPage();
+            if (location.pathname.includes('stream')) loadStreamPage();
           }
           if (backend.user) {
             const followedIds = await backend.listFollows();
@@ -1923,15 +1952,15 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } catch (error) { console.warn('StreamHub backend directory unavailable', error); }
       }
-      if (location.pathname.includes('stream.html')) initRemoteStreamChat(Number(new URLSearchParams(location.search).get('id')));
+      if (location.pathname.includes('stream')) initRemoteStreamChat(Number(new URLSearchParams(location.search).get('id')));
     });
     window.streamHubBackend.onAuthStateChange(() => updateAuthenticatedHeader());
   }
-  if (window.location.pathname.includes("stream.html")) loadStreamPage();
-  if (window.location.pathname.includes("profile.html")) loadProfilePageData();
-  if (window.location.pathname.includes("terms.html")) updateTermsPage();
-  if (window.location.pathname.includes("support.html")) loadTickets();
-  if (window.location.pathname.includes("following.html") && typeof window.renderFollowingPage === 'function') window.renderFollowingPage();
+  if (window.location.pathname.includes("stream")) loadStreamPage();
+  if (window.location.pathname.includes("profile")) loadProfilePageData();
+  if (window.location.pathname.includes("terms")) updateTermsPage();
+  if (window.location.pathname.includes("support")) loadTickets();
+  if (window.location.pathname.includes("following") && typeof window.renderFollowingPage === 'function') window.renderFollowingPage();
   initSidebar();
   initSharedNavigation();
   ensureReportModal();
@@ -1946,7 +1975,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const chips = document.querySelectorAll(".category-chip");
   chips.forEach(chip => { chip.onclick = (e) => { e.preventDefault(); chips.forEach(c => c.classList.remove("active")); chip.classList.add("active"); const map = { "همه": "all", "گیمینگ": "گیمینگ", "جاست چت": "جاست چت", "موسیقی": "موسیقی", "ورزشی": "ورزشی", "تکنولوژی": "تکنولوژی" }; renderStreams(map[chip.innerText] || "all"); }; });
   const savedFilter = safeStorageGet('filterCategory');
-  if (savedFilter && window.location.pathname.includes("index.html")) {
+  if (savedFilter && window.location.pathname.includes("index")) {
     safeStorageRemove('filterCategory');
     renderStreams(savedFilter);
     document.querySelectorAll('.category-chip').forEach(chip => { if (chip.innerText === savedFilter) chip.classList.add('active'); else chip.classList.remove('active'); });
@@ -1988,7 +2017,7 @@ function startDemoViewerTicker() {
       safeStorageSet(`demo_viewers_${stream.id}`, String(stream.viewers));
       document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => animateViewerCount(el, stream.viewers, { compact: true }));
       document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => animateViewerCount(el, stream.viewers));
-      if (location.pathname.endsWith('/stream.html') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
+      if (location.pathname.endsWith('/stream') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
         const liveCount=document.getElementById('liveViewCount');
         if(liveCount) animateViewerCount(liveCount, stream.viewers);
       }
@@ -2034,12 +2063,12 @@ function updateAuthenticatedHeader() {
   } else setupNotice?.remove();
   const mobileProfile=document.querySelector('.bottom-nav-item[data-page="profile"]');
   if (mobileProfile) {
-    mobileProfile.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+    mobileProfile.href=backend.user?'profile':`login?next=${encodeURIComponent(location.href)}`;
     const label=mobileProfile.querySelector('span:last-child');
     if(label) label.textContent=backend.user?(currentLang==='fa'?'پروفایل':'Profile'):(currentLang==='fa'?'ورود':'Sign in');
   }
-  document.querySelectorAll('#mobileSideMenu a[href="profile.html"]').forEach(link=>{
-    link.href=backend.user?'profile.html':`login.html?next=${encodeURIComponent(location.href)}`;
+  document.querySelectorAll('#mobileSideMenu a[href="profile"]').forEach(link=>{
+    link.href=backend.user?'profile':`login?next=${encodeURIComponent(location.href)}`;
     const label=link.querySelector('span');
     if(label) label.textContent=backend.user?(currentLang==='fa'?'پروفایل':'Profile'):(currentLang==='fa'?'ورود / ثبت‌نام':'Sign in / Sign up');
   });
@@ -2048,30 +2077,30 @@ function updateAuthenticatedHeader() {
     let adminLink = drawer.querySelector('.admin-menu-link');
     if (isSiteAdmin() && !adminLink) {
       adminLink = document.createElement('a');
-      adminLink.href = 'admin-panel.html'; adminLink.className = 'admin-menu-link';
+      adminLink.href = 'admin-panel'; adminLink.className = 'admin-menu-link';
       adminLink.innerHTML = `<span class="drawer-icon" aria-hidden="true">🛡️</span><span>${escapeHtml(translations[currentLang].site_admin_panel || 'پنل مدیریت سایت')}</span>`;
       drawer.appendChild(adminLink);
     } else if (!isSiteAdmin()) adminLink?.remove();
   }
-  document.querySelectorAll('.dropdown-menu .dropdown-item[onclick*="index.html"]').forEach(item => {
+  document.querySelectorAll('.dropdown-menu .dropdown-item[onclick*="index"]').forEach(item => {
     item.onclick = event => streamHubLogout(event);
     item.hidden = !backend.user;
   });
   // The account menu is generated before the async Supabase session is ready.
   // Rebuild it after auth resolves so Owner/Admin links appear immediately.
   addExtraProfileLinks();
-  if (location.pathname.toLowerCase().endsWith('/stream.html')) loadStreamPage();
+  if (location.pathname.toLowerCase().endsWith('/stream')) loadStreamPage();
   document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
   updateHeaderAvatar();
-  if (location.pathname.includes('profile.html')) loadProfilePageData();
-  if (location.pathname.includes('support.html')) loadTickets();
+  if (location.pathname.includes('profile')) loadProfilePageData();
+  if (location.pathname.includes('support')) loadTickets();
 }
 
 async function streamHubLogout(event) {
   event?.preventDefault?.();
   try {
     await window.streamHubBackend?.signOut();
-    location.replace('home.html');
+    location.replace('home');
   } catch (error) {
     alert(currentLang === 'fa' ? 'خروج انجام نشد. دوباره تلاش کنید.' : 'Sign out failed. Please try again.');
   }
@@ -2085,7 +2114,7 @@ function ensureSiteFooter() {
   if (existingFooter) existingFooter.remove();
   const en = currentLang === 'en';
   const footer = document.createElement('footer'); footer.className = 'site-footer';
-  footer.innerHTML = `<div class="site-footer-main"><div class="site-footer-brand"><a class="site-footer-logo" href="home.html"><span>🎬</span> StreamHub <small>v2026.12.27</small></a><p>${en ? 'A home for streamers, viewers, and live communities.' : 'خانه‌ای برای استریمرها، بیننده‌ها و جامعه‌های زنده.'}</p><div class="site-footer-social"><a href="mailto:support@streamhub.com" aria-label="Email">✉</a></div></div><div><h3>${en ? 'Useful links' : 'دسترسی سریع'}</h3><a href="about.html">${en ? 'About us' : 'درباره ما'}</a><a href="terms.html">${en ? 'Terms & rules' : 'قوانین و مقررات'}</a><a href="support.html">${en ? 'Support' : 'پشتیبانی'}</a><button type="button" onclick="showReportModal()">${en ? 'Report a problem' : 'گزارش مشکل'}</button><a href="settings.html">${en ? 'Settings' : 'تنظیمات'}</a></div><div><h3>${en ? 'Contact' : 'ارتباط با ما'}</h3><a href="mailto:support@streamhub.com">support@streamhub.com</a><span>${en ? 'Tehran, Iran' : 'تهران، ایران'}</span></div><div><h3>${en ? 'Join the community' : 'به جمع ما بپیوندید'}</h3><p>${en ? 'Discover live channels and find your next favorite stream.' : 'کانال‌های زنده را کشف کن و استریم محبوب بعدی‌ات را پیدا کن.'}</p><a class="footer-cta" href="index.html">${en ? 'Browse streams' : 'مرور استریم‌ها'} ↗</a></div></div><div class="site-footer-bottom"><span>© 2026 StreamHub · ${en ? 'All rights reserved' : 'تمام حقوق محفوظ است'}</span><span>${en ? 'Version' : 'نسخه'} 2026.12.27</span></div>`;
+  footer.innerHTML = `<div class="site-footer-main"><div class="site-footer-brand"><a class="site-footer-logo" href="home"><span>🎬</span> StreamHub <small>v2026.12.27</small></a><p>${en ? 'A home for streamers, viewers, and live communities.' : 'خانه‌ای برای استریمرها، بیننده‌ها و جامعه‌های زنده.'}</p><div class="site-footer-social"><a href="mailto:support@streamhub.com" aria-label="Email">✉</a></div></div><div><h3>${en ? 'Useful links' : 'دسترسی سریع'}</h3><a href="about">${en ? 'About us' : 'درباره ما'}</a><a href="terms">${en ? 'Terms & rules' : 'قوانین و مقررات'}</a><a href="support">${en ? 'Support' : 'پشتیبانی'}</a><button type="button" onclick="showReportModal()">${en ? 'Report a problem' : 'گزارش مشکل'}</button><a href="settings">${en ? 'Settings' : 'تنظیمات'}</a></div><div><h3>${en ? 'Contact' : 'ارتباط با ما'}</h3><a href="mailto:support@streamhub.com">support@streamhub.com</a><span>${en ? 'Tehran, Iran' : 'تهران، ایران'}</span></div><div><h3>${en ? 'Join the community' : 'به جمع ما بپیوندید'}</h3><p>${en ? 'Discover live channels and find your next favorite stream.' : 'کانال‌های زنده را کشف کن و استریم محبوب بعدی‌ات را پیدا کن.'}</p><a class="footer-cta" href="index">${en ? 'Browse streams' : 'مرور استریم‌ها'} ↗</a></div></div><div class="site-footer-bottom"><span>© 2026 StreamHub · ${en ? 'All rights reserved' : 'تمام حقوق محفوظ است'}</span><span>${en ? 'Version' : 'نسخه'} 2026.12.27</span></div>`;
   main.appendChild(footer);
 }
 
@@ -2093,7 +2122,7 @@ function ensureSidebarSuggestions() {
   const sidebar = document.querySelector('.sidebar'); if (!sidebar || !Array.isArray(streamsData)) return;
   let section = sidebar.querySelector('.sidebar-suggest');
   if (!section) { section = document.createElement('section'); section.className = 'sidebar-suggest'; sidebar.appendChild(section); }
-  section.innerHTML = `<h3>${currentLang === 'fa' ? 'پیشنهادات' : 'Suggested channels'}</h3><div class="sidebar-suggest-list">${streamsData.filter(stream => stream.live && !isFollowed(stream.id)).sort((a,b) => b.viewers-a.viewers).slice(0,4).map(stream => `<a href="stream.html?id=${Number(stream.id)}" class="sidebar-suggest-item" title="${escapeHtml(stream.streamer)}"><span class="sidebar-suggest-avatar">${stream.avatarImg ? `<img src="${escapeHtml(stream.avatarImg)}" alt="">` : escapeHtml(stream.avatar)}</span><span><b>${escapeHtml(stream.streamer)}</b><small>${escapeHtml(stream.category)} · 👁 ${formatNumber(stream.viewers)}</small></span><i>●</i></a>`).join('') || `<p class="sidebar-suggest-empty">${currentLang === 'fa' ? 'فعلاً استریم زنده‌ای نیست' : 'No live streams right now'}</p>`}</div>`;
+  section.innerHTML = `<h3>${currentLang === 'fa' ? 'پیشنهادات' : 'Suggested channels'}</h3><div class="sidebar-suggest-list">${streamsData.filter(stream => stream.live && !isFollowed(stream.id)).sort((a,b) => b.viewers-a.viewers).slice(0,4).map(stream => `<a href="stream?id=${Number(stream.id)}" class="sidebar-suggest-item" title="${escapeHtml(stream.streamer)}"><span class="sidebar-suggest-avatar">${stream.avatarImg ? `<img src="${escapeHtml(stream.avatarImg)}" alt="">` : escapeHtml(stream.avatar)}</span><span><b>${escapeHtml(stream.streamer)}</b><small>${escapeHtml(stream.category)} · 👁 ${formatNumber(stream.viewers)}</small></span><i>●</i></a>`).join('') || `<p class="sidebar-suggest-empty">${currentLang === 'fa' ? 'فعلاً استریم زنده‌ای نیست' : 'No live streams right now'}</p>`}</div>`;
 }
 
 function ensureStreamChatStickers() {
@@ -2105,7 +2134,7 @@ function ensureStreamChatStickers() {
 
 function initBrowseControls() {
   const grid = document.getElementById('streamsGrid');
-  if (!grid || !window.location.pathname.toLowerCase().endsWith('/index.html')) return;
+  if (!grid || !window.location.pathname.toLowerCase().endsWith('/index')) return;
   document.querySelector('.browse-sort-controls')?.remove();
   const controls = document.createElement('div');
   controls.className = 'browse-sort-controls';
@@ -2143,18 +2172,18 @@ function addExtraProfileLinks() {
   };
   const icon = name => `<span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.about}</svg></span>`;
   const links = [
-    ['profile.html','profile',t.stream_profile || t.profile,'profile-menu-profile'],
-    ['dashboard.html','dashboard',t.dashboard,'profile-menu-dashboard'],
-    ['settings.html','settings',t.settings,'profile-menu-settings'],
-    ['support.html','support',t.support,'profile-menu-support'],
-    ['terms.html','terms',t.terms,'profile-menu-terms'],
-    ['about.html','about',t.about_us,'aboutUsLink']
+    ['profile','profile',t.stream_profile || t.profile,'profile-menu-profile'],
+    ['dashboard','dashboard',t.dashboard,'profile-menu-dashboard'],
+    ['settings','settings',t.settings,'profile-menu-settings'],
+    ['support','support',t.support,'profile-menu-support'],
+    ['terms','terms',t.terms,'profile-menu-terms'],
+    ['about','about',t.about_us,'aboutUsLink']
   ];
   dropdownMenu.innerHTML = links.map(([href,iconName,label,id]) => `<a class="dropdown-item" id="${id}" href="${href}">${icon(iconName)}<span>${escapeHtml(label)}</span></a>`).join('') +
     `<button type="button" class="dropdown-item report-menu-link">${icon('report')}<span>${escapeHtml(t.report)}</span></button>` +
     `<div class="dropdown-item lang-switch-dropdown">${icon('language')}<div class="lang-option-dropdown"><button type="button" id="lang-fa" onclick="setLanguage('fa')">FA</button><button type="button" id="lang-en" onclick="setLanguage('en')">EN</button></div></div>` +
-    `<a class="dropdown-item logout-menu-link" href="index.html">${icon('logout')}<span>${escapeHtml(t.logout)}</span></a>` +
-    (isSiteAdmin() ? `<a class="dropdown-item admin-menu-link" id="adminPanelLink" href="admin-panel.html">${icon('admin')}<span>${escapeHtml(t.site_admin_panel || 'پنل مدیریت سایت')}</span></a>` : '');
+    `<a class="dropdown-item logout-menu-link" href="index">${icon('logout')}<span>${escapeHtml(t.logout)}</span></a>` +
+    (isSiteAdmin() ? `<a class="dropdown-item admin-menu-link" id="adminPanelLink" href="admin-panel">${icon('admin')}<span>${escapeHtml(t.site_admin_panel || 'پنل مدیریت سایت')}</span></a>` : '');
   dropdownMenu.querySelector('.report-menu-link')?.addEventListener('click', () => { closeAccountPanels(); showReportModal(); });
   dropdownMenu.querySelector('.logout-menu-link')?.addEventListener('click', streamHubLogout);
   initNotificationToggle();
