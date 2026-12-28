@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+<script src="js/backend-config.js?v=20261228-2"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261228-2"></script>
+<script src="js/presentation-bootstrap.js?v=20261228-2"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | پنل مدیریت سایت</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261228-2">
   <style>
     .admin-container { max-width: 1400px; margin: 0 auto; }
     /* بخش آمار */
@@ -65,7 +68,7 @@
     [data-theme="light"] body.admin-page .admin-tabs{background:#f5f1fa}
     @media(max-width:760px){body.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.admin-page .admin-tabs{top:58px}body.admin-page .admin-section-card,body.admin-page .admin-panel{padding:14px}}
   </style>
-<link rel="stylesheet" href="css/refinements.css">
+<link rel="stylesheet" href="css/refinements.css?v=20261228-2">
 </head>
 <body class="admin-page streamhub-shell" data-admin-gate="pending">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -209,7 +212,7 @@
   </div>
 </div>
 
-<script src="js/backend-config.js"></script><script src="js/backend.js"></script><script src="js/script.js"></script><script src="js/site-presentation.js"></script><script src="js/interface-icons.js"></script>
+<script src="js/backend.js?v=20261228-2"></script><script src="js/script.js?v=20261228-2"></script><script src="js/site-presentation.js?v=20261228-2"></script><script src="js/interface-icons.js?v=20261228-2"></script>
 <script>
   if (!window.streamHubBackend) {
     document.body.dataset.adminGate = "denied";
@@ -559,6 +562,6 @@
     });
   }
 </script>
-<script src="js/refinements.js"></script>
+<script src="js/refinements.js?v=20261228-2"></script>
 </body>
 </html>

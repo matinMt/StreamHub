@@ -423,7 +423,8 @@
       return api;
     }
     try {
-      const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+      const createClient = window.supabase?.createClient;
+      if (!createClient) throw new Error('SUPABASE_SDK_UNAVAILABLE');
       client = createClient(url, anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
         realtime: { params: { eventsPerSecond: 6 } }
