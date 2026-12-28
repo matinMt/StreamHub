@@ -38,19 +38,46 @@
         a.innerHTML='<span class="streamhub-rail-icon" aria-hidden="true">✦</span><span>Stream Pass</span>';
         a.onclick=()=>document.getElementById('streamPassDialog').showModal();return a;};
       if(nav&&!nav.querySelector('.stream-pass-link'))nav.querySelector('[data-route="following"]')?.after(makeButton());
-      const drawer=document.querySelector('.mobile-side-menu');
-      if(drawer&&!drawer.querySelector('.stream-pass-link')){
-        const button=makeButton();const open=button.onclick;
-        button.onclick=()=>{drawer.querySelector('.drawer-close')?.click();open();};
-        drawer.querySelector('.drawer-logout-link')?.before(button);
+      const header=document.querySelector('.header-buttons');
+      if(header&&!header.querySelector('.stream-pass-header')){
+        const button=document.createElement('button');
+        button.type='button';button.className='header-btn stream-pass-header';
+        button.setAttribute('aria-label','Stream Pass');button.title='Stream Pass';
+        button.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 6.6 7 3.4-7 3.3-3 6.7-3.2-6.7L2 12l6.8-3.4Z" stroke-linejoin="round"/></svg>';
+        button.onclick=()=>document.getElementById('streamPassDialog').showModal();
+        header.prepend(button);
       }
     };
     add();new MutationObserver(records=>{
       if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.('.streamhub-side-nav,.mobile-side-menu,[data-route="following"],.drawer-logout-link')||node.querySelector?.('.streamhub-side-nav,.mobile-side-menu')))))add();
     }).observe(document.body,{childList:true,subtree:true});
+    initMobileNav(); initSnow();
     document.querySelectorAll('.profile-trigger img,.header-buttons img').forEach(fixImage);
     new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches?.('.profile-trigger img,.header-buttons img'))fixImage(node);node.querySelectorAll?.('.profile-trigger img,.header-buttons img').forEach(fixImage)}}).observe(document.body,{childList:true,subtree:true});
   };
+  function initMobileNav(){
+    let pending=false;
+    const update=()=>{pending=false;const y=Math.max(0,window.scrollY);
+      if(y>100)document.body.classList.add('mobile-nav-compact');
+      else if(y<45)document.body.classList.remove('mobile-nav-compact');
+    };
+    window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(update)}},{passive:true});update();
+  }
+  function initSnow(){
+    const layer=document.createElement('div');layer.className='season-snow';layer.setAttribute('aria-hidden','true');
+    const update=()=>{
+      if(document.documentElement.dataset.season!=='winter'){layer.remove();return}
+      if(!layer.childElementCount){
+        for(let i=0;i<24;i++){
+          const flake=document.createElement('i');
+          flake.style.cssText='--x:'+((i*37+7)%100)+'%;--size:'+(3+(i*7)%5)+'px;--duration:'+(8+(i*3)%9)+'s;--delay:-'+((i*13)%17)+'s;--drift:'+(-45+(i*17)%90)+'px';
+          layer.append(flake);
+        }
+      }
+      if(!layer.isConnected)document.body.append(layer);
+    };
+    new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['data-season']});update();
+  }
   function fixImage(img){
     const fallback=()=>{const span=document.createElement('span');span.textContent='👤';img.replaceWith(span);const trigger=span.closest('.profile-trigger');if(trigger)trigger.classList.remove('has-avatar')};
     img.alt='';img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();

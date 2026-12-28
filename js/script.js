@@ -738,23 +738,26 @@ function renderRemoteChatMessages(streamId, rows, canModerate = false) {
       image.replaceWith(document.createTextNode(label.slice(0, 1).toUpperCase()));
     }, { once: true });
   });
-  container.querySelectorAll('.chat-user-trigger,.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();const row=button.closest('[data-chat-message-id]');showChatUserPopover(row,streamId,canModerate);}));
+  container.querySelectorAll('.chat-user-trigger,.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();const row=button.closest('[data-chat-message-id]');showChatUserPopover(row,streamId,canModerate,button);}));
   requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
 }
 
-function showChatUserPopover(row,streamId,canModerate){
+function showChatUserPopover(row,streamId,canModerate,anchor){
   document.querySelector('.chat-user-popover')?.remove();if(!row)return;
   const popup=document.createElement('div');popup.className='chat-user-popover';
   const userId=row.dataset.chatUserId;const body=row.dataset.chatBody;const name=row.querySelector('.chat-username')?.textContent||'User';
   const globalAdmin=isSiteAdmin();
   popup.innerHTML=`<strong>${escapeHtml(name)}</strong><button type="button" data-action="copy">${currentLang==='fa'?'کپی متن پیام':'Copy message'}</button>${canModerate&&userId!==window.streamHubBackend?.user?.id?`<button type="button" data-action="timeout">${currentLang==='fa'?'محدودیت موقت چت':'Timeout user'}</button><button type="button" data-action="delete">${currentLang==='fa'?'حذف این پیام':'Delete message'}</button><button type="button" class="danger-action" data-action="ban-chat">${currentLang==='fa'?'بن دائمی از چت':'Permanently ban from chat'}</button>`:''}${globalAdmin&&userId&&userId!==window.streamHubBackend?.user?.id?`<button type="button" class="danger-action" data-action="ban-account">${currentLang==='fa'?'مسدودسازی دائمی حساب':'Permanently ban account'}</button>`:''}`;
+  popup.setAttribute('popover','manual');
   document.body.appendChild(popup);
+  if(popup.showPopover){try{popup.showPopover();}catch(_){popup.removeAttribute('popover');}}
+  else popup.removeAttribute('popover');
   const rect=row.getBoundingClientRect();
   const popupWidth=Math.min(260,window.innerWidth-20);
   popup.style.setProperty('inset','auto','important');
   popup.style.position='fixed';popup.style.width=`${popupWidth}px`;
   const popupHeight=popup.offsetHeight;
-  const preferredLeft=currentLang==='fa'?rect.right-popupWidth:rect.left;
+  const preferredLeft=(rect.left+rect.right-popupWidth)/2;
   const left=Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10));
   popup.style.setProperty('left',`${left}px`,'important');
   popup.style.setProperty('top',`${Math.max(10,Math.min(rect.top-popupHeight-6>=10?rect.top-popupHeight-6:rect.bottom+6,window.innerHeight-popupHeight-10))}px`,'important');
@@ -928,6 +931,7 @@ function renderStreams(filter = "all") {
   container.innerHTML = filtered.map(s => `
     <div class="stream-card" data-stream-id="${s.id}" onclick="goToStream(${s.id})">
       <div class="card-banner">
+        <button type="button" class="card-share-button" aria-label="${currentLang==='fa'?'اشتراک‌گذاری کانال':'Share channel'}" onclick="shareChannel(event,${Number(s.id)})">⋮</button>
         <span class="live-badge ${s.demoMode?'demo-live-badge':''}">● ${s.demoMode?(currentLang==='fa'?'دمو':'DEMO'):translations[currentLang].live}</span>
         <span class="view-count" data-viewer-count="${Number(s.viewers)||0}">👁️ <span class="viewer-value">${formatNumber(s.viewers)}</span></span>
       </div>
@@ -959,6 +963,15 @@ function renderFollowedSidebar() {
 }
 
 function goToStream(id) { window.location.href = `stream.html?id=${id}`; }
+async function shareChannel(event,id){
+  event.preventDefault();event.stopPropagation();
+  const url=new URL(`stream.html?id=${id}`,location.href).href;
+  try{
+    if(navigator.share){await navigator.share({url});return;}
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert(translations[currentLang].copied);return;}
+  }catch(error){if(error.name==='AbortError')return;}
+  prompt(currentLang==='fa'?'لینک کانال':'Channel link',url);
+}
 function goToProfile(streamerId) { window.location.href = `profile.html?id=${streamerId}`; }
 
 function saveStreamSettings(streamId, title, category, donateLink) {
@@ -1277,11 +1290,16 @@ function translatePage() {
 }
 
 function toggleTheme() {
-  currentTheme = currentTheme === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", currentTheme);
-  safeStorageSet("theme", currentTheme);
-  const themeIcon = document.getElementById("themeToggle");
-  if (themeIcon) themeIcon.innerHTML = currentTheme === "dark" ? "🌙" : "☀️";
+  const change = () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", currentTheme);
+    safeStorageSet("theme", currentTheme);
+    const themeIcon = document.getElementById("themeToggle");
+    if (themeIcon) themeIcon.innerHTML = currentTheme === "dark" ? "🌙" : "☀️";
+  };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(max-width: 768px)').matches)
+    document.startViewTransition(change);
+  else change();
 }
 
 function setLanguage(lang) {
@@ -1662,6 +1680,12 @@ function updateHeaderAvatar() {
     bottomProfileIcon.style.fontSize = bottomAvatar ? '0' : '';
   }
   if (profileTrigger) {
+    if (backend?.configured && !backend.user) {
+      profileTrigger.classList.remove('has-avatar', 'profile-trigger-needs-setup');
+      profileTrigger.classList.add('profile-trigger-guest');
+      profileTrigger.textContent = currentLang === 'fa' ? 'ورود / ثبت‌نام' : 'Sign in / Sign up';
+      return;
+    }
     const imageUrl = userAvatar;
     profileTrigger.classList.toggle('has-avatar', !!imageUrl);
     profileTrigger.innerHTML = imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="">` : '<span aria-hidden="true">👤</span>';
@@ -2044,8 +2068,12 @@ function updateAuthenticatedHeader() {
 
 async function streamHubLogout(event) {
   event?.preventDefault?.();
-  try { await window.streamHubBackend?.signOut(); }
-  finally { location.replace('home.html'); }
+  try {
+    await window.streamHubBackend?.signOut();
+    location.replace('home.html');
+  } catch (error) {
+    alert(currentLang === 'fa' ? 'خروج انجام نشد. دوباره تلاش کنید.' : 'Sign out failed. Please try again.');
+  }
 }
 
 function ensureSiteFooter() {
@@ -2127,6 +2155,7 @@ function addExtraProfileLinks() {
     `<a class="dropdown-item logout-menu-link" href="index.html">${icon('logout')}<span>${escapeHtml(t.logout)}</span></a>` +
     (isSiteAdmin() ? `<a class="dropdown-item admin-menu-link" id="adminPanelLink" href="admin-panel.html">${icon('admin')}<span>${escapeHtml(t.site_admin_panel || 'پنل مدیریت سایت')}</span></a>` : '');
   dropdownMenu.querySelector('.report-menu-link')?.addEventListener('click', () => { closeAccountPanels(); showReportModal(); });
+  dropdownMenu.querySelector('.logout-menu-link')?.addEventListener('click', streamHubLogout);
   initNotificationToggle();
   activateLangInProfileMenu();
 }

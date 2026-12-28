@@ -248,7 +248,7 @@
       <div class="notification-menu" id="notificationList"></div>
     </div>
     <div class="profile-dropdown">
-      <button class="profile-trigger">👤</button>
+      <button class="profile-trigger profile-trigger-guest">ورود / ثبت‌نام</button>
       <div class="dropdown-menu">
         <div class="dropdown-item" onclick="location.href='profile.html'">👤 <span data-i18n="stream_profile">پروفایل</span></div>
         <div class="dropdown-item" onclick="location.href='dashboard.html'">📊 <span data-i18n="dashboard">داشبورد</span></div>
@@ -288,7 +288,7 @@
             </div>
           </div>
           <div class="three-dots-wrapper">
-            <button class="three-dots-btn-stream">⋯</button>
+            <button class="three-dots-btn-stream" aria-label="Stream options">⋮</button>
             <div class="three-dots-menu-stream">
               <div class="three-dots-item-stream" id="shareStreamBtn">🔗 <span data-i18n="share_stream">اشتراک‌گذاری استریم</span></div>
               <div class="three-dots-item-stream" id="reportStreamerBtn">⚠️ <span data-i18n="report_streamer">گزارش استریمر</span></div>
@@ -454,15 +454,7 @@
   function renderEmojis() {
     const container = document.getElementById('emojiList');
     if (!container) return;
-    if (container.dataset.category !== currentEmojiCategory) {
-      if (!emojiMarkupCache.has(currentEmojiCategory)) {
-        const unique = [...new Set(emojis[currentEmojiCategory] || [])];
-        emojiMarkupCache.set(currentEmojiCategory, unique.map(emoji => `<button type="button" class="emoji-item" aria-label="${emoji}">${emoji}</button>`).join(''));
-      }
-      container.innerHTML = emojiMarkupCache.get(currentEmojiCategory);
-      container.dataset.category = currentEmojiCategory;
-      container.scrollTop = 0;
-    }
+    window.StreamHubEmojiUI.render(container,currentEmojiCategory);
     document.querySelectorAll('.emoji-cat').forEach(btn => {
       if (btn.dataset.cat === currentEmojiCategory) btn.classList.add('active');
       else btn.classList.remove('active');
