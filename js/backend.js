@@ -36,7 +36,7 @@
   async function getProfileFor(userId) {
     if (!client || !userId) return null;
     const { data, error } = await client.from('profiles')
-      .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
+      .select('id,username,display_name,avatar_url,bio,role,is_banned,is_public')
       .eq('id', userId).maybeSingle();
     if (error) throw error;
     return data || null;
@@ -50,7 +50,11 @@
     get error() { return initError; },
     ready: null,
     async getPublicProfile(id) {
-      const profile=await getProfileFor(id);
+      if(!client||!id)return null;
+      const {data:profile,error}=await client.from('profiles')
+        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
+        .eq('id',id).maybeSingle();
+      if(error)throw error;
       return profile && profile.is_public && !profile.is_banned ? profile : null;
     },
 
