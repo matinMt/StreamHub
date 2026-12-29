@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261229-1"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261229-1"></script>
-<script src="js/presentation-bootstrap.js?v=20261229-1"></script>
+<script>
+// Resolve assets and links against the project root on /username/live routes.
+(() => {
+ const url=new URL(location.href), channel=url.searchParams.get('channel');
+ const root=location.pathname.replace(/(?:stream(?:\.html)?|[a-z0-9_]{3,32}\/live)\/?$/i,'');
+ const base=document.createElement('base');base.href=root;document.head.appendChild(base);
+ window.streamHubChannelSlug=channel;
+ if(channel && /^[a-z0-9_]{3,32}$/i.test(channel) && url.searchParams.has('pretty'))
+   history.replaceState(null,'',root+channel+'/live');
+})();
+</script>
+<script src="js/backend-config.js?v=20261230-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261230-1"></script>
+<script src="js/presentation-bootstrap.js?v=20261230-1"></script>
   <meta charset="UTF-8">
   <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | تماشای استریم</title>
-  <link rel="stylesheet" href="css/style.css?v=20261229-1">
+  <link rel="stylesheet" href="css/style.css?v=20261230-1">
   <style>
     /* ========== استایل‌های پایه و گلس‌مورفیسم ========== */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -228,7 +239,7 @@
   color: white;
 }
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261229-1">
+<link rel="stylesheet" href="css/refinements.css?v=20261230-1">
 </head>
 <body class="streamhub-shell page-stream">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -448,7 +459,7 @@
   </div>
 </div>
 
-<script src="js/chat-emoji.js?v=20261229-1"></script><script src="js/backend.js?v=20261229-1"></script><script src="js/script.js?v=20261229-1"></script><script src="js/site-presentation.js?v=20261229-1"></script><script src="js/interface-icons.js?v=20261229-1"></script>
+<script src="js/chat-emoji.js?v=20261230-1"></script><script src="js/backend.js?v=20261230-1"></script><script src="js/script.js?v=20261230-1"></script><script src="js/site-presentation.js?v=20261230-1"></script><script src="js/interface-icons.js?v=20261230-1"></script>
 <script>
   // ========== ایموجی پیکر (کامل) ==========
   const emojis = window.STREAMHUB_EMOJI_GROUPS;
@@ -646,7 +657,7 @@
     };
   }
 </script>
-<script src="js/refinements.js?v=20261229-1"></script>
-<script src="js/site-polish.js?v=20261229-1"></script>
+<script src="js/refinements.js?v=20261230-1"></script>
+<script src="js/site-polish.js?v=20261230-1"></script>
 </body>
 </html>

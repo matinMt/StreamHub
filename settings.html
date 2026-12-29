@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/backend-config.js?v=20261229-1"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261229-1"></script>
-<script src="js/presentation-bootstrap.js?v=20261229-1"></script>
+<script src="js/backend-config.js?v=20261230-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20261230-1"></script>
+<script src="js/presentation-bootstrap.js?v=20261230-1"></script>
   <meta charset="UTF-8">
   <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StreamHub | تنظیمات</title>
-  <link rel="stylesheet" href="css/style.css?v=20261229-1">
+  <link rel="stylesheet" href="css/style.css?v=20261230-1">
   <style>
     .setting-section {
       background: var(--bg-card);
@@ -117,7 +117,7 @@
     .settings-inline-notice{padding:13px;border:1px solid var(--border-color);border-radius:12px;color:var(--text-secondary);font-size:12px;line-height:1.8}
     @media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-nav{position:static;display:flex;overflow:auto}.settings-nav button{white-space:nowrap;flex:0 0 auto}.settings-account-card{grid-template-columns:1fr}.settings-avatar-box{grid-template-columns:auto 1fr;justify-items:start;align-items:center}.settings-avatar-box .thumbnail-preview{grid-row:span 2}.settings-password-grid{grid-template-columns:1fr}.settings-password-grid .wide{grid-column:auto}}
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261229-1">
+<link rel="stylesheet" href="css/refinements.css?v=20261230-1">
 </head>
 <body class="streamhub-shell page-settings">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -173,7 +173,7 @@
           <section class="settings-panel active" data-settings-panel="account">
             <div class="settings-panel-heading"><h2 data-i18n="settings_account">حساب کاربری</h2><p data-i18n="settings_profile_hint">اطلاعاتی که در پروفایل نمایش داده می‌شود.</p></div>
             <div class="setting-section settings-account-card">
-              <div class="settings-avatar-box"><div class="thumbnail-upload"><h4 data-i18n="upload_avatar">آپلود عکس پروفایل</h4><input type="file" id="avatarUploadSettings" accept="image/jpeg,image/png,image/webp"><img class="thumbnail-preview" id="avatarPreviewSettings" alt="Profile picture" style="display:none"></div><strong id="displayNameValue">StreamHub user</strong></div>
+              <div class="settings-avatar-box"><div class="thumbnail-upload"><h4 data-i18n="upload_avatar">آپلود عکس پروفایل</h4><input type="file" id="avatarUploadSettings" accept="image/jpeg,image/png,image/webp"><img class="thumbnail-preview" id="avatarPreviewSettings" alt="Profile picture" style="display:none"></div><div class="thumbnail-upload"><h4>تصویر بالای پروفایل / Profile cover</h4><input type="file" id="coverUploadSettings" accept="image/jpeg,image/png,image/webp"><img id="coverPreviewSettings" class="thumbnail-preview" alt="Profile cover" style="display:none"></div><strong id="displayNameValue">StreamHub user</strong></div>
               <div class="settings-account-form"><div class="form-group"><label data-i18n="display_name">نام نمایشی</label><input type="text" id="displayName" maxlength="60"></div><div class="form-group"><label data-i18n="email">ایمیل</label><input type="email" id="email" readonly></div><div class="form-group"><label data-i18n="bio">بیوگرافی</label><textarea rows="4" id="bio" maxlength="300"></textarea></div><button class="btn-primary" id="saveProfileBtn" data-i18n="save_changes">ذخیره تغییرات</button><div class="creator-message" id="profileSaveMessage" aria-live="polite"></div></div>
             </div>
           </section>
@@ -196,7 +196,7 @@
   </div>
 </div>
 
-<script src="js/backend.js?v=20261229-1"></script><script src="js/script.js?v=20261229-1"></script><script src="js/site-presentation.js?v=20261229-1"></script><script src="js/interface-icons.js?v=20261229-1"></script>
+<script src="js/backend.js?v=20261230-1"></script><script src="js/script.js?v=20261230-1"></script><script src="js/site-presentation.js?v=20261230-1"></script><script src="js/interface-icons.js?v=20261230-1"></script>
 <script>
   document.querySelectorAll('[data-settings-tab]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-settings-tab]').forEach(item => item.classList.toggle('active', item === button));
@@ -247,6 +247,23 @@
   document.getElementById('savePrivacyBtn')?.addEventListener('click',async()=>{try{await window.streamHubBackend.updateOwnProfile({is_public:document.getElementById('publicProfileToggle').checked});alert(translations[currentLang].settings_saved);}catch(_){alert(currentLang==='fa'?'ذخیره حریم خصوصی ناموفق بود.':'Could not save privacy settings.');}});
   // آپلود عکس پروفایل با استایل جدید
   const avatarInput = document.getElementById('avatarUploadSettings');
+  const coverInput=document.getElementById('coverUploadSettings'),coverPreview=document.getElementById('coverPreviewSettings');
+  window.streamHubBackend?.ready?.then(()=>{
+    const url=window.streamHubBackend.profile?.cover_url;
+    if(url&&coverPreview){coverPreview.src=url;coverPreview.style.display='block';}
+  });
+  coverInput?.addEventListener('change',()=>{
+    const file=coverInput.files[0];if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){alert(currentLang==='fa'?'تصویر معتبر زیر ۵ مگابایت انتخاب کن.':'Choose an image under 5 MB.');return;}
+    compressImage(file,250,async data=>{
+      try{
+        const backend=window.streamHubBackend;await backend?.ready;
+        if(!backend?.user)throw new Error('LOGIN_REQUIRED');
+        await backend.updateOwnProfile({cover_url:data});
+        coverPreview.src=data;coverPreview.style.display='block';
+      }catch(_){alert(currentLang==='fa'?'ذخیره تصویر انجام نشد.':'Could not save the cover.');}
+    });
+  });
   const avatarPreview = document.getElementById('avatarPreviewSettings');
 
   // نمایش عکس قبلی اگر وجود دارد
@@ -323,7 +340,7 @@
   // تایید شماره
   document.getElementById('verifyPhoneBtn')?.addEventListener('click', () => alert('کد تایید ارسال شد'));
 </script>
-<script src="js/refinements.js?v=20261229-1"></script>
-<script src="js/site-polish.js?v=20261229-1"></script>
+<script src="js/refinements.js?v=20261230-1"></script>
+<script src="js/site-polish.js?v=20261230-1"></script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+<!doctype html><html lang="fa"><meta charset="utf-8"><title>StreamHub</title>
+<script>
+(() => {
+ const match=location.pathname.match(/^(.*\/)([a-z0-9_]{3,32})\/live\/?$/i);
+ if(match){location.replace(match[1]+'stream?channel='+encodeURIComponent(match[2])+'&pretty=1');return;}
+})();
+</script>
+<p>Page not found. <a href="./home">StreamHub</a></p></html>

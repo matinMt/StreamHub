@@ -1,6 +1,15 @@
 /* Shared interaction refinements for the site shell. */
 (() => {
   const start = () => {
+    // Normalize legacy channel links once the directory has resolved.
+    const normalizeLinks=()=>{
+      document.querySelectorAll('a[href^="stream?id="]').forEach(a=>{
+        const id=Number(new URL(a.href).searchParams.get('id'));
+        if(typeof streamRoute==='function')a.setAttribute('href',streamRoute(id));
+      });
+    };
+    window.addEventListener('streamhub:directory-updated',normalizeLinks);
+    normalizeLinks();
     const maintenance = () => document.body.classList.toggle('maintenance-active', typeof isSiteMaintenance === 'function' && isSiteMaintenance());
     maintenance(); window.addEventListener('siteMaintenanceChanged', maintenance);
     window.streamHubBackend?.ready?.then(()=>setTimeout(maintenance,0));
@@ -69,8 +78,9 @@
         }
         if(menu.showPopover) menu.showPopover();
         const r=button.getBoundingClientRect(), m=menu.getBoundingClientRect();
-        menu.style.setProperty('left',Math.max(8,Math.min(r.right-m.width,innerWidth-m.width-8))+'px','important');
-        menu.style.setProperty('top',Math.max(8,Math.min(r.bottom+6,innerHeight-m.height-8))+'px','important');
+        const card=wrapper.closest('.streamer-card-new')?.getBoundingClientRect()||wrapper.getBoundingClientRect();
+        menu.style.setProperty('left',Math.max(8,Math.min(Math.max(card.left,r.right-m.width),innerWidth-m.width-8))+'px','important');
+        menu.style.setProperty('top',Math.max(8,Math.min(r.bottom+6>=innerHeight-m.height-8?r.top-m.height-6:r.bottom+6,innerHeight-m.height-8))+'px','important');
       };
       button.addEventListener('click',e=>{e.stopPropagation();set(!wrapper.classList.contains('is-open'));});
       menu.addEventListener('click',()=>set(false));
@@ -83,7 +93,7 @@
       e.preventDefault(); e.stopImmediatePropagation();
       const id=button.closest('[data-stream-id]')?.dataset.streamId;
       if (!id) return;
-      const url=new URL('stream?id='+encodeURIComponent(id),location.href).href;
+      const url=new URL(typeof streamRoute==='function'?streamRoute(Number(id)):'stream?id='+encodeURIComponent(id),document.baseURI).href;
       try { await navigator.clipboard.writeText(url); button.classList.add('copied');
         button.setAttribute('aria-label',document.documentElement.lang==='fa'?'لینک کپی شد':'Link copied');
         setTimeout(()=>button.classList.remove('copied'),1500);

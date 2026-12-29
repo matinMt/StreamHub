@@ -24,7 +24,7 @@
     profile = null;
     if (client && user) {
       const { data, error } = await client.from('profiles')
-        .select('id,username,display_name,avatar_url,bio,role,is_banned,is_public')
+        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
         .eq('id', user.id).maybeSingle();
       if (!error) profile = data || null;
       else initError = error;
@@ -36,7 +36,7 @@
   async function getProfileFor(userId) {
     if (!client || !userId) return null;
     const { data, error } = await client.from('profiles')
-      .select('id,username,display_name,avatar_url,bio,role,is_banned,is_public')
+      .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
       .eq('id', userId).maybeSingle();
     if (error) throw error;
     return data || null;
@@ -49,6 +49,10 @@
     get role() { return profile?.role || 'guest'; },
     get error() { return initError; },
     ready: null,
+    async getPublicProfile(id) {
+      const profile=await getProfileFor(id);
+      return profile && profile.is_public && !profile.is_banned ? profile : null;
+    },
 
     async signIn(email, password) {
       if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
@@ -249,9 +253,22 @@
 
     async listMyTickets() {
       if (!client || !user) throw new Error('LOGIN_REQUIRED');
-      const { data, error } = await client.from('support_tickets').select('id,subject,status,created_at,updated_at').order('updated_at', { ascending: false }).limit(100);
+      const { data, error } = await client.from('support_tickets').select('id,subject,status,created_at,updated_at').eq('user_id',user.id).order('updated_at', { ascending: false }).limit(100);
       if (error) throw error;
       return data || [];
+    },
+
+    async listNotifications() {
+      if (!client || !user) return [];
+      const {data,error}=await client.from('account_notifications').select('id,kind,title,body,ticket_id,read_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+      if(error)throw error;
+      return (data||[]).map(n=>({...n,title:n.kind==='support_reply'?'Support reply':n.title,message:n.body,time:n.created_at,read:!!n.read_at}));
+    },
+    async readNotifications(id=null) {
+      if (!client || !user) return;
+      let query=client.from('account_notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);
+      if(id!==null)query=query.eq('id',id);
+      const {error}=await query;if(error)throw error;
     },
 
     async listTicketReplies(ticketId) {
@@ -410,8 +427,8 @@
     async updateOwnProfile(values) {
       if (!client || !user) throw new Error('LOGIN_REQUIRED');
       const allowed = {};
-      for (const key of ['display_name','avatar_url','bio','is_public']) if (Object.hasOwn(values, key)) allowed[key] = values[key];
-      const { data, error } = await client.from('profiles').update(allowed).eq('id', user.id).select('id,username,display_name,avatar_url,bio,role,is_banned,is_public').single();
+      for (const key of ['display_name','avatar_url','cover_url','bio','is_public']) if (Object.hasOwn(values, key)) allowed[key] = values[key];
+      const { data, error } = await client.from('profiles').update(allowed).eq('id', user.id).select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public').single();
       if (error) throw error;
       profile = data; dispatch(); return data;
     },

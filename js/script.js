@@ -462,7 +462,7 @@ streamsData.forEach(stream => {
 });
 
 let followedStreamers = [];
-let notifications = readStoredJSON("notifications", []);
+let notifications = []; // Account notifications are loaded from the server.
 if (!Array.isArray(notifications)) notifications = [];
 let tickets = readStoredJSON("tickets", []);
 if (!Array.isArray(tickets)) tickets = [];
@@ -605,14 +605,25 @@ function updateFollowButton(streamId) {
 }
 
 function addNotification(title, message) {
+  if(window.streamHubBackend?.configured) return;
   notifications.unshift({ id: Date.now(), title, message, time: new Date().toLocaleTimeString(), read: false });
   notifications = notifications.slice(0, 50);
   safeStorageSet("notifications", JSON.stringify(notifications));
   renderNotifications();
 }
-function markAllNotificationsRead() { notifications.forEach(n => n.read = true); safeStorageSet("notifications", JSON.stringify(notifications)); renderNotifications(); }
-function clearAllNotifications() { notifications = []; safeStorageSet("notifications", JSON.stringify(notifications)); renderNotifications(); }
-function markAsRead(id) { const n = notifications.find(n => n.id === id); if (n) n.read = true; safeStorageSet("notifications", JSON.stringify(notifications)); renderNotifications(); }
+async function refreshAccountNotifications(){
+  const api=window.streamHubBackend;
+  if(!api?.user){notifications=[];renderNotifications();return;}
+  try { notifications=await api.listNotifications();renderNotifications(); } catch(_) {}
+}
+async function markAllNotificationsRead() { try{await window.streamHubBackend?.readNotifications();await refreshAccountNotifications();}catch(_){} }
+async function clearAllNotifications() { await markAllNotificationsRead(); }
+async function markAsRead(id) { try{await window.streamHubBackend?.readNotifications(id);await refreshAccountNotifications();}catch(_){} }
+window.addEventListener('streamhub:auth-change',refreshAccountNotifications);
+window.addEventListener('focus',refreshAccountNotifications);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccountNotifications();});
+setInterval(()=>{if(!document.hidden&&window.streamHubBackend?.user)refreshAccountNotifications();},45000);
+window.streamHubBackend?.ready?.then(refreshAccountNotifications);
 
 function renderNotifications() {
   const container = document.getElementById("notificationList");
@@ -636,6 +647,7 @@ function renderNotifications() {
 
 function localizeNotification(notification) {
   let title = String(notification.title ?? ''), message = String(notification.message ?? '');
+  if(notification.kind==='support_reply')return {title:currentLang==='fa'?'پاسخ پشتیبانی':'Support reply',message};
   if (currentLang !== 'en') return { title, message };
   const titles = { 'فالو':'Follow', 'فالو جدید':'New follow', 'مدیریت':'Moderation', 'داشبورد':'Dashboard', 'گزارش استریمر':'Streamer report', 'گزارش جدید':'New report', 'سیستم':'System', 'گزارش مشکل':'Report a problem' };
   title = titles[title] || title;
@@ -726,11 +738,13 @@ function addChatMessage(streamId, username, message) {
 function renderRemoteChatMessages(streamId, rows, canModerate = false) {
   const container = document.getElementById('chatMessages');
   if (!container) return;
+  const previousTop=container.scrollTop;
+  const followBottom=!container.childElementCount || container.scrollHeight-container.clientHeight-previousTop<48;
   container.innerHTML = rows.slice(-60).map(row => {
     const name = row.author?.display_name || row.author?.username || 'User';
     const avatar = safeImageUrl(row.author?.avatar_url);
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text" dir="auto">${escapeHtml(row.body)}</div></div>${canModerate&&row.id?'<button type="button" class="chat-user-menu-trigger" aria-label="Moderate user" title="Moderation options">⋯</button>':''}</div>`;
+    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span><div class="chat-text" dir="auto">${escapeHtml(row.body)}</div></div><button type="button" class="chat-user-menu-trigger" aria-label="Message options" title="Message options">⋯</button></div>`;
   }).join('');
   container.querySelectorAll('.chat-avatar img').forEach(image => {
     image.addEventListener('error', () => {
@@ -738,8 +752,12 @@ function renderRemoteChatMessages(streamId, rows, canModerate = false) {
       image.replaceWith(document.createTextNode(label.slice(0, 1).toUpperCase()));
     }, { once: true });
   });
-  container.querySelectorAll('.chat-user-trigger,.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();const row=button.closest('[data-chat-message-id]');showChatUserPopover(row,streamId,canModerate,button);}));
-  requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+  container.querySelectorAll('.chat-user-trigger').forEach(button=>button.addEventListener('click',event=>{
+    event.stopPropagation();const id=button.closest('[data-chat-user-id]')?.dataset.chatUserId;
+    if(id) location.href='profile?user='+encodeURIComponent(id);
+  }));
+  container.querySelectorAll('.chat-user-menu-trigger').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();showChatUserPopover(button.closest('[data-chat-message-id]'),streamId,canModerate,button);}));
+  container.scrollTop=followBottom ? container.scrollHeight : previousTop;
 }
 
 function showChatUserPopover(row,streamId,canModerate,anchor){
@@ -752,12 +770,13 @@ function showChatUserPopover(row,streamId,canModerate,anchor){
   document.body.appendChild(popup);
   if(popup.showPopover){try{popup.showPopover();}catch(_){popup.removeAttribute('popover');}}
   else popup.removeAttribute('popover');
-  const rect=row.getBoundingClientRect();
+  const rect=anchor.getBoundingClientRect();
   const popupWidth=Math.min(260,window.innerWidth-20);
   popup.style.setProperty('inset','auto','important');
   popup.style.position='fixed';popup.style.width=`${popupWidth}px`;
   const popupHeight=popup.offsetHeight;
-  const preferredLeft=(rect.left+rect.right-popupWidth)/2;
+  const chatRect=row.closest('#chatMessages')?.getBoundingClientRect()||row.getBoundingClientRect();
+  const preferredLeft=(chatRect.left+chatRect.right-popupWidth)/2;
   const left=Math.max(10,Math.min(preferredLeft,window.innerWidth-popupWidth-10));
   popup.style.setProperty('left',`${left}px`,'important');
   popup.style.setProperty('top',`${Math.max(10,Math.min(rect.top-popupHeight-6>=10?rect.top-popupHeight-6:rect.bottom+6,window.innerHeight-popupHeight-10))}px`,'important');
@@ -962,10 +981,20 @@ function renderFollowedSidebar() {
   `).join('');
 }
 
-function goToStream(id) { window.location.href = `stream?id=${id}`; }
+function streamRoute(id) {
+  const stream=streamsData.find(s=>Number(s.id)===Number(id));
+  const slug=String(stream?.streamer||'').replace(/^@/,'').toLowerCase();
+  return /^[a-z0-9_]{3,32}$/.test(slug) ? `./${slug}/live` : `stream?id=${encodeURIComponent(id)}`;
+}
+function currentStreamId() {
+  const params=new URLSearchParams(location.search), slug=params.get('channel')||window.streamHubChannelSlug||location.pathname.match(/\/([a-z0-9_]{3,32})\/live\/?$/i)?.[1];
+  return slug ? Number(streamsData.find(s=>s.streamer.toLowerCase()===slug.toLowerCase())?.id||0) : Number(params.get('id')||0);
+}
+function isStreamPage(){return document.body?.classList.contains('page-stream') || /\/(?:stream(?:\.html)?|[a-z0-9_]{3,32}\/live)\/?$/i.test(location.pathname);}
+function goToStream(id) { window.location.href=streamRoute(id); }
 async function shareChannel(event,id){
   event.preventDefault();event.stopPropagation();
-  const url=new URL(`stream?id=${id}`,location.href).href;
+  const url=new URL(streamRoute(id),document.baseURI).href;
   try{
     if(navigator.share){await navigator.share({url});return;}
     if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert(translations[currentLang].copied);return;}
@@ -1051,7 +1080,7 @@ function submitStreamerReport() {
 
 function loadStreamPage() {
   const params = new URLSearchParams(location.search);
-  const streamId = Number(params.get("id"));
+  const streamId = currentStreamId();
   if (!Number.isInteger(streamId) || streamId < 1) return;
   const stream = streamsData.find(s => s.id === streamId);
   if (!stream) return;
@@ -1142,7 +1171,7 @@ function loadStreamPage() {
 }
 
 function showViewersModal() {
-  const streamId = parseInt(new URLSearchParams(location.search).get('id'));
+  const streamId = currentStreamId();
   const viewers = window.__streamHubOnlineViewers || readStoredJSON(`viewers_${streamId}`, []);
   const container = document.getElementById('viewersListContainer');
   if (!container) return;
@@ -1151,7 +1180,7 @@ function showViewersModal() {
   document.getElementById('viewersModal').classList.add('active');
 }
 function closeViewersModal() { document.getElementById('viewersModal').classList.remove('active'); }
-function openFullChat() { const streamId = new URLSearchParams(location.search).get('id'); window.open(`Fullchat?id=${encodeURIComponent(streamId || '')}`, '_blank', 'width=500,height=700,noopener,noreferrer'); }
+function openFullChat() { const streamId = currentStreamId(); window.open(`Fullchat?id=${encodeURIComponent(streamId || '')}`, '_blank', 'width=500,height=700,noopener,noreferrer'); }
 
 async function loadTickets() {
   const container = document.getElementById("supportTicketsList");
@@ -1203,6 +1232,22 @@ function updateTermsPage() {
 }
 
 function loadProfilePageData() {
+  const publicId=new URLSearchParams(location.search).get('user');
+  if(publicId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(publicId)){
+    const backend=window.streamHubBackend;
+    if(!backend)return;
+    backend.ready.then(async()=>{
+      const profile=await backend.getPublicProfile(publicId).catch(()=>null);
+      document.getElementById('profileNameDisplay').textContent=profile?.display_name||profile?.username||(currentLang==='fa'?'پروفایل در دسترس نیست':'Profile unavailable');
+      document.getElementById('profileBio').textContent=profile?.bio||'';
+      const avatar=document.getElementById('profileAvatarDisplay');
+      if(profile?.avatar_url && avatar){avatar.style.backgroundImage=cssImageUrl(profile.avatar_url);avatar.style.backgroundSize='cover';avatar.textContent='';}
+      if(profile?.cover_url){const cover=document.querySelector('.profile-cover');if(cover){cover.style.backgroundImage=cssImageUrl(profile.cover_url);cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';}}
+      document.getElementById('subscribeBtn')?.style.setProperty('display','none');
+      ['profileFollowers','profileViews'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—';});
+    });
+    return;
+  }
   const params = new URLSearchParams(location.search);
   const rawProfileId = params.get("id");
   const profileId = rawProfileId && /^\d+$/.test(rawProfileId) ? Number(rawProfileId) : 0;
@@ -1217,6 +1262,9 @@ function loadProfilePageData() {
     return;
   }
   const account = backend?.profile;
+  const cover=document.querySelector('.profile-cover');
+  const coverUrl=!profileId ? account?.cover_url : null;
+  if(cover && coverUrl){cover.style.backgroundImage=cssImageUrl(coverUrl);cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';}
   const currentUser = String(account?.username || '').toLowerCase();
   if (!profileId && backend?.configured && !backend.user) { location.replace(`login?next=${encodeURIComponent(location.href)}`); return; }
   const isOwn = !profileId || (currentUser && currentUser === String(streamer?.streamer || '').toLowerCase());
@@ -1224,6 +1272,11 @@ function loadProfilePageData() {
   const profileAvatar = document.getElementById('profileAvatarDisplay');
   if (profileAvatar && savedAvatar && isOwn) { profileAvatar.style.backgroundImage = cssImageUrl(savedAvatar); profileAvatar.style.backgroundSize = 'cover'; profileAvatar.innerHTML = ''; }
   if (streamer && !isOwn) {
+    if(streamer.ownerId && backend?.configured){
+      backend.getPublicProfile(streamer.ownerId).then(profile=>{
+        if(profile?.cover_url&&cover){cover.style.backgroundImage=cssImageUrl(profile.cover_url);cover.style.backgroundSize='cover';cover.style.backgroundPosition='center';}
+      }).catch(()=>{});
+    }
     document.getElementById('profileNameDisplay').innerText = streamer.streamer;
     document.getElementById('profileBio').innerText = streamer.title;
     document.getElementById('profileFollowers').innerText = streamer.followers;
@@ -1297,9 +1350,10 @@ function toggleTheme() {
     const themeIcon = document.getElementById("themeToggle");
     if (themeIcon) themeIcon.innerHTML = currentTheme === "dark" ? "🌙" : "☀️";
   };
-  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(max-width: 768px)').matches)
-    document.startViewTransition(change);
-  else change();
+  const chat=document.getElementById('chatMessages')||document.querySelector('.fullchat-messages');
+  const top=chat?.scrollTop;
+  change();
+  if(chat && top!==undefined)chat.scrollTop=top;
 }
 
 function setLanguage(lang) {
@@ -1319,7 +1373,7 @@ function setLanguage(lang) {
   ensureSidebarSuggestions();
   ensureStreamChatStickers();
   initBrowseControls();
-  if (window.location.pathname.includes("stream")) loadStreamPage();
+  if (isStreamPage()) loadStreamPage();
   if (window.location.pathname.includes("terms")) updateTermsPage();
   if (window.location.pathname.includes("profile")) loadProfilePageData();
   if (window.location.pathname.includes("following") && typeof renderFollowingPage === 'function') renderFollowingPage();
@@ -1375,7 +1429,7 @@ function setStreamLiveStatus(streamId, isLive) {
     if (typeof renderStreams === 'function') renderStreams();
     if (typeof renderFollowedSidebar === 'function') renderFollowedSidebar();
     if (typeof renderFollowingPage === 'function') renderFollowingPage();
-    if (window.location.pathname.includes('stream') && typeof loadStreamPage === 'function') loadStreamPage();
+    if (isStreamPage() && typeof loadStreamPage === 'function') loadStreamPage();
   }
 }
 
@@ -1400,7 +1454,7 @@ async function refreshMaintenanceDirectory() {
   const rows=await backend.listStreams();
   if (Array.isArray(rows)) {
     streamsData=rows.map(row=>({
-      ...streamsData.find(s=>s.id===row.id), id:row.id,streamer:row.slug,
+      ...streamsData.find(s=>s.id===row.id), id:row.id,ownerId:row.owner_id,streamer:row.slug,
       title:row.title,category:row.category,viewers:state.enabled?0:row.viewer_count,
       currentViewers:state.enabled?0:row.viewer_count,followers:row.follower_count,
       totalViews:row.total_views,avatarImg:row.avatar_url||null,
@@ -1414,7 +1468,7 @@ async function refreshMaintenanceDirectory() {
     window.renderHomeSlider?.();
     if(typeof renderFollowedSidebar==='function')renderFollowedSidebar();
     if(typeof window.renderFollowingPage==='function')window.renderFollowingPage();
-    if(location.pathname.includes('stream'))loadStreamPage();
+    if(isStreamPage())loadStreamPage();
   }
   applyMaintenanceMode();
 }
@@ -1577,7 +1631,7 @@ function initSidebar() {
   if (sidebarContainer) renderFollowedSidebar();
   else {
     const mainContainer = document.querySelector('.main-container');
-    if (mainContainer && !window.location.pathname.includes('stream')) {
+    if (mainContainer && !isStreamPage()) {
       const newSidebar = document.createElement('aside');
       newSidebar.className = 'sidebar';
       newSidebar.innerHTML = `<div class="sidebar-title">✨ ${translations[currentLang].followed}</div><div id="followedList"></div>`;
@@ -1934,14 +1988,14 @@ document.addEventListener("DOMContentLoaded", () => {
           if (Array.isArray(remoteStreams)) {
             streamsData = remoteStreams.map(row => {
               const previous = streamsData.find(item => item.id === row.id) || {};
-              return { ...previous, id: row.id, streamer: row.slug, title: row.title, category: row.category, viewers: isSiteMaintenance()?0:row.viewer_count, currentViewers: isSiteMaintenance()?0:row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || null, bg: row.thumbnail_url || previous.bg, live: !isSiteMaintenance() && row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
+              return { ...previous, id: row.id, ownerId: row.owner_id, streamer: row.slug, title: row.title, category: row.category, viewers: isSiteMaintenance()?0:row.viewer_count, currentViewers: isSiteMaintenance()?0:row.viewer_count, followers: row.follower_count, totalViews: row.total_views, avatarImg: row.avatar_url || null, bg: row.thumbnail_url || previous.bg, live: !isSiteMaintenance() && row.is_live && !row.is_banned, banned: row.is_banned, warningCount: row.warning_count, chatEnabled: row.chat_enabled, demoMode: row.demo_mode };
             });
             window.dispatchEvent(new CustomEvent('streamhub:directory-updated'));
             if (typeof renderStreams === 'function') renderStreams();
             if (typeof renderHomeStreams === 'function') renderHomeStreams();
             if (typeof window.renderHomeSlider === 'function') window.renderHomeSlider();
             renderFollowedSidebar();
-            if (location.pathname.includes('stream')) loadStreamPage();
+            if (isStreamPage()) loadStreamPage();
           }
           if (backend.user) {
             const followedIds = await backend.listFollows();
@@ -1952,11 +2006,11 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } catch (error) { console.warn('StreamHub backend directory unavailable', error); }
       }
-      if (location.pathname.includes('stream')) initRemoteStreamChat(Number(new URLSearchParams(location.search).get('id')));
+      if (isStreamPage()) initRemoteStreamChat(currentStreamId());
     });
     window.streamHubBackend.onAuthStateChange(() => updateAuthenticatedHeader());
   }
-  if (window.location.pathname.includes("stream")) loadStreamPage();
+  if (isStreamPage()) loadStreamPage();
   if (window.location.pathname.includes("profile")) loadProfilePageData();
   if (window.location.pathname.includes("terms")) updateTermsPage();
   if (window.location.pathname.includes("support")) loadTickets();
@@ -2017,7 +2071,7 @@ function startDemoViewerTicker() {
       safeStorageSet(`demo_viewers_${stream.id}`, String(stream.viewers));
       document.querySelectorAll(`[data-stream-id="${stream.id}"] .view-count`).forEach(el => animateViewerCount(el, stream.viewers, { compact: true }));
       document.querySelectorAll(`#homeSlider [data-stream-id="${stream.id}"] .slider-viewers`).forEach(el => animateViewerCount(el, stream.viewers));
-      if (location.pathname.endsWith('/stream') && Number(new URLSearchParams(location.search).get('id')) === stream.id) {
+      if (isStreamPage() && currentStreamId() === stream.id) {
         const liveCount=document.getElementById('liveViewCount');
         if(liveCount) animateViewerCount(liveCount, stream.viewers);
       }
@@ -2089,7 +2143,7 @@ function updateAuthenticatedHeader() {
   // The account menu is generated before the async Supabase session is ready.
   // Rebuild it after auth resolves so Owner/Admin links appear immediately.
   addExtraProfileLinks();
-  if (location.pathname.toLowerCase().endsWith('/stream')) loadStreamPage();
+  if (isStreamPage()) loadStreamPage();
   document.querySelectorAll('.admin-menu-link').forEach(link => link.hidden = !isSiteAdmin());
   updateHeaderAvatar();
   if (location.pathname.includes('profile')) loadProfilePageData();

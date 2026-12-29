@@ -4347,3 +4347,36 @@ body.streamhub-shell .mobile-side-menu .drawer-close .sh-icon{display:none}
   body.streamhub-shell.page-stream .streamer-card-new{gap:8px!important}
   html.no-liquid-glass body.streamhub-shell .main-header{background:var(--bg-card)!important}
 }
+
+/* Account, navigation and chat refinements */
+.admin-mobile-nav{display:none}
+@media(max-width:760px){
+ body.admin-page .admin-workspace-layout{display:block!important}
+ body.admin-page .admin-workspace-layout>.admin-tabs{display:none!important}
+ body.admin-page .admin-mobile-nav{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);color:var(--primary)}
+ .admin-mobile-nav select{flex:1;min-width:0;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary);color:var(--text-primary);padding:12px;font:inherit}
+}
+@media(min-width:761px){
+ body.admin-page .admin-workspace-layout>.admin-tabs{border-radius:18px;padding:12px;gap:8px;background:var(--bg-card)}
+ body.admin-page .admin-tab{border-radius:12px}
+ body.admin-page .admin-workspace-content{min-width:0}
+}
+@media(min-width:961px){
+ body.streamhub-shell .sidebar{right:14px!important;left:auto!important}
+ body.streamhub-shell.ltr .sidebar{left:14px!important;right:auto!important}
+}
+#chatMessages,.fullchat-messages{overflow-anchor:none;scrollbar-gutter:stable}
+.fullchat-page .fullchat-emoji-list .emoji-item,.fullchat-page .fullchat-emoji-list .fullchat-emoji-item,.emoji-list .emoji-item{font-size:20px!important;min-height:34px!important;line-height:1.2!important}
+html:has(#streamPassDialog[open]){overflow:hidden}
+#streamPassDialog{overscroll-behavior:contain}
+.chat-user-popover button,.three-dots-menu-stream button{color:var(--text-primary)!important}
+.profile-dropdown .account-menu-icon svg{width:19px;height:19px;stroke:currentColor}
+@media(prefers-reduced-motion:reduce){.chat-user-popover{animation:none!important}}
+
+/* Keep account menus and stream actions consistent across seasons. */
+body .three-dots-menu-stream{display:none!important;min-width:190px;max-width:calc(100vw - 16px);color:var(--text-primary)!important}
+body .three-dots-wrapper.is-open .three-dots-menu-stream{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+body .three-dots-menu-stream :is(button,a){display:block!important;text-align:start!important;color:var(--text-primary)!important;white-space:normal}
+.profile-dropdown .dropdown-item .sh-icon,.mobile-side-menu .sh-icon{width:20px;height:20px;stroke:currentColor;flex-shrink:0}
+body.admin-page .admin-workspace-content .admin-panel{box-shadow:0 8px 26px #0002}
+body .chat-message-item{overflow-anchor:none}
