@@ -6,7 +6,13 @@
   const url = String(config.supabaseUrl || '').trim().replace(/\/$/, '');
   const anonKey = String(config.supabaseAnonKey || '').trim();
   const siteBase = String(config.siteUrl || 'https://matinmt.github.io/StreamHub/').replace(/\/?$/, '/');
-  const authRedirect = path => new URL(path, siteBase).href;
+  const authRedirect = path => {
+    if (window.StreamHubRoutes?.local) {
+      if (location.protocol === 'file:') return new URL(window.StreamHubRoutes.page(path), location.href).href;
+      return new URL(window.StreamHubRoutes.page(path), new URL('./', location.href)).href;
+    }
+    return new URL(path, siteBase).href;
+  };
   const validUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url);
   let client = null;
   let user = null;
@@ -117,20 +123,24 @@
       user = null; profile = null; dispatch();
     },
 
-    async sendChat(streamId, body) {
+    async sendChat(streamId, body, replyTo=null) {
       if (!client) throw new Error('BACKEND_NOT_CONFIGURED');
       if (!user || !profile) throw new Error('LOGIN_REQUIRED');
       if (profile.is_banned) throw new Error('ACCOUNT_BANNED');
       const text = String(body || '').trim();
       if (!text || text.length > 500) throw new Error('MESSAGE_LENGTH');
-      const { error } = await client.from('chat_messages').insert({ stream_id: Number(streamId), user_id: user.id, body: text });
+      const { error } = await client.from('chat_messages').insert({ stream_id: Number(streamId), user_id: user.id, body: text, ...(replyTo?{reply_to:Number(replyTo)}:{}) });
       if (error) throw error;
     },
 
     async loadChat(streamId, limit = 60) {
       if (!client) return [];
-      const { data, error } = await client.from('chat_messages').select('id,stream_id,user_id,body,created_at')
+      const fetchMessages = columns => client.from('chat_messages').select(columns)
         .eq('stream_id', Number(streamId)).order('created_at', { ascending: false }).limit(limit);
+      let { data, error } = await fetchMessages('id,stream_id,user_id,body,created_at,reply_to');
+      if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+        ({ data, error } = await fetchMessages('id,stream_id,user_id,body,created_at'));
+      }
       if (error) throw error;
       const ids = [...new Set((data || []).map(row => row.user_id))];
       let profilesById = {};
@@ -226,6 +236,12 @@
       const { data, error } = await client.rpc('streamhub_moderate_chat_message', { p_message_id: Number(messageId) });
       if (error) throw error;
       return data;
+    },
+
+    async banUserAllChats(userId) {
+      if (!client || !user) throw new Error('LOGIN_REQUIRED');
+      const {data,error}=await client.rpc('streamhub_ban_all_chats',{p_user_id:userId});
+      if(error)throw error;return data;
     },
 
     async banChatUser(streamId, userId) {
