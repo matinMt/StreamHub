@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/routes.js?v=20261231-2"></script>
-<script src="js/backend-config.js?v=20261231-2"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261231-2"></script>
-<script src="js/presentation-bootstrap.js?v=20261231-2"></script>
+<script src="js/routes.js?v=20270101-1"></script>
+<script src="js/backend-config.js?v=20270101-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20270101-1"></script>
+<script src="js/presentation-bootstrap.js?v=20270101-1"></script>
   <meta charset="UTF-8">
   <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>StreamHub | پنل مدیریت سایت</title>
-  <link rel="stylesheet" href="css/style.css?v=20261231-2">
+  <link rel="stylesheet" href="css/style.css?v=20270101-1">
   <style>
     .admin-container { max-width: 1400px; margin: 0 auto; }
     /* بخش آمار */
@@ -70,7 +70,7 @@
     [data-theme="light"] body.admin-page .admin-tabs{background:#f5f1fa}
     @media(max-width:760px){body.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.admin-page .admin-tabs{top:58px}body.admin-page .admin-section-card,body.admin-page .admin-panel{padding:14px}}
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261231-2">
+<link rel="stylesheet" href="css/refinements.css?v=20270101-1">
 </head>
 <body class="admin-page streamhub-shell" data-admin-gate="pending">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -214,7 +214,7 @@
   </div>
 </div>
 
-<script src="js/backend.js?v=20261231-2"></script><script src="js/script.js?v=20261231-2"></script><script src="js/site-presentation.js?v=20261231-2"></script><script src="js/interface-icons.js?v=20261231-2"></script>
+<script src="js/backend.js?v=20270101-1"></script><script src="js/script.js?v=20270101-1"></script><script src="js/site-presentation.js?v=20270101-1"></script><script src="js/interface-icons.js?v=20270101-1"></script>
 <script>
   if (!window.streamHubBackend) {
     document.body.dataset.adminGate = "denied";
@@ -518,6 +518,13 @@
     }
     const quickActions = sectionFor('quick_actions');
     if (quickActions && stats) stats.parentElement.appendChild(quickActions);
+    nav.querySelectorAll('.admin-tab').forEach(button=>{
+      const caption=document.createElement('span');
+      caption.textContent=button.textContent.trim().replace(/^[^\p{L}]+/u,'');
+      const icon=document.createElement('span');icon.className='admin-nav-icon';icon.setAttribute('aria-hidden','true');
+      icon.textContent=({overview:'◫',reports:'▤',support:'◉',streams:'▶',blacklist:'⊘',activity:'◷','site-settings':'⚙',users:'♙'})[button.dataset.tab]||'◈';
+      button.replaceChildren(icon,caption);
+    });
     nav.setAttribute('aria-label', currentLang === 'fa' ? 'بخش‌های مدیریت' : 'Admin sections');
     const mobileNav=document.createElement('details');mobileNav.className='admin-mobile-nav';
     const summary=document.createElement('summary');summary.textContent=currentLang==='fa'?'بخش‌های مدیریت':'Admin sections';mobileNav.append(summary);
@@ -576,7 +583,7 @@
     });
   }
 </script>
-<script src="js/refinements.js?v=20261231-2"></script>
-<script src="js/site-polish.js?v=20261231-2"></script>
+<script src="js/refinements.js?v=20270101-1"></script>
+<script src="js/site-polish.js?v=20270101-1"></script>
 </body>
 </html>

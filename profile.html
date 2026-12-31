@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/routes.js?v=20261231-2"></script>
-<script src="js/backend-config.js?v=20261231-2"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261231-2"></script>
-<script src="js/presentation-bootstrap.js?v=20261231-2"></script>
+<script src="js/routes.js?v=20270101-1"></script>
+<script src="js/backend-config.js?v=20270101-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20270101-1"></script>
+<script src="js/presentation-bootstrap.js?v=20270101-1"></script>
   <meta charset="UTF-8">
   <link rel="icon" type="image/svg+xml" href="assets/images/streamhub-icon.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StreamHub | پروفایل استریمر</title>
-  <link rel="stylesheet" href="css/style.css?v=20261231-2">
+  <link rel="stylesheet" href="css/style.css?v=20270101-1">
   <style>
     .profile-showcase { background: var(--bg-card); backdrop-filter: var(--glass-blur); border-radius: 32px; overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.3s; }
     .profile-showcase:hover { transform: translateY(-4px); }
@@ -20,7 +20,7 @@
     .social-links-profile a { background: var(--bg-primary); padding: 6px 12px; border-radius: 40px; transition: 0.2s; }
     .social-links-profile a:hover { background: var(--primary); color: white; transform: translateY(-2px); }
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261231-2">
+<link rel="stylesheet" href="css/refinements.css?v=20270101-1">
 </head>
 <body class="streamhub-shell page-profile">
 <script>try{if(localStorage.getItem("lang")==="en")document.body.classList.add("ltr");}catch(e){}</script>
@@ -70,16 +70,16 @@
           <div class="profile-details">
             <h2 id="profileNameDisplay">کاربر StreamHub</h2>
             <div class="profile-stats-row">
-              <div class="profile-stat"><div class="profile-stat-number" id="profileFollowers">2</div><div class="profile-stat-label" data-i18n="followers">دنبال‌کننده</div></div>
-              <div class="profile-stat"><div class="profile-stat-number" id="profileViews">191</div><div class="profile-stat-label" data-i18n="total_views">بازدید کل</div></div>
-              <div class="profile-stat"><div class="profile-stat-number" id="profileJoined">Apr 2026</div><div class="profile-stat-label" data-i18n="joined">عضو شده در</div></div>
+              <div class="profile-stat"><div class="profile-stat-number" id="profileFollowers">—</div><div class="profile-stat-label" data-i18n="followers">دنبال‌کننده</div></div>
+              <div class="profile-stat"><div class="profile-stat-number" id="profileViews">—</div><div class="profile-stat-label" data-i18n="total_views">بازدید کل</div></div>
+              <div class="profile-stat"><div class="profile-stat-number" id="profileJoined">—</div><div class="profile-stat-label" data-i18n="joined">عضو شده در</div></div>
             </div>
           </div>
           <button class="subscribe-btn" id="subscribeBtn">🤍 <span data-i18n="follow">فالو</span></button>
         </div>
         <div class="profile-bio" style="margin: 0 28px 28px 28px; background: var(--bg-primary); border-radius: 24px;">
           <h3 data-i18n="about">درباره</h3>
-          <p id="profileBio">من یه استریمر حرفه‌ای هستم</p>
+          <p id="profileBio"></p>
           <div class="social-links-profile" style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
           <a href="#" class="social-link" id="instagramLink" target="_blank">📷 <span data-i18n="instagram">اینستاگرام</span></a>
           <a href="#" class="social-link" id="youtubeLink" target="_blank">📺 <span data-i18n="youtube">یوتیوب</span></a>
@@ -87,14 +87,15 @@
           <a href="#" class="social-link" id="twitterLink" target="_blank">🐦 <span data-i18n="twitter">توییتر</span></a>
           </div>
         </div>
+        <section id="profileFollowersList" class="profile-followers-list" hidden><h3 data-i18n="followers">دنبال‌کننده‌ها</h3><div></div></section>
       </div>
     </div>
   </div>
 </div>
 
 <div id="reportModal" class="modal">...</div>
-<script src="js/backend.js?v=20261231-2"></script><script src="js/script.js?v=20261231-2"></script><script src="js/site-presentation.js?v=20261231-2"></script><script src="js/interface-icons.js?v=20261231-2"></script>
-<script src="js/refinements.js?v=20261231-2"></script>
-<script src="js/site-polish.js?v=20261231-2"></script>
+<script src="js/backend.js?v=20270101-1"></script><script src="js/script.js?v=20270101-1"></script><script src="js/site-presentation.js?v=20270101-1"></script><script src="js/interface-icons.js?v=20270101-1"></script>
+<script src="js/refinements.js?v=20270101-1"></script>
+<script src="js/site-polish.js?v=20270101-1"></script>
 </body>
 </html>

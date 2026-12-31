@@ -4481,3 +4481,48 @@ body.admin-page .admin-section-title{font-size:18px;font-weight:750;color:var(--
  body.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  body.admin-page .admin-hero,body.admin-page .admin-section-card,body.admin-page .admin-panel{padding:14px!important}
 }
+/* Administration navigation and workspace */
+body.admin-page .admin-hero{
+ position:relative;overflow:hidden;padding:clamp(20px,3vw,34px)!important;
+ border:1px solid var(--border-color);border-radius:22px;
+ background:linear-gradient(120deg,rgba(145,71,255,.18),transparent 65%),var(--bg-card)
+}
+body.admin-page .admin-hero h1{font-size:clamp(24px,3vw,36px);margin:0 0 8px}
+body.admin-page .admin-hero p{color:var(--text-secondary);line-height:1.7;margin:0}
+body.admin-page .admin-stat-card{
+ border:1px solid var(--border-color);border-radius:17px;padding:16px;
+ background:linear-gradient(145deg,rgba(145,71,255,.11),transparent 75%),var(--bg-card)
+}
+body.admin-page .admin-stat-number{font-size:clamp(24px,3vw,34px);color:var(--primary);font-weight:800}
+body.admin-page .admin-workspace-layout{display:block!important}
+body.admin-page .admin-workspace-layout>.admin-mobile-nav{display:none!important}
+body.admin-page .admin-workspace-layout>.admin-tabs{
+ display:flex!important;flex-direction:row!important;position:sticky;top:76px;
+ gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;
+ padding:9px!important;margin:0 0 18px!important;border:1px solid var(--border-color);
+ border-radius:18px;background:var(--bg-card);z-index:15
+}
+body.admin-page .admin-workspace-layout .admin-tab{
+ display:flex;align-items:center;gap:9px;width:auto;flex:0 0 auto;white-space:nowrap;
+ border:1px solid transparent;padding:10px 15px;border-radius:12px;
+ color:var(--text-secondary);font-weight:700;text-align:start
+}
+body.admin-page .admin-tab .admin-nav-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--bg-secondary);color:var(--primary)}
+body.admin-page .admin-workspace-layout .admin-tab.active{background:var(--primary);color:white;box-shadow:0 4px 14px #9147ff35}
+body.admin-page .admin-tab.active .admin-nav-icon{background:#ffffff25;color:white}
+body.admin-page .admin-workspace-content{min-width:0}
+body.admin-page .admin-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body.admin-page .admin-section-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:18px;padding:20px!important}
+body.admin-page .admin-hero{margin-bottom:18px}
+body.admin-page .admin-stats{gap:12px}
+body.admin-page .admin-stat-card{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+body.admin-page .admin-panel .admin-section-title{margin:0 0 16px}
+.profile-followers-list{margin:0 28px 28px;padding:18px;border:1px solid var(--border-color);border-radius:18px}
+.profile-followers-list>div{display:flex;gap:8px;flex-wrap:wrap}
+.profile-followers-list a{padding:8px 12px;border-radius:12px;background:var(--bg-secondary);color:var(--text-primary);text-decoration:none}
+@media(max-width:760px){
+ body.admin-page .admin-workspace-layout>.admin-tabs{top:64px;padding:7px!important;gap:5px;border-radius:14px}
+ body.admin-page .admin-workspace-layout .admin-tab{padding:8px 11px;font-size:13px}
+ body.admin-page .admin-tab .admin-nav-icon{width:24px;height:24px}
+ body.admin-page .admin-section-card{padding:14px!important}
+}

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<script src="js/routes.js?v=20261231-2"></script>
-<script src="js/backend-config.js?v=20261231-2"></script>
-<script src="js/vendor/supabase-2.49.8.min.js?v=20261231-2"></script>
-<script src="js/presentation-bootstrap.js?v=20261231-2"></script>
+<script src="js/routes.js?v=20270101-1"></script>
+<script src="js/backend-config.js?v=20270101-1"></script>
+<script src="js/vendor/supabase-2.49.8.min.js?v=20270101-1"></script>
+<script src="js/presentation-bootstrap.js?v=20270101-1"></script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171020"><title>ورود یا ثبت‌نام | StreamHub</title>
-  <link rel="stylesheet" href="css/style.css?v=20261231-2">
+  <link rel="stylesheet" href="css/style.css?v=20270101-1">
   <style>
     :root{--auth-accent:#a665ff;--auth-line:rgba(220,194,255,.15)}
     body.auth-page{min-height:100vh;background:#09080f;color:#f7f2ff;overflow-x:hidden}
@@ -71,7 +71,7 @@
     [data-theme="light"] .auth-eyebrow{color:#54249b;background:#fff8}
     @media(max-width:700px){body.auth-page .auth-main-header{width:calc(100% - 16px)!important;margin:8px auto 0!important}body.auth-page .auth-shell{padding-top:10px;min-height:calc(100svh - 72px)}}
   </style>
-<link rel="stylesheet" href="css/refinements.css?v=20261231-2">
+<link rel="stylesheet" href="css/refinements.css?v=20270101-1">
 </head>
 <body class="auth-page">
 <header class="main-header auth-main-header">
@@ -107,7 +107,7 @@
   <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
   <div class="auth-security-note"><span>●</span> اتصال امن حساب کاربری</div>
 </section></div></main>
-<script src="js/backend.js?v=20261231-2"></script><script src="js/script.js?v=20261231-2"></script><script src="js/site-presentation.js?v=20261231-2"></script><script src="js/interface-icons.js?v=20261231-2"></script>
+<script src="js/backend.js?v=20270101-1"></script><script src="js/script.js?v=20270101-1"></script><script src="js/site-presentation.js?v=20270101-1"></script><script src="js/interface-icons.js?v=20270101-1"></script>
 <script>
   (()=>{const form=document.getElementById('authForm'),status=document.getElementById('authStatus'),userWrap=document.getElementById('usernameField'),tabs=[document.getElementById('signInTab'),document.getElementById('signUpTab')],queryMode=new URLSearchParams(location.search).get('mode');let mode=queryMode==='recovery'?'recovery':(queryMode==='signup'?'signup':'signin');
   const safeNext=()=>{try{const base=new URL('./',location.href),target=new URL(new URLSearchParams(location.search).get('next')||'home',location.href);return target.origin===base.origin&&target.pathname.startsWith(base.pathname)?target.href:'home'}catch(_){return 'home'}};
@@ -137,6 +137,6 @@
   window.addEventListener('streamhub:language-change',translateAuth);
   document.addEventListener('DOMContentLoaded',translateAuth,{once:true});
   setMode(mode);const authHash=new URLSearchParams(location.hash.replace(/^#/,''));if(authHash.get('error_code')==='otp_expired'||authHash.get('error')==='access_denied'){say('لینک تأیید منقضی شده یا قبلاً استفاده شده است. ایمیلت را وارد کن و «ارسال دوباره ایمیل تأیید» را بزن.','error');history.replaceState(null,'',location.pathname+location.search)}window.streamHubBackend?.ready?.then(api=>{if(api.user&&mode!=='recovery')location.replace('home');else if(!api.configured)say('ورود آمادهٔ اتصال است؛ پیکربندی عمومی Supabase هنوز وارد نشده.','error');else if(queryMode==='signup-confirm'&&!authHash.has('error'))say('ایمیل تأیید شد. اگر هنوز وارد نشدی، با همان ایمیل و گذرواژه وارد شو.','success')});})();
-</script><script src="js/refinements.js?v=20261231-2"></script>
-<script src="js/site-polish.js?v=20261231-2"></script>
+</script><script src="js/refinements.js?v=20270101-1"></script>
+<script src="js/site-polish.js?v=20270101-1"></script>
 </body></html>

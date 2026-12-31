@@ -30,7 +30,7 @@
     profile = null;
     if (client && user) {
       const { data, error } = await client.from('profiles')
-        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
+        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public,created_at')
         .eq('id', user.id).maybeSingle();
       if (!error) profile = data || null;
       else initError = error;
@@ -58,10 +58,33 @@
     async getPublicProfile(id) {
       if(!client||!id)return null;
       const {data:profile,error}=await client.from('profiles')
-        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public')
+        .select('id,username,display_name,avatar_url,cover_url,bio,role,is_banned,is_public,created_at')
         .eq('id',id).maybeSingle();
       if(error)throw error;
       return profile && profile.is_public && !profile.is_banned ? profile : null;
+    },
+
+    async profileFollowStatus(id) {
+      if(!client||!user)return false;
+      const {data,error}=await client.from('profile_follows').select('profile_id').eq('follower_id',user.id).eq('profile_id',id).maybeSingle();
+      if(error)throw error;return !!data;
+    },
+    async setProfileFollow(id,follow) {
+      if(!client||!user)throw new Error('LOGIN_REQUIRED');
+      const query=follow?client.from('profile_follows').insert({follower_id:user.id,profile_id:id}):
+        client.from('profile_follows').delete().eq('follower_id',user.id).eq('profile_id',id);
+      const {error}=await query;if(error)throw error;
+    },
+    async profileStats(id) {
+      if (!client || !id) return null;
+      const {data,error}=await client.rpc('streamhub_profile_stats',{p_profile_id:id});
+      if(error)throw error;
+      return data;
+    },
+    async recordProfileView(id, visitor) {
+      if(!client)return;
+      const {error}=await client.rpc('streamhub_record_profile_view',{p_profile_id:id,p_visitor_id:visitor});
+      if(error)throw error;
     },
 
     async signIn(email, password) {

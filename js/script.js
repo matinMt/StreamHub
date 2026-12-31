@@ -622,7 +622,7 @@ async function markAsRead(id) { try{await window.streamHubBackend?.readNotificat
 window.addEventListener('streamhub:auth-change',refreshAccountNotifications);
 window.addEventListener('focus',refreshAccountNotifications);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccountNotifications();});
-setInterval(()=>{if(!document.hidden&&window.streamHubBackend?.user)refreshAccountNotifications();},45000);
+setInterval(()=>{if(!document.hidden&&window.streamHubBackend?.user)refreshAccountNotifications();},15000);
 window.streamHubBackend?.ready?.then(refreshAccountNotifications);
 
 function renderNotifications() {
@@ -647,6 +647,8 @@ function renderNotifications() {
 
 function localizeNotification(notification) {
   let title = String(notification.title ?? ''), message = String(notification.message ?? '');
+  if(notification.kind==='new_follow')return {title:currentLang==='fa'?'دنبال‌کننده جدید':'New follower',message};
+  if(notification.kind==='stream_live')return {title:currentLang==='fa'?'استریمر مورد علاقه شما لایو شد':'Followed channel is live',message};
   if(notification.kind==='support_reply')return {title:currentLang==='fa'?'پاسخ پشتیبانی':'Support reply',message};
   if (currentLang !== 'en') return { title, message };
   const titles = { 'فالو':'Follow', 'فالو جدید':'New follow', 'مدیریت':'Moderation', 'داشبورد':'Dashboard', 'گزارش استریمر':'Streamer report', 'گزارش جدید':'New report', 'سیستم':'System', 'گزارش مشکل':'Report a problem' };
@@ -744,7 +746,7 @@ function renderRemoteChatMessages(streamId, rows, canModerate = false) {
     const name = row.author?.display_name || row.author?.username || 'User';
     const avatar = safeImageUrl(row.author?.avatar_url);
     const time = new Date(row.created_at).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {hour:'2-digit', minute:'2-digit'});
-    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-reply-to="${Number(row.reply_to)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span>${row.reply_to?`<small class="chat-reply-reference">${escapeHtml(rows.find(r=>r.id===row.reply_to)?.body||'↪')}</small>`:''}<div class="chat-text" dir="auto">${escapeHtml(row.body)}</div></div><button type="button" class="chat-reply-trigger" aria-label="Reply" title="Reply">↩</button><button type="button" class="chat-user-menu-trigger" aria-label="Message options" title="Message options">⋯</button></div>`;
+    return `<div class="chat-message-item" data-chat-message-id="${Number(row.id)||0}" data-reply-to="${Number(row.reply_to)||0}" data-chat-user-id="${escapeHtml(row.user_id||'')}" data-chat-body="${escapeHtml(row.body||'')}"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : escapeHtml(name.slice(0,1).toUpperCase())}</div><div class="chat-content"><button type="button" class="chat-username chat-user-trigger">${escapeHtml(name)}</button><span class="chat-time">${escapeHtml(time)}</span>${row.reply_to?`<small class="chat-reply-reference">${escapeHtml(rows.find(r=>r.id===row.reply_to)?.body||'↪')}</small>`:''}<div class="chat-text" dir="auto">${escapeHtml(row.body)}</div></div><button type="button" class="chat-reply-trigger" aria-label="Reply" title="Reply">↩</button></div>`;
   }).join('');
   container.querySelectorAll('.chat-avatar img').forEach(image => {
     image.addEventListener('error', () => {
@@ -964,14 +966,17 @@ function renderFollowedSidebar() {
 function betaPage(path){return window.StreamHubRoutes?.page(path) || path;}
 function streamRoute(id){
   const stream=streamsData.find(s=>Number(s.id)===Number(id));
-  const slug=String(stream?.streamer||'').replace(/^@/,'').toLowerCase();
-  if(!window.StreamHubRoutes?.local && /^[a-z0-9_]{3,32}$/.test(slug)) return './'+slug+'/live';
+  const demoSlugs=['aria_kexoer','sam_saberi','parsalip','bigezmoge','flame_hossein','hipoplogist','saeeid_raf','aref_trex'];
+  const raw=String(stream?.streamer||'').replace(/^@/,'').toLowerCase();
+  const slug=/^[a-z0-9_]{3,32}$/.test(raw)?raw:demoSlugs[Number(id)-1];
+  if(!window.StreamHubRoutes?.local && slug) return './'+slug+'/live';
   return betaPage('stream?id='+encodeURIComponent(id));
 }
 function currentStreamId(){
   const params=new URLSearchParams(location.search);
   const slug=params.get('channel')||window.streamHubChannelSlug||location.pathname.match(/\/([a-z0-9_]{3,32})\/live\/?$/i)?.[1];
-  return slug ? Number(streamsData.find(s=>s.streamer.toLowerCase()===slug.toLowerCase())?.id||0) : Number(params.get('id')||0);
+  const aliases=['aria_kexoer','sam_saberi','parsalip','bigezmoge','flame_hossein','hipoplogist','saeeid_raf','aref_trex'];
+  return slug ? Number(streamsData.find(s=>s.streamer.toLowerCase()===slug.toLowerCase())?.id||aliases.indexOf(slug.toLowerCase())+1) : Number(params.get('id')||0);
 }
 function isStreamPage(){return document.body?.classList.contains('page-stream') || /\/(?:stream(?:\.html)?|[a-z0-9_]{3,32}\/live)\/?$/i.test(location.pathname);}
 function goToStream(id){location.href=streamRoute(id);}
@@ -1072,6 +1077,11 @@ function loadStreamPage() {
   if (!Number.isInteger(streamId) || streamId < 1) return;
   const stream = streamsData.find(s => s.id === streamId);
   if (!stream) return;
+  // Canonicalize old shared links after the directory has supplied the slug.
+  if (!window.StreamHubRoutes?.local && new URLSearchParams(location.search).has('id')) {
+    const route=streamRoute(streamId);
+    if (/^\.\/[a-z0-9_]+\/live$/.test(route)) history.replaceState(null,'',new URL(route,document.baseURI).href);
+  }
   const demoNotice=document.getElementById('demoStreamNotice');
   if(demoNotice){
     demoNotice.hidden=!stream.demoMode;
@@ -1219,7 +1229,7 @@ function updateTermsPage() {
   container.innerHTML = `<nav class="terms-toc" aria-label="${currentLang === 'fa' ? 'فهرست قوانین' : 'Rules contents'}"><strong>${currentLang === 'fa' ? 'فهرست' : 'Contents'}</strong>${rules.map((rule,index)=>`<a href="#rule-${rule.id}">${String(index+1).padStart(2,'0')} · ${escapeHtml(currentLang === 'fa' ? rule.fa : rule.en)}</a>`).join('')}</nav><div class="terms-sections">${rules.map((rule,index)=>`<details class="terms-rule" id="rule-${rule.id}" ${index===0?'open':''}><summary><span class="terms-rule-number">${String(index+1).padStart(2,'0')}</span><span>${escapeHtml(currentLang === 'fa' ? rule.fa : rule.en)}</span></summary><div class="terms-rule-copy"><p>${escapeHtml(currentLang === 'fa' ? rule.faText : rule.enText)}</p><p class="terms-rule-alt"><strong>${escapeHtml(currentLang === 'fa' ? rule.en : rule.fa)}</strong><br>${escapeHtml(currentLang === 'fa' ? rule.enText : rule.faText)}</p></div></details>`).join('')}</div><p class="terms-last-updated">${escapeHtml(t.terms_date)}</p>`;
 }
 
-function loadProfilePageData() {
+function legacyLoadProfilePageData() {
   const publicId=new URLSearchParams(location.search).get('user');
   if(publicId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(publicId)){
     const backend=window.streamHubBackend;
@@ -2294,4 +2304,68 @@ function initSearch() {
       resultsContainer.style.display = "none";
     }
   });
+}
+
+// Profiles are loaded by account ID, with private fields governed by Supabase RLS.
+async function loadProfilePageData() {
+ const backend=window.streamHubBackend;
+ if(!backend)return;
+ await backend.ready;
+ const params=new URLSearchParams(location.search);
+ let id=params.get('user');
+ const streamId=Number(params.get('id')||0);
+ if(!id && streamId){
+   const stream=streamsData.find(s=>Number(s.id)===streamId);
+   id=stream?.ownerId;
+   if(!id && backend.configured){
+     try {const rows=await backend.listStreams();id=rows.find(s=>Number(s.id)===streamId)?.owner_id;}catch(_){}
+   }
+ }
+ if(!id && !streamId)id=backend.user?.id;
+ if(!id){
+   if(streamId){return legacyLoadProfilePageData();}
+   if(backend.configured&&!backend.user)location.replace(betaPage('login?next='+encodeURIComponent(location.href)));
+   return;
+ }
+ let profile=backend.user?.id===id?backend.profile:await backend.getPublicProfile(id).catch(()=>null);
+ const set=(key,value)=>{const node=document.getElementById(key);if(node)node.textContent=value;};
+ if(!profile){set('profileNameDisplay',currentLang==='fa'?'پروفایل در دسترس نیست':'Profile unavailable');set('profileBio','');return;}
+ set('profileNameDisplay',profile.display_name||profile.username);
+ set('profileBio',profile.bio||'');
+ const avatar=document.getElementById('profileAvatarDisplay'),cover=document.querySelector('.profile-cover');
+ if(avatar&&profile.avatar_url){avatar.style.backgroundImage=cssImageUrl(profile.avatar_url);avatar.style.backgroundSize='cover';avatar.textContent='';}
+ if(cover&&profile.cover_url){cover.style.backgroundImage=cssImageUrl(profile.cover_url);cover.style.backgroundSize='cover';}
+ const subscribe=document.getElementById('subscribeBtn');
+ if(subscribe){
+   subscribe.style.display=backend.user?.id===id?'none':'';
+   let following=await backend.profileFollowStatus(id).catch(()=>false);
+   const update=()=>{subscribe.textContent=following?(currentLang==='fa'?'لغو دنبال‌کردن':'Unfollow'):(currentLang==='fa'?'دنبال کردن':'Follow');};
+   update();
+   subscribe.onclick=async()=>{
+     if(!backend.user){location.href=betaPage('login?next='+encodeURIComponent(location.href));return;}
+     subscribe.disabled=true;
+     try{await backend.setProfileFollow(id,!following);following=!following;update();}
+     catch(_){alert(currentLang==='fa'?'ذخیره دنبال‌کردن ناموفق بود.':'Could not save follow.');}
+     finally{subscribe.disabled=false;}
+   };
+ }
+ ['profileFollowers','profileViews'].forEach(key=>set(key,'—'));
+ const formatDate=date=>date?new Date(date).toLocaleDateString(currentLang==='fa'?'fa-IR':'en-US',{year:'numeric',month:'short'}):'—';
+ set('profileJoined',formatDate(profile.created_at));
+ const fmt=n=>Number(n||0).toLocaleString(currentLang==='fa'?'fa-IR':'en-US');
+ try{
+   const stats=await backend.profileStats(id);
+   set('profileFollowers',fmt(stats.followers));set('profileViews',fmt(stats.views));set('profileJoined',formatDate(stats.joined_at));
+   const list=document.getElementById('profileFollowersList');
+   if(list){
+     list.hidden=false;const items=list.querySelector('div');items.replaceChildren();
+     for(const follower of stats.followers_list||[]){const a=document.createElement('a');a.href=betaPage('profile?user='+encodeURIComponent(follower.id));a.textContent=follower.display_name||follower.username;items.append(a);}
+     if(!items.childElementCount)items.textContent=currentLang==='fa'?'هنوز دنبال‌کننده‌ای ندارید.':'No followers yet.';
+   }
+ }catch(_){}
+ if(backend.user?.id!==id){
+   let visitor=safeStorageGet('streamhub:profile-visitor');
+   if(!visitor&&window.crypto?.randomUUID){visitor=crypto.randomUUID();safeStorageSet('streamhub:profile-visitor',visitor);}
+   if(visitor)backend.recordProfileView(id,visitor).catch(()=>{});
+ }
 }
