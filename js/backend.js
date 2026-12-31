@@ -301,6 +301,13 @@
       return data || [];
     },
 
+    subscribeNotifications(onChange) {
+      if(!client||!user)return ()=>{};
+      const channel=client.channel('account-notifications-'+user.id)
+       .on('postgres_changes',{event:'INSERT',schema:'public',table:'account_notifications',filter:'user_id=eq.'+user.id},onChange).subscribe();
+      return ()=>client.removeChannel(channel);
+    },
+
     async listNotifications() {
       if (!client || !user) return [];
       const {data,error}=await client.from('account_notifications').select('id,kind,title,body,ticket_id,read_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);

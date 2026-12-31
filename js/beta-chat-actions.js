@@ -30,18 +30,19 @@
    action('▣',label('کپی پیام','Copy message'),()=>navigator.clipboard.writeText(info.body||''));
    action('!',label('گزارش پیام','Report message'),async()=>{
      if(!backend?.user){location.href=window.StreamHubRoutes.page('login?next='+encodeURIComponent(location.href));return;}
-     const reason=prompt(label('دلیل گزارش را بنویسید','Describe the issue'));
+     const reason=await window.StreamHubAsk(label('دلیل گزارش را بنویسید','Describe the issue'));
      if(reason?.trim())await backend.createReport({streamId,category:'chat_message',reason:('Message #'+info.id+' · '+name+' · '+reason).slice(0,2000)});
    });
    action('🎁',label('هدیه اشتراک','Gift subscription'),()=>window.StreamHubGiftPreview(name));
+   if(own) action('×',label('حذف پیام','Delete message'),async()=>{if(await window.StreamHubAsk(label('پیام حذف شود؟','Delete message?'),'',true)){await backend.moderateChatMessage(info.id);row.remove();}},true);
    if(canModerate&&!own){
-     action('◷',label('محدودیت موقت','Timeout'),async()=>{const n=Number(prompt(label('مدت به دقیقه','Minutes'),'10'));if(n>0&&n<=10080)await backend.timeoutChatUser(streamId,userId,n,'Chat moderation');});
-     action('⊘',label('بن دائمی چت کانال','Ban from channel'),async()=>{if(confirm(label('بن دائمی چت کانال؟','Permanently ban from channel?')))await backend.banChatUser(streamId,userId);},true);
-     action('×',label('حذف پیام','Delete message'),async()=>{if(confirm(label('پیام حذف شود؟','Delete message?'))){await backend.moderateChatMessage(info.id);row.remove();}},true);
+     action('◷',label('محدودیت موقت','Timeout'),async()=>{const n=Number(await window.StreamHubAsk(label('مدت به دقیقه','Minutes'),'10'));if(n>0&&n<=10080)await backend.timeoutChatUser(streamId,userId,n,'Chat moderation');});
+     action('⊘',label('بن دائمی چت کانال','Ban from channel'),async()=>{if(await window.StreamHubAsk(label('بن دائمی چت کانال؟','Permanently ban from channel?'),'',true))await backend.banChatUser(streamId,userId);},true);
+     action('×',label('حذف پیام','Delete message'),async()=>{if(await window.StreamHubAsk(label('پیام حذف شود؟','Delete message?'),'',true)){await backend.moderateChatMessage(info.id);row.remove();}},true);
    }
    if(admin&&!own){
-     action('⊘',label('بن چت در همه کانال‌ها','Ban from all chats'),async()=>{if(confirm(label('بن دائمی همه چت‌ها؟','Permanently ban from all chats?')))await backend.banUserAllChats(userId);},true);
-     action('⊗',label('مسدودسازی حساب','Ban account'),async()=>{if(confirm(label('حساب مسدود شود؟','Ban this account?')))await backend.adminAction('ban_account',null,{user_id:userId});},true);
+     action('⊘',label('بن چت در همه کانال‌ها','Ban from all chats'),async()=>{if(await window.StreamHubAsk(label('بن دائمی همه چت‌ها؟','Permanently ban from all chats?'),'',true))await backend.banUserAllChats(userId);},true);
+     action('⊗',label('مسدودسازی حساب','Ban account'),async()=>{if(await window.StreamHubAsk(label('حساب مسدود شود؟','Ban this account?'),'',true))await backend.adminAction('ban_account',null,{user_id:userId});},true);
    }
    document.body.append(popup);if(popup.showPopover){popup.setAttribute('popover','manual');popup.showPopover();}
    const r=anchor.getBoundingClientRect(),box=popup.getBoundingClientRect();
@@ -63,12 +64,14 @@
  window.StreamHubGiftPreview=name=>{
    document.getElementById('giftPreviewDialog')?.remove();
    const dialog=el('dialog','gift-preview');dialog.id='giftPreviewDialog';
-   dialog.append(el('div','gift-preview-mark','✦'),el('h2','',label('اشتراک استریمر','Streamer subscription')),el('p','',label('پیش‌نمایش هدیه برای ','Gift preview for ')+name));
-   const perks=el('div','gift-perks');[label('نشان اشتراک در چت','Chat badge'),label('ایموجی اختصاصی','Exclusive emoji'),label('استیکر ویژه استریم','Channel stickers')].forEach(t=>perks.append(el('span','',t)));dialog.append(perks);
-   dialog.append(el('strong','',label('از ۱۵۰٬۰۰۰ تومان در ماه','From 150,000 tomans / month')));
-   const note=el('p','',label('خرید و هدیه به‌زودی فعال می‌شود.','Purchasing and gifting are coming soon.'));dialog.append(note);
-   const buy=el('button','',label('به‌زودی','Coming soon'));buy.disabled=true;dialog.append(buy);
-   const x=el('button','gift-close','×');x.onclick=()=>dialog.close();dialog.append(x);
+   const x=el('button','gift-close','×');x.type='button';x.onclick=()=>dialog.close();dialog.append(x);
+   dialog.append(el('div','gift-preview-mark','✦'),el('small','gift-eyebrow','STREAMHUB SUBSCRIPTIONS'),el('h2','',label('هدیه اشتراک','Gift a subscription')),el('p','',label('از جامعه ','Support ')+name));
+   const perks=el('div','gift-perks');[label('نشان اختصاصی چت','Chat badge'),label('ایموجی اختصاصی','Exclusive emoji'),label('استیکر ویژه استریم','Channel stickers')].forEach(t=>perks.append(el('span','',t)));dialog.append(perks);
+   const choices=el('div','gift-choices');let amount=1;
+   const buy=el('button','gift-buy');buy.disabled=true;
+   const update=()=>buy.textContent=label('خرید به‌زودی · ','Coming soon · ')+(amount*150000).toLocaleString(fa()?'fa-IR':'en-US')+label(' تومان',' toman');
+   [1,5,10,25].forEach(n=>{const b=el('button',n===1?'active':'',String(n));b.type='button';b.onclick=()=>{amount=n;choices.querySelectorAll('button').forEach(v=>v.classList.toggle('active',v===b));update();};choices.append(b);});
+   dialog.append(choices,buy);update();
    dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
  };
 })();
